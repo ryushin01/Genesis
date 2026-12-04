@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2 - 2026-12-05
+
+개발 도구가 끌어오는 하위 의존성 cross-spawn의 알려진 취약점을 고쳤습니다. 화면과 배포 코드는 그대로입니다.
+
+- 보안: cross-spawn 7.0.6 → 7.1.2(GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh high). ESLint가 끌어오는 하위 의존성이라 `pnpm-workspace.yaml` `overrides`에 `"cross-spawn@<7.1.0": ^7.1.0`을 더함
+
 ## 1.4.1 - 2026-11-27
 
 시각 회귀 검사에서 인트로 끝 장면(데스크톱)의 머리글 로고가 가끔 픽셀 단위로 달라지던 흔들림을 고쳤습니다.
