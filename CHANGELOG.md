@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.4 - 2026-12-05
+
+- 추가: `pnpm analyze`(번들 분석). Turbopack 빌드에는 `@next/bundle-analyzer`(webpack 전용)가 맞지 않아 Next.js 내장 `next analyze`를 씀. 빌드 결과·번들은 바뀌지 않음
+
 ## 1.4.3 - 2026-12-05
 
 코드·화면은 그대로이고 개발 도구와 운영 문서를 더했습니다.
