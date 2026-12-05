@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 // 페이지를 다 받은 뒤 기다리는 시간. 첫 화면 그리기와 겹치지 않게 합니다.
 const DELAY_MS = 1000;
@@ -16,28 +16,27 @@ export function RestFonts({ href }: { href: string }) {
     let idle: number | undefined;
     let link: HTMLLinkElement | undefined;
     const attach = () => {
-      link = document.createElement("link");
-      link.rel = "stylesheet";
+      link = document.createElement('link');
+      link.rel = 'stylesheet';
       link.href = href;
       // print로 걸어 가장 낮은 우선순위로 받고, 다 받은 뒤 화면에 적용합니다.
-      link.media = "print";
+      link.media = 'print';
       link.onload = () => {
-        if (link) link.media = "all";
+        if (link) link.media = 'all';
       };
       document.head.append(link);
     };
     const schedule = () => {
       timer = setTimeout(() => {
-        if (typeof window.requestIdleCallback === "function")
-          idle = window.requestIdleCallback(attach, { timeout: IDLE_TIMEOUT_MS });
+        if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(attach, { timeout: IDLE_TIMEOUT_MS });
         else attach();
       }, DELAY_MS);
     };
-    if (document.readyState === "complete") schedule();
-    else window.addEventListener("load", schedule, { once: true });
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("load", schedule);
+      window.removeEventListener('load', schedule);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       link?.remove();
     };

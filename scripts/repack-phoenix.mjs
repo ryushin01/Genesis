@@ -102,9 +102,7 @@ for (const texture of json.textures) {
 // 버퍼 뷰: 지운 이미지의 뷰를 빼고, 남은 데이터(meshopt 압축분 포함)를 4바이트 정렬로 다시 이어 붙입니다.
 // 남기는 이미지가 같은 뷰를 함께 쓰면 그 뷰는 지우지 않습니다.
 const keptViews = new Set(kept.map((index) => json.images[index].bufferView));
-const dropped = new Set(
-  [...sameAs.keys()].map((index) => json.images[index].bufferView).filter((view) => !keptViews.has(view)),
-);
+const dropped = new Set([...sameAs.keys()].map((index) => json.images[index].bufferView).filter((view) => !keptViews.has(view)));
 const imageOfView = new Map(kept.map((index) => [json.images[index].bufferView, index]));
 const segments = [];
 json.bufferViews.forEach((view, index) => {
@@ -169,5 +167,8 @@ const chunkHeader = (length, type) => {
   buffer.write(type, 4, 'ascii');
   return buffer;
 };
-fs.writeFileSync(output, Buffer.concat([header, chunkHeader(jsonChunk.length, 'JSON'), jsonChunk, chunkHeader(binChunk.length, 'BIN\0'), binChunk]));
+fs.writeFileSync(
+  output,
+  Buffer.concat([header, chunkHeader(jsonChunk.length, 'JSON'), jsonChunk, chunkHeader(binChunk.length, 'BIN\0'), binChunk]),
+);
 console.log(`이미지 ${json.images.length}장(같은 이미지 ${sameAs.size}장 합침), ${glb.length} → ${fs.statSync(output).size} 바이트`);

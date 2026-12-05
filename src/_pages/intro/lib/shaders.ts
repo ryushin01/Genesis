@@ -170,7 +170,6 @@ export const birdOutput = /* glsl */ `
   if(uMask > .5) gl_FragColor = vec4(1.);
 `;
 
-
 export const skyVertex = /* glsl */ `
 varying vec2 vUv;
 void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }`;

@@ -1,6 +1,6 @@
 # Genesis (project zero) — 에이전트 작업 안내
 
-이 저장소에서 일하는 AI 에이전트(Codex, Claude Code 등)를 위한 안내입니다. 자세한 내용은 [개발 가이드](docs/development.md)에 있습니다. `next dev`가 넣던 영어 안내 블록은 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로 이 파일은 손으로 관리합니다. 그 블록의 내용은 이렇습니다: 이 저장소의 Next.js 16은 학습 데이터와 API·규칙·파일 구조가 다를 수 있으니, 코드를 쓰기 전에 `node_modules/next/dist/docs/`에서 해당 안내를 읽고 지원 중단(deprecation) 안내를 따릅니다.
+이 저장소에서 일하는 AI 에이전트(Codex, Claude Code 등)를 위한 안내입니다. 자세한 내용은 [개발 가이드](docs/development.md)에 있습니다. 운영 문서: [아키텍처](docs/ARCHITECTURE.md)·[배포](docs/DEPLOYMENT.md)·[운영 매뉴얼](docs/RUNBOOK.md), 결정 기록 `docs/adr/`, 로드맵 `ROADMAP.md`, 보안 `SECURITY.md`. `next dev`가 넣던 영어 안내 블록은 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로 이 파일은 손으로 관리합니다. 그 블록의 내용은 이렇습니다: 이 저장소의 Next.js 16은 학습 데이터와 API·규칙·파일 구조가 다를 수 있으니, 코드를 쓰기 전에 `node_modules/next/dist/docs/`에서 해당 안내를 읽고 지원 중단(deprecation) 안내를 따릅니다.
 
 ## 1. 프로젝트 개요
 
@@ -37,6 +37,8 @@ CI(`.github/workflows/ci.yml`)는 `pnpm check`(`scripts/check.mjs`)의 묶음(`-
 ```bash
 pnpm check            # 아래를 이 순서로, 빌드는 한 번만(E2E·크기·Lighthouse가 다시 씀)
 pnpm lint             # ESLint (jsx-a11y recommended 전체)
+pnpm lint:css         # Stylelint(CSS)
+pnpm format:check     # Prettier
 pnpm lint:fsd         # Steiger
 pnpm typecheck
 pnpm test:coverage    # Vitest + 커버리지(로직 계층 80%, 전체 기준선, vitest.config.ts)
@@ -57,7 +59,7 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 
 - ESLint(`eslint-config-next` + jsx-a11y recommended).
 - **TypeScript strict:** `tsconfig.json`에 `strict: true`. `any`·`as` 단언·`@ts-ignore`를 피하고 외부 입력은 검증합니다.
-- **형식:** 표준과 다른 점: Prettier·Biome 설정과 format 스크립트가 없습니다. 주변 코드 모양을 따릅니다.
+- **형식:** Prettier(`.prettierrc.json`: 작은따옴표, 너비 140)와 `pnpm format`·`format:check`, CSS는 Stylelint(`stylelint-config-standard`, `pnpm lint:css`). pre-commit(husky)이 스테이징 파일에만 lint-staged(eslint --fix, stylelint --fix, prettier)를 돌립니다.
 - 디자인 기준: 인트로는 `#8B0000` 중심의 적색 계열, 메인은 흑백만 씁니다. 글꼴은 OFL의 Inter·JetBrains Mono·Cormorant·우아한 세리프(줄인 파일 이름 GenesisSerif)만 씁니다. 참고 사이트의 모델·텍스처·로고·사진·유료 글꼴은 가져오지 않습니다(예외: 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스, 문구·브랜드·소리는 쓰지 않음).
 - **접근성(WCAG 2.2·KWCAG 2.2):** 네이티브 요소 먼저, 텍스트 대비 4.5:1 이상, 키보드 조작과 보이는 초점(`outline: none` 단독 금지), 조작 크기 24×24px 이상, 입력 오류의 `aria-invalid`·`aria-describedby` 연결. 로딩 알림은 처음부터 있는 `role="status"` 영역의 글만 바꿉니다. 동작 줄이기에서는 WebGL 장면을 띄우지 않고, 정지 버튼으로 그리기를 멈출 수 있어야 합니다. 자동 검사는 `eslint-plugin-jsx-a11y`(recommended 전체), Playwright + axe E2E, Lighthouse 접근성 100입니다. Storybook은 접근성 애드온(`a11y: { test: 'error' }`)을 켜고, `e2e/storybook-a11y.spec.ts`가 모든 스토리를 axe로 검사해 위반이 있으면 실패합니다.
 - 화면을 더하면 `sitemap`(`_app/seo`)에도 더합니다.

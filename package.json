@@ -1,6 +1,6 @@
 {
   "name": "genesis",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "private": true,
   "type": "module",
   "description": "소설 프로젝트 제로 홍보 홈페이지",
@@ -10,6 +10,9 @@
     "build": "pnpm run build-storybook && next build",
     "start": "next start",
     "lint": "eslint .",
+    "lint:css": "stylelint \"**/*.css\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint:fsd": "steiger src",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -24,7 +27,8 @@
     "lhci": "lhci autorun",
     "screenshots": "node scripts/screenshots.mjs && node scripts/og-image.mjs",
     "og-image": "node scripts/og-image.mjs",
-    "fonts": "node scripts/build-fonts.mjs"
+    "fonts": "node scripts/build-fonts.mjs",
+    "prepare": "husky || true"
   },
   "dependencies": {
     "@sentry/browser": "^11.12.0",
@@ -64,16 +68,33 @@
     "draco3dgltf": "^1.5.9",
     "eslint": "^10.15.0",
     "eslint-config-next": "^16.4.6",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "fontverter": "2.1.0",
     "harfbuzzjs": "1.6.4",
+    "husky": "^9.1.7",
     "jsdom": "^31.0.1",
+    "lint-staged": "^17.6.3",
     "meshoptimizer": "^1.3.0",
+    "prettier": "^3.10.2",
     "size-limit": "^14.3.0",
     "steiger": "^0.10.0",
     "storybook": "^10.6.7",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0",
     "subset-font": "2.9.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.css": [
+      "stylelint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": "prettier --write"
   }
 }

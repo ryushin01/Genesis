@@ -23,7 +23,11 @@ function aroundPath(random: () => number, inner: number, outer: number, from: nu
  * 가까운 별(두 겹)과 우주 먼지. 비행 경로를 따라 3D로 놓아 카메라가 날아갈 때 가까운 것일수록 빨리 지나가는 시차를 냅니다.
  * 먼 별은 배경 셰이더가 시선 방향으로 그립니다.
  */
-export function createStarfield(counts: { near: number; mid: number; dust: number }, uTime: { value: number }, uHighlight: { value: Vector3 }) {
+export function createStarfield(
+  counts: { near: number; mid: number; dust: number },
+  uTime: { value: number },
+  uHighlight: { value: Vector3 },
+) {
   const random = seededRandom(20261127);
   const total = counts.near + counts.mid + counts.dust;
   const positions = new Float32Array(total * 3);

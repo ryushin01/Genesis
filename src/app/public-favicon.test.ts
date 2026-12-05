@@ -12,9 +12,6 @@ describe('도구용 프로젝트 아이콘(public/favicon.png)', () => {
     const toolIcon = readFileSync(path.join(root, 'public/favicon.png'));
     const siteIcon = readFileSync(path.join(root, 'src/app/icon.png'));
 
-    expect(
-      toolIcon.equals(siteIcon),
-      'src/app/icon.png를 바꿨다면 public/favicon.png에도 복사하세요',
-    ).toBe(true);
+    expect(toolIcon.equals(siteIcon), 'src/app/icon.png를 바꿨다면 public/favicon.png에도 복사하세요').toBe(true);
   });
 });

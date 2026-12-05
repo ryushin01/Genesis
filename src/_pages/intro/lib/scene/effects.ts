@@ -12,14 +12,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import {
-  cometFragment,
-  cometVertex,
-  meteorFragment,
-  meteorVertex,
-  trailFragment,
-  trailVertex,
-} from '../shaders';
+import { cometFragment, cometVertex, meteorFragment, meteorVertex, trailFragment, trailVertex } from '../shaders';
 
 type SkyUniforms = Record<string, { value: unknown }>;
 

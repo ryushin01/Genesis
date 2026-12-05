@@ -57,7 +57,10 @@ function resampleLoop(track: KeyframeTrack, duration: number, samplesPerSecond: 
       const weight = smoothstep(duration * (1 - SEAM_BLEND), duration, times[k]);
       if (weight <= 0) continue;
       correction.slerpQuaternions(identity, delta, weight);
-      key.fromArray(keys, k * 4).premultiply(correction).toArray(keys, k * 4);
+      key
+        .fromArray(keys, k * 4)
+        .premultiply(correction)
+        .toArray(keys, k * 4);
     }
   } else {
     for (let k = 0; k < count; k += 1) {
@@ -223,19 +226,13 @@ export interface SmoothLoopOptions {
  * 변하지 않는 트랙은 노드에 한 번만 적용하고 뺍니다.
  * 다시 샘플한 곡선도 재생할 때는 직선으로 이으므로, 120Hz 화면과 빠른 날갯짓에서도 꺾임이 보이지 않게 초당 120개로 둡니다.
  */
-export function smoothLoopClip(
-  clip: AnimationClip,
-  root: Object3D,
-  { samplesPerSecond = 120, strokeEase = 0.6 }: SmoothLoopOptions = {},
-) {
+export function smoothLoopClip(clip: AnimationClip, root: Object3D, { samplesPerSecond = 120, strokeEase = 0.6 }: SmoothLoopOptions = {}) {
   const tracks: KeyframeTrack[] = [];
   const steps = Math.max(2, Math.round(clip.duration * samplesPerSecond));
   for (const track of clip.tracks) {
     const spansClip = track.times[0] <= 1e-6 && Math.abs(track.times[track.times.length - 1] - clip.duration) <= 1e-4;
     const loopable =
-      spansClip &&
-      track.times.length >= 3 &&
-      (track instanceof QuaternionKeyframeTrack || track instanceof VectorKeyframeTrack);
+      spansClip && track.times.length >= 3 && (track instanceof QuaternionKeyframeTrack || track instanceof VectorKeyframeTrack);
     if (isConstant(track) && applyConstant(root, track)) continue;
     tracks.push(loopable ? resampleLoop(track, clip.duration, samplesPerSecond) : track);
   }

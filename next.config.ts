@@ -1,7 +1,7 @@
-import type { NextConfig } from "next";
-import { babelOptions } from "./stylex.config.mjs";
+import type { NextConfig } from 'next';
+import { babelOptions } from './stylex.config.mjs';
 
-const isDev = process.env.NODE_ENV === "development";
+const isDev = process.env.NODE_ENV === 'development';
 
 /** Sentry로 오류를 보내는 주소(DSN이 있을 때만). DSN의 호스트가 수집 서버입니다. */
 function sentryOrigin(dsn: string | undefined) {
@@ -26,45 +26,43 @@ const sentry = sentryOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN);
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  ["connect-src 'self' blob:", sentry, isDev ? "ws:" : null].filter(Boolean).join(" "),
+  ["connect-src 'self' blob:", sentry, isDev ? 'ws:' : null].filter(Boolean).join(' '),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(process.env.VERCEL ? ["upgrade-insecure-requests"] : []),
-].join("; ");
+  ...(process.env.VERCEL ? ['upgrade-insecure-requests'] : []),
+].join('; ');
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
 ];
 
 /** Storybook은 미리보기를 같은 출처의 iframe으로 띄우고, 내장 글꼴을 data: 주소로 불러옵니다. */
 const storybookHeaders = securityHeaders.map((header) => {
-  if (header.key === "X-Frame-Options") return { ...header, value: "SAMEORIGIN" };
-  if (header.key === "Content-Security-Policy")
+  if (header.key === 'X-Frame-Options') return { ...header, value: 'SAMEORIGIN' };
+  if (header.key === 'Content-Security-Policy')
     return {
       ...header,
-      value: header.value
-        .replace("frame-ancestors 'none'", "frame-ancestors 'self'")
-        .replace("font-src 'self'", "font-src 'self' data:"),
+      value: header.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'").replace("font-src 'self'", "font-src 'self' data:"),
     };
   return header;
 });
 
-type TurbopackRule = NonNullable<NonNullable<NextConfig["turbopack"]>["rules"]>[string];
+type TurbopackRule = NonNullable<NonNullable<NextConfig['turbopack']>['rules']>[string];
 
 /** StyleX를 가져오는 저장소 파일(node_modules 제외)만 Babel(StyleX 플러그인)에 넘깁니다. */
 const stylexRule: TurbopackRule = {
-  condition: { all: [{ not: "foreign" }, { content: /@stylexjs\/stylex/ }] },
-  loaders: [{ loader: "babel-loader", options: babelOptions }],
+  condition: { all: [{ not: 'foreign' }, { content: /@stylexjs\/stylex/ }] },
+  loaders: [{ loader: 'babel-loader', options: babelOptions }],
 };
 
 const nextConfig: NextConfig = {
@@ -79,23 +77,23 @@ const nextConfig: NextConfig = {
   experimental: { turbopackUseBuiltinBabel: false },
   turbopack: {
     rules: {
-      "*.tsx": stylexRule,
-      "*.ts": stylexRule,
+      '*.tsx': stylexRule,
+      '*.ts': stylexRule,
     },
   },
   poweredByHeader: false,
   async headers() {
     return [
-      { source: "/((?!storybook/).*)", headers: securityHeaders },
-      { source: "/storybook/:path*", headers: storybookHeaders },
+      { source: '/((?!storybook/).*)', headers: securityHeaders },
+      { source: '/storybook/:path*', headers: storybookHeaders },
     ];
   },
   // 빌드할 때 만든 Storybook(public/storybook)은 정적 파일이라 폴더 주소로는 열리지 않아 index.html로 보냅니다.
   async redirects() {
     return [
       {
-        source: "/storybook",
-        destination: "/storybook/index.html",
+        source: '/storybook',
+        destination: '/storybook/index.html',
         permanent: false,
       },
     ];
