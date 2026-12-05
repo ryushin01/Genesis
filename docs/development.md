@@ -187,6 +187,7 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 
 ## 품질 예산
 
+- **번들 분석:** `pnpm analyze`가 어떤 모듈이 어느 경로의 번들에 실리는지 보여 주는 화면을 띄웁니다. Turbopack 빌드라 webpack용 `@next/bundle-analyzer`는 쓰지 않고 Next.js 내장 `next analyze`를 씁니다(결과만 저장하려면 `pnpm analyze --output`).
 - **번들 크기:** `pnpm size`가 방문자가 실제로 받는 파일만 나눠 잽니다(gzip). 기준은 `.size-limit.mjs`에 있습니다.
 
   | 묶음                                  | 기준            | 무엇을 재나                                                                                                   |

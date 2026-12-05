@@ -1,6 +1,6 @@
 {
   "name": "genesis",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "private": true,
   "type": "module",
   "description": "소설 프로젝트 제로 홍보 홈페이지",
@@ -21,6 +21,7 @@
     "e2e:deployed": "playwright test e2e/offline.spec.ts",
     "visual:docker": "node scripts/visual-docker.mjs",
     "check": "node scripts/check.mjs",
+    "analyze": "next analyze",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o public/storybook --quiet",
     "size": "size-limit",
