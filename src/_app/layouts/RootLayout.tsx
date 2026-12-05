@@ -80,11 +80,7 @@ export const viewport: Viewport = { themeColor: '#8b0000' };
 
 export function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="ko"
-      suppressHydrationWarning
-      className={`${sans.variable} ${mono.variable} ${display.variable} ${narrativeLatin.variable}`}
-    >
+    <html lang="ko" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${display.variable} ${narrativeLatin.variable}`}>
       <body {...stylex.props(documentStyles.body)}>
         {children}
         {/* 한글 우아한 세리프(GenesisSerif): 화면 글자 파일은 globals.css와 함께 받고, 나머지 글자 조각은 페이지를 다 받은 뒤 붙임 */}

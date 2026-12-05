@@ -39,9 +39,7 @@ test.describe('인트로', () => {
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     // CI에는 GPU가 없어 장면이 느리게 그려집니다.
-    await expect
-      .poll(() => enter.evaluate((el) => getComputedStyle(el.parentElement!).opacity), { timeout: 30_000 })
-      .toBe('1');
+    await expect.poll(() => enter.evaluate((el) => getComputedStyle(el.parentElement!).opacity), { timeout: 30_000 }).toBe('1');
     await expect(enter).toBeInViewport();
     await enter.click();
     await expect(page).toHaveURL(/\/main$/);
@@ -56,7 +54,9 @@ test.describe('인트로', () => {
     await page.goto('/');
     await expect.poll(() => page.locator('[data-motion="on"]').count()).toBe(1);
     await page.getByRole('link', { name: '메인으로 들어가기' }).focus();
-    await expect.poll(() => page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2)).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2))
+      .toBe(true);
   });
 
   test('인트로와 메인을 오가도 WebGL 컨텍스트와 그리기 루프가 남지 않는다', async ({ page, isMobile }) => {
@@ -89,8 +89,7 @@ test.describe('인트로', () => {
           return context !== undefined && !context.isContextLost();
         }).length;
       });
-    const frameRequests = () =>
-      page.evaluate(() => (window as unknown as { __frameRequests: { frames: number } }).__frameRequests.frames);
+    const frameRequests = () => page.evaluate(() => (window as unknown as { __frameRequests: { frames: number } }).__frameRequests.frames);
 
     await page.goto('/');
     for (let round = 0; round < 2; round += 1) {

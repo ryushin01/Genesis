@@ -169,7 +169,11 @@ export async function createPhoenixScene(
     const flights = [disposer.track(createFlight(flightGltf)), disposer.track(createFlight(flightMobileGltf))];
     const trail = disposer.track(createTrail(compact ? 220 : 420, shared.uTime, PHOENIX_MODEL.wingspan));
     const stars = disposer.track(
-      createStarfield({ near: compact ? 500 : 1100, mid: compact ? 900 : 1800, dust: compact ? 300 : 650 }, shared.uTime, shared.uHighlight),
+      createStarfield(
+        { near: compact ? 500 : 1100, mid: compact ? 900 : 1800, dust: compact ? 300 : 650 },
+        shared.uTime,
+        shared.uHighlight,
+      ),
     );
     const scene = new Scene();
     scene.add(bird.group, trail.points, stars.points);
@@ -407,7 +411,6 @@ export async function createPhoenixScene(
       stars.uniforms.uDust.value = 1 - s.logo * 0.7;
       stars.uniforms.uStars.value = 1 - f.darkness * 0.35;
 
-
       // 유성우는 전쟁 장면에서 쏟아집니다.
       shower.group.visible = s.war > 0.001;
       shower.uniforms.uIntensity.value = s.war;
@@ -541,17 +544,18 @@ export async function createPhoenixScene(
         const nextCrystal = disposer.track(createCrystalFeather(crystalGltf, featherUniforms));
         // 셰이더도 장면의 빛에 맞춰 준비된 뒤에 장면에 넣습니다.
         const pending = new Group().add(...nextFeathers.meshes, nextLogo.group);
-        return Promise.all([renderer.compileAsync(pending, fxCamera, fxScene), renderer.compileAsync(nextCrystal.group, camera, scene)]).then(
-          () => {
-            if (disposer.disposed) return;
-            fxScene.add(...nextFeathers.meshes, nextLogo.group);
-            scene.add(nextCrystal.group);
-            feathers = nextFeathers;
-            logo = nextLogo;
-            crystalFeather = nextCrystal;
-            wake();
-          },
-        );
+        return Promise.all([
+          renderer.compileAsync(pending, fxCamera, fxScene),
+          renderer.compileAsync(nextCrystal.group, camera, scene),
+        ]).then(() => {
+          if (disposer.disposed) return;
+          fxScene.add(...nextFeathers.meshes, nextLogo.group);
+          scene.add(nextCrystal.group);
+          feathers = nextFeathers;
+          logo = nextLogo;
+          crystalFeather = nextCrystal;
+          wake();
+        });
       })
       .catch(() => {
         // 깃털과 로고 없이도 폭발과 마지막 문구는 보입니다.

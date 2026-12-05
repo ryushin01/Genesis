@@ -9,8 +9,7 @@ import * as stylex from '@stylexjs/stylex';
  * 대체 글꼴: 흑백 편집 디자인이 남도록 제목은 올드스타일 세리프와 운영체제 명조, 본문은 운영체제 한글 고딕, 기록은 고정폭.
  * --font-*-latin은 next/font/local이 <html>에 붙이는 저장소 글꼴 변수입니다.
  */
-const SANS =
-  'var(--font-sans-latin), "GenesisSerif", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif';
+const SANS = 'var(--font-sans-latin), "GenesisSerif", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif';
 
 export const fonts = stylex.defineVars({
   sans: SANS,

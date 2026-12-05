@@ -2,10 +2,10 @@
 
 ## 환경
 
-| 환경 | 주소 | 비고 |
-| --- | --- | --- |
+| 환경 | 주소                         | 비고                                                           |
+| ---- | ---------------------------- | -------------------------------------------------------------- |
 | 운영 | https://zero.ryushin0.co.kr/ | Vercel 프로젝트 `genesis`. Storybook은 `/storybook/index.html` |
-| 로컬 | http://localhost:3000 | `pnpm dev`. Storybook `pnpm storybook`(http://localhost:6006) |
+| 로컬 | http://localhost:3000        | `pnpm dev`. Storybook `pnpm storybook`(http://localhost:6006)  |
 
 `vercel.json`의 `git.deploymentEnabled`로 **`main`만 운영 배포**하고 PR 미리보기 배포는 끕니다. `pnpm build`가 Storybook을 `public/storybook`에 먼저 빌드한 뒤 `next build`를 하므로 사이트와 Storybook이 함께 배포됩니다.
 

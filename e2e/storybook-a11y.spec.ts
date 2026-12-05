@@ -27,7 +27,10 @@ test('Storybook의 모든 스토리에 접근성 위반이 없다', async ({ pag
       await page.goto(`/storybook/iframe.html?id=${id}&viewMode=story`);
       await page.locator('#storybook-root > *').first().waitFor();
       const { violations } = await new AxeBuilder({ page }).include('#storybook-root').analyze();
-      expect(violations.map((violation) => `${violation.id}: ${violation.help}`), id).toEqual([]);
+      expect(
+        violations.map((violation) => `${violation.id}: ${violation.help}`),
+        id,
+      ).toEqual([]);
     });
   }
 });

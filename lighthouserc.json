@@ -3,10 +3,7 @@
     "collect": {
       "startServerCommand": "pnpm start -p 3211",
       "startServerReadyPattern": "Ready",
-      "url": [
-        "http://localhost:3211/",
-        "http://localhost:3211/main"
-      ],
+      "url": ["http://localhost:3211/", "http://localhost:3211/main"],
       "numberOfRuns": 3,
       "settings": {
         "preset": "desktop"

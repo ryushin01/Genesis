@@ -58,9 +58,7 @@ describe('fetchModel', () => {
   });
 
   it('2xx가 아니면 주소와 상태 코드를 담아 실패한다', async () => {
-    await expect(fetchModel(`${origin}/missing.glb`, new AbortController().signal)).rejects.toThrow(
-      `${origin}/missing.glb: 404`,
-    );
+    await expect(fetchModel(`${origin}/missing.glb`, new AbortController().signal)).rejects.toThrow(`${origin}/missing.glb: 404`);
   });
 
   it('받는 도중 신호가 오면 AbortError로 멈춘다', async () => {

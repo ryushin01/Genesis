@@ -44,8 +44,7 @@ describe('smoothLoopClip', () => {
     const { root } = rig();
     const times = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7];
     const original = new QuaternionKeyframeTrack('wing.quaternion', times, keys([0, 40, 80, 40, 0, -40, -80, 0]));
-    const smooth = smoothLoopClip(new AnimationClip('flap', 0.7, [original]), root, { strokeEase: 0 })
-      .tracks[0] as QuaternionKeyframeTrack;
+    const smooth = smoothLoopClip(new AnimationClip('flap', 0.7, [original]), root, { strokeEase: 0 }).tracks[0] as QuaternionKeyframeTrack;
     const largestJump = (track: QuaternionKeyframeTrack) => {
       const dt = 1 / 240;
       let previous = 0;
@@ -82,11 +81,14 @@ describe('smoothLoopClip', () => {
     const { root } = rig();
     // 0.6~0.65초에 90°를 휘두르는 날갯짓
     const times = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.65, 0.7];
-    const clip = new AnimationClip('flap', 0.7, [new QuaternionKeyframeTrack('wing.quaternion', times, keys([0, 5, 10, 15, 20, 25, 30, -60, 0]))]);
+    const clip = new AnimationClip('flap', 0.7, [
+      new QuaternionKeyframeTrack('wing.quaternion', times, keys([0, 5, 10, 15, 20, 25, 30, -60, 0])),
+    ]);
     const peak = (track: QuaternionKeyframeTrack) => {
       const dt = 1 / 480;
       let fastest = 0;
-      for (let i = 1; i * dt <= 0.7; i += 1) fastest = Math.max(fastest, Math.abs(angleAt(track, i * dt) - angleAt(track, (i - 1) * dt)) / dt);
+      for (let i = 1; i * dt <= 0.7; i += 1)
+        fastest = Math.max(fastest, Math.abs(angleAt(track, i * dt) - angleAt(track, (i - 1) * dt)) / dt);
       return fastest;
     };
     const plain = smoothLoopClip(clip, root, { strokeEase: 0 });

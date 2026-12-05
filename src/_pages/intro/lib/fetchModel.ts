@@ -6,11 +6,7 @@ import ky, { isHTTPError } from 'ky';
  * 같은 주소를 다시 시도하지 않고(retry: 0), 큰 모델을 느린 망에서 받을 수 있게 시간 제한을 두지 않습니다.
  * 멈추면 예전 Fetch API와 같이 이름이 `AbortError`인 오류로 끝납니다.
  */
-export async function fetchModel(
-  url: string,
-  signal: AbortSignal,
-  onProgress?: (ratio: number) => void,
-): Promise<ArrayBuffer> {
+export async function fetchModel(url: string, signal: AbortSignal, onProgress?: (ratio: number) => void): Promise<ArrayBuffer> {
   try {
     return await ky
       .get(url, {

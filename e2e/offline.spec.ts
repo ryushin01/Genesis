@@ -17,13 +17,7 @@ const test = base.extend<{ external: string[]; pageErrors: string[] }>({
       const external: string[] = [];
       await context.route('**/*', (route) => {
         const { host, hostname, protocol } = new URL(route.request().url());
-        if (
-          protocol === 'data:' ||
-          protocol === 'blob:' ||
-          hostname === 'localhost' ||
-          hostname === '127.0.0.1' ||
-          host === site
-        ) {
+        if (protocol === 'data:' || protocol === 'blob:' || hostname === 'localhost' || hostname === '127.0.0.1' || host === site) {
           return route.continue();
         }
         external.push(route.request().url());
@@ -53,15 +47,11 @@ async function expectNoViolations(page: Page) {
 /** 화면이 쓰는 글꼴을 모두 저장소에서 받았는지 봅니다. Storybook처럼 글꼴을 따로 받지 않는 화면은 받지 못한 글꼴만 봅니다. */
 async function expectFontsLoaded(page: Page, { requireLoaded = true } = {}) {
   await page.evaluate(() => document.fonts.ready);
-  const loaded = await page.evaluate(() =>
-    [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family),
-  );
+  const loaded = await page.evaluate(() => [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family));
   if (requireLoaded) expect(loaded.length, '받은 글꼴').toBeGreaterThan(0);
   // next/font가 만드는 `… Fallback` 항목은 시스템 글꼴(local('Arial') 등)을 가리켜 Linux CI에서는 없을 수 있으므로 뺍니다.
   const failed = await page.evaluate(() =>
-    [...document.fonts]
-      .filter((font) => font.status === 'error' && !/Fallback/.test(font.family))
-      .map((font) => font.family),
+    [...document.fonts].filter((font) => font.status === 'error' && !/Fallback/.test(font.family)).map((font) => font.family),
   );
   expect(failed, '받지 못한 글꼴').toEqual([]);
 }
@@ -102,9 +92,7 @@ async function expectEveryChapter(page: Page, { timeout = 5_000 } = {}) {
     for (const line of chapter.lines) {
       const text = story.getByText(line, { exact: true });
       await expect(text, `${chapter.id} 장`).toBeInViewport({ timeout });
-      await expect
-        .poll(() => shownOpacity(text), { message: `${chapter.id} 장: ${line}`, timeout })
-        .toBeGreaterThan(0.95);
+      await expect.poll(() => shownOpacity(text), { message: `${chapter.id} 장: ${line}`, timeout }).toBeGreaterThan(0.95);
     }
   }
 
@@ -146,9 +134,7 @@ async function expectStills(page: Page) {
 
 /** 장면이 없을 때 보이는 CSS 배경(적색 그러데이션)이 깔려 있는지 봅니다. */
 async function expectCssBackdrop(page: Page) {
-  const backdrop = await page
-    .locator('[data-motion]')
-    .evaluate((root) => getComputedStyle(root, '::before').backgroundImage);
+  const backdrop = await page.locator('[data-motion]').evaluate((root) => getComputedStyle(root, '::before').backgroundImage);
   expect(backdrop).toContain('radial-gradient');
   expect(backdrop).toContain('linear-gradient');
 }
