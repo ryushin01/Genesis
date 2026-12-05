@@ -10,6 +10,8 @@ const ci = Boolean(process.env.CI);
 const GROUPS = {
   static: [
     ['ESLint', ['lint']],
+    ['Stylelint', ['lint:css']],
+    ['Prettier', ['format:check']],
     ['FSD(Steiger)', ['lint:fsd']],
     ['타입 검사', ['typecheck']],
     ['단위 테스트·커버리지', ['test:coverage']],

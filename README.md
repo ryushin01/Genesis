@@ -1,7 +1,7 @@
 # project zero
 
-[![CI](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.4.2-8B0000)
+[![CI](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-1.4.3-8B0000)
 
 다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시, 소설 **프로젝트 제로**의 홍보 홈페이지입니다.
 
@@ -104,6 +104,11 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 |---|---|
 | [개발 가이드](docs/development.md) | 문구 교체, 인트로 장면 조정, 디자인 기준, 보안 헤더·검색·품질 예산 |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 인트로 장면 준비, 스크롤에 따른 장면 진행과 메인 이동 |
+| [아키텍처](docs/ARCHITECTURE.md) | 구성, 폴더 구조(FSD), 동작 규칙 |
+| [배포](docs/DEPLOYMENT.md) | Vercel 배포·환경 변수·되돌리기 |
+| [운영 매뉴얼](docs/RUNBOOK.md) | 장애 시나리오별 조치 |
+| [결정 기록](docs/adr/) | 주요 기술 선택 |
+| [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md) | 방향과 취약점 제보 |
 | [CHANGELOG](CHANGELOG.md) | 버전 기록 |
 
 ## 웹 폰트

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.3 - 2026-12-05
+
+코드·화면은 그대로이고 개발 도구와 운영 문서를 더했습니다.
+
+- 추가: Husky + lint-staged. 커밋 전에 스테이징된 파일에만 ESLint(--fix)·Stylelint(--fix)·Prettier를 실행(`prepare`가 설치, 실패해도 설치는 계속)
+- 추가: Prettier(`.prettierrc.json`: 작은따옴표, 너비 140)와 `pnpm format`·`pnpm format:check`, `eslint-config-prettier`. 기존 코드를 한 번에 Prettier 형식으로 고침(별도 커밋). `pnpm check`(CI)에 포함
+- 추가: Stylelint(`stylelint-config-standard`)와 `pnpm lint:css`. `pnpm check`(CI)에 포함. 기존 `globals.css`의 형식 위반을 고침
+- 추가: `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`·`DEPLOYMENT.md`·`RUNBOOK.md`, `docs/adr/001`, PR 템플릿
+- 변경: README CI 배지가 main 기준으로 보이게 함
+
 ## 1.4.2 - 2026-12-05
 
 개발 도구가 끌어오는 하위 의존성 cross-spawn의 알려진 취약점을 고쳤습니다. 화면과 배포 코드는 그대로입니다.
