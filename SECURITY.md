@@ -2,7 +2,7 @@
 
 ## 취약점 제보
 
-- GitHub의 **Security → Report a vulnerability**(비공개 보안 권고)로 알려 주세요. 공개 이슈에는 올리지 마세요.
+- 저장소의 **Security 탭 → Report a vulnerability**(비공개 제보)로 알려 주세요. 공개 이슈에 취약점 내용을 쓰지 마세요.
 - 재현 방법과 영향 범위를 적어 주시면 확인한 뒤 수정 버전을 릴리스하고 `CHANGELOG.md`에 남깁니다.
 
 ## 지원 버전
