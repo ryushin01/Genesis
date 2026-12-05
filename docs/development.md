@@ -123,7 +123,7 @@ WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립�
 | 404 · 오류 화면                      | 404 상태와 안내·링크. 오류 경계는 정적 사이트에서 일부러 일으킬 수 없어 같은 컴포넌트를 함께 배포한 Storybook(`app-errorpage--default`)으로 엶. 루트 오류 화면(`global-error`)은 시스템 글꼴과 인라인 스타일만 써서 바깥 자료가 없음(단위 테스트) |
 | Storybook                            | 함께 배포한 Storybook의 미리보기가 그려짐                                                                                                                                                                                                         |
 
-**배포본:** `pnpm e2e:deployed`는 같은 검사를 운영 주소(`https://zero.ryushin0.co.kr`)에 돌립니다. 다른 배포는 `E2E_BASE_URL=https://… pnpm e2e:deployed`로 바꿉니다. 이때는 로컬 서버를 띄우지 않고, 그 배포의 출처만 열고 나머지 바깥 요청을 모두 끊습니다.
+**배포본:** `pnpm e2e:deployed`는 같은 검사를 운영 주소(`https://genesis-ryushin01.pages.dev`)에 돌립니다. 다른 배포는 `E2E_BASE_URL=https://… pnpm e2e:deployed`로 바꿉니다. 이때는 로컬 서버를 띄우지 않고, 그 배포의 출처만 열고 나머지 바깥 요청을 모두 끊습니다.
 
 | 바깥 의존                                        | 처리                                                                                                                                               |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,7 +170,7 @@ WebGL 장면(`createPhoenixScene.ts`, `lib/scene/*`의 일부)은 jsdom에서 �
 
 `pnpm check`(`scripts/check.mjs`)가 CI와 같은 검사를 같은 순서로 돌립니다: 린트 → FSD → 타입 → 단위·커버리지 → 커버리지 요약 → 빌드(Storybook + Next) 한 번 → E2E(`E2E_PREBUILT=1`로 그 빌드를 다시 씀) → 시각 회귀(`pnpm visual:docker`) → 크기 → Lighthouse. 로컬에서는 Lighthouse 결과를 바깥에 올리지 않고 `.lighthouseci`에 저장합니다. 장비가 바쁘면 `E2E_PORT`로 빈 포트를 씁니다. `pnpm check --only static,e2e`처럼 묶음(`static`·`e2e`·`visual`·`budget`)만 고를 수 있습니다.
 
-CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 `pnpm check --only static`으로 한 번 빌드해 결과(`.next`, `public/storybook`)를 올리면, `e2e`·`visual`·`budget`(크기·Lighthouse) 작업이 그것을 받아 나란히 돕니다. 필수 검사는 이들을 모으는 `check` 작업입니다.
+CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 `pnpm check --only static`으로 한 번 빌드해 결과(`out`, `public/storybook`)를 올리면, `e2e`·`visual`·`budget`(크기·Lighthouse) 작업이 그것을 받아 나란히 돕니다. 필수 검사는 이들을 모으는 `check` 작업입니다.
 
 - 캐시: pnpm 저장소(`setup-node`), Playwright 브라우저(`~/.cache/ms-playwright`, Playwright 버전마다. 있으면 시스템 라이브러리만 설치), `.next/cache`(잠금 파일·소스 해시). 토큰이 필요한 원격 캐시는 쓰지 않습니다.
 - 같은 PR에 새로 푸시하면 이전 실행을 취소합니다(`concurrency`). 문서(`*.md`, `docs/`)만 바뀌면 `changes` 작업이 나머지를 건너뛰고 `check`는 통과합니다.
@@ -180,7 +180,7 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 
 `pnpm build`는 Storybook을 먼저 `public/storybook`에 빌드한 뒤 사이트를 빌드합니다. 그래서 사이트와 같은 주소의 `/storybook`에 함께 배포되고, 메인 화면 바닥글의 **디자인 시스템(Storybook)** 링크로 들어갑니다.
 
-- `/storybook`은 정적 파일 폴더라 `/storybook/index.html`로 보냅니다(`next.config.ts`의 `redirects`).
+- `/storybook`은 정적 파일 폴더입니다. 정적 내보내기에서는 `redirects`가 동작하지 않으므로 Pages가 `/storybook/`으로 보내 `index.html`을 내줍니다.
 - `pnpm build-storybook`(앱 빌드가 먼저 부르는 스크립트)으로 빌드할 때는 `public`을 복사하지 않습니다. 같은 주소에서 열리므로 파일은 사이트의 것을 씁니다.
 - 개발 서버(`pnpm dev`)에서는 링크가 Storybook 개발 서버(`http://localhost:6006`)로 갑니다.
 - Paseo처럼 프로젝트 아이콘을 자동으로 찾는 도구는 `src/`를 보지 않고 `public/`을 하위 폴더까지 뒤지므로, 그대로 두면 `public/storybook/favicon.svg`(Storybook 로고)를 고릅니다. 그래서 `public/` 바로 아래에 사이트 아이콘(`src/app/icon.png`)과 같은 `favicon.png`를 둡니다(사이트는 쓰지 않음). 아이콘을 바꾸면 함께 복사하고, `src/app/public-favicon.test.ts`가 두 파일이 같은지 확인합니다.
@@ -190,12 +190,12 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 - **번들 분석:** `pnpm analyze`가 어떤 모듈이 어느 경로의 번들에 실리는지 보여 주는 화면을 띄웁니다. Turbopack 빌드라 webpack용 `@next/bundle-analyzer`는 쓰지 않고 Next.js 내장 `next analyze`를 씁니다(결과만 저장하려면 `pnpm analyze --output`).
 - **번들 크기:** `pnpm size`가 방문자가 실제로 받는 파일만 나눠 잽니다(gzip). 기준은 `.size-limit.mjs`에 있습니다.
 
-  | 묶음                                  | 기준            | 무엇을 재나                                                                                                   |
-  | ------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------- |
-  | 첫 화면 JS: 인트로 `/` · 메인 `/main` | 155 kB · 150 kB | 빌드한 HTML(`.next/server/app/*.html`)이 처음에 받는 스크립트. 모던 브라우저가 받지 않는 noModule 폴리필은 뺌 |
-  | 인트로 장면(three.js)                 | 185 kB          | 동작 줄이기를 끄고 인트로에 들어왔을 때 늦게 받는 장면 청크                                                   |
-  | Sentry                                | 32 kB           | DSN이 있을 때만 첫 화면 뒤에 받는 청크(DSN이 없어도 빌드에는 생김)                                            |
-  | CSS                                   | 8 kB            | 모든 CSS                                                                                                      |
+  | 묶음                                  | 기준            | 무엇을 재나                                                                                      |
+  | ------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------ |
+  | 첫 화면 JS: 인트로 `/` · 메인 `/main` | 155 kB · 150 kB | 빌드한 HTML(`out/*.html`)이 처음에 받는 스크립트. 모던 브라우저가 받지 않는 noModule 폴리필은 뺌 |
+  | 인트로 장면(three.js)                 | 185 kB          | 동작 줄이기를 끄고 인트로에 들어왔을 때 늦게 받는 장면 청크                                      |
+  | Sentry                                | 32 kB           | DSN이 있을 때만 첫 화면 뒤에 받는 청크(DSN이 없어도 빌드에는 생김)                               |
+  | CSS                                   | 8 kB            | 모든 CSS                                                                                         |
 
   예전에는 모든 청크를 더해 "전체 JS 400 kB"로 쟀는데, 받지 않는 폴리필(39 kB)과 Sentry(30 kB)까지 들어가 실제 비용과 달랐고 여유도 0.02 kB뿐이었습니다.
 
@@ -216,13 +216,13 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 
 ## 보안 헤더
 
-`next.config.ts`의 `headers()`가 모든 응답에 붙입니다. E2E가 모든 테스트에서 CSP 위반 콘솔 오류가 없는지 확인합니다.
+`public/_headers`(Cloudflare Pages, 빌드하면 `out/_headers`)가 모든 응답에 붙입니다. 정적 내보내기에서는 `next.config.ts`의 `headers()`가 동작하지 않습니다. E2E가 모든 테스트에서 CSP 위반 콘솔 오류가 없는지 확인합니다.
 
 - CSP는 nonce 없이 씁니다. nonce를 쓰면 요청마다 페이지를 그려야 해서 정적 페이지(`○ Static`)를 잃습니다. 대신 다른 출처의 스크립트, 플러그인(`object-src`), `base`·폼 전송 주소, 프레임 끼워 넣기를 막습니다.
 - `'wasm-unsafe-eval'`: 불사조 모델의 meshopt 압축을 푸는 디코더가 WebAssembly입니다. 지우면 장면이 뜨지 않고 CSS 배경으로 바뀝니다.
 - `blob:`(`img-src`·`connect-src`): glTF 안의 텍스처를 blob 주소로 만들어 읽습니다.
-- Sentry 수집 주소는 `NEXT_PUBLIC_SENTRY_DSN`이 있을 때 그 호스트만 `connect-src`에 더합니다.
-- 개발 서버에서만 `'unsafe-eval'`과 `ws:`를 엽니다. `upgrade-insecure-requests`는 Vercel 배포에서만 씁니다.
+- Sentry 수집 주소는 `_headers`가 정적이라 `*.ingest.sentry.io`(us·de 포함)를 `connect-src`에 고정으로 둡니다.
+- 개발 서버(`pnpm dev`)에는 `_headers`가 적용되지 않습니다. `upgrade-insecure-requests`는 `pnpm start`(로컬 http)에서 iframe을 https로 바꿔 막으므로 쓰지 않습니다(Pages는 https 전용).
 - `/storybook`은 미리보기를 같은 출처 iframe으로 띄우므로 `frame-ancestors 'self'`·`X-Frame-Options: SAMEORIGIN`, 내장 글꼴 `data:`를 허용합니다.
 - 다른 출처의 스크립트·글꼴·연결을 새로 쓰면 CSP에 그 출처를 더해야 합니다.
 
@@ -242,7 +242,7 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리 문자열, 방문 기록(세션), 이동·클릭 기록(브레드크럼), 콘솔 기록은 모으지 않습니다. Sentry를 받기 전에 난 오류는 모아 두었다가 처리되지 않은 오류로 보냅니다.
 - 쓰는 함수만 `sentry.ts`에서 다시 내보내 약 31 kB(gzip)로 받습니다. 모듈 전체를 불러오면 리플레이·피드백까지 들어가 140 kB가 됩니다.
-- 브라우저 오류만 모읍니다. 서버에서 난 오류는 호스팅(Vercel 등)의 로그로 확인합니다.
+- 브라우저 오류만 모읍니다. 서버가 없는 정적 사이트(Cloudflare Pages)입니다.
 
 ## 의존성 갱신 (Dependabot)
 
@@ -252,4 +252,4 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 
 ## PR 미리보기 배포
 
-Vercel의 하루 배포 한도를 아끼려고 PR 미리보기 배포를 껐습니다(`vercel.json`의 `git.deploymentEnabled`). `main`에 머지할 때만 운영으로 배포하고, PR에서는 CI 검사만 돕니다. 미리보기가 꼭 필요하면 그 브랜치를 `deploymentEnabled`에 잠시 넣습니다.
+PR 미리보기 배포는 없습니다. `main`에 머지할 때만 Cloudflare Pages 운영으로 배포하고(`deploy.yml`), PR에서는 CI 검사만 돕니다.

@@ -6,12 +6,12 @@
 
 - 소설 **프로젝트 제로**의 홍보 사이트입니다. three.js WebGL 인트로(`/`)와 흑백 메인(`/main`)으로 되어 있습니다.
 - 화면 축: 웹 사이트 하나(홍보 사이트).
-- 운영: https://zero.ryushin0.co.kr/ · Storybook https://zero.ryushin0.co.kr/storybook/index.html
+- 운영: https://genesis-ryushin01.pages.dev/ · Storybook https://genesis-ryushin01.pages.dev/storybook/index.html
 - 작품 내용은 지어내지 않습니다. 기록 보관소는 "기록 준비 중"이고 인트로 문구는 작품 요약에서 뽑은 초안입니다. 작가 자료가 오면 개발 가이드의 '작품 내용 바꾸기'에 적힌 파일만 바꿉니다.
 
 ## 2. 기술 스택과 구조
 
-- Next.js 16(App Router, 정적 페이지), React 19, TypeScript 6(`typescript-eslint` 때문에 고정), three.js, StyleX, Sentry(`@sentry/browser`)·web-vitals, Storybook 10.
+- Next.js 16(App Router, 정적 내보내기 `output: 'export'`), React 19, TypeScript 6(`typescript-eslint` 때문에 고정), three.js, StyleX, Sentry(`@sentry/browser`)·web-vitals, Storybook 10.
 - 스타일은 StyleX(`stylex.create`·`stylex.props`)입니다. 토큰은 `@/shared/ui/tokens.stylex`에서 바로 가져오고(index로 다시 내보내지 않음), 테마는 `shared/ui`의 `createTheme`, 전역 CSS는 `@font-face`와 `@layer reset` 초기화만 둡니다. 빌드 설정은 `stylex.config.mjs`(자세한 것은 개발 가이드 '스타일').
 - Feature-Sliced Design(Next `app/`과 겹치지 않게 층 이름을 바꿈): `src/_app` → `_pages` → `shared`. `src/app`의 라우트 파일은 다시 내보내기만 합니다. `pnpm lint:fsd`(Steiger)로 검사합니다.
 - 인트로 장면: `src/_pages/intro`(`config/phoenix.config.ts`: 불사조 모델 설정 한 곳, `model/`: 문구·타임라인·추종기, `lib/`: 장면·셰이더, `lib/scene/`: 부품). 비행은 레퍼런스의 Blender 타임라인(`public/models/phoenix-flight*.glb`)을 따릅니다. 셰이더 설명은 GLSL 문자열 안이 아니라 상수의 JSDoc에 씁니다.
@@ -50,7 +50,7 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 ```
 
 - 시각 회귀(`e2e/__screenshots__`)는 로컬·CI 모두 Playwright 공식 Docker 이미지의 브라우저로 찍습니다(`pnpm visual:docker`, Docker·colima 필요, `--update-snapshots`로 다시 만들기). `pnpm check`가 E2E 다음에 부릅니다. 번들 예산과 Lighthouse 기준 숫자는 사용자 결정 없이 바꾸지 않습니다.
-- `pnpm build`는 Storybook을 먼저 `public/storybook`에 빌드한 뒤 `next build`를 합니다.
+- `pnpm build`는 Storybook을 먼저 `public/storybook`에 빌드한 뒤 `next build`(정적 내보내기, 결과 `out/`)를 합니다. `pnpm start`는 `wrangler pages dev out`으로 `out/`을 띄우며 `_headers`가 적용됩니다.
 - E2E는 WebGL을 GPU 없이 그리므로 작업자 1개로 돌립니다.
 - **오프라인:** 인터넷과 `.env` 없이도 설치 뒤 빌드·실행·주요 화면이 되어야 합니다. `e2e/offline.spec.ts`(`pnpm e2e`에 포함)가 localhost 밖 요청을 모두 막고 인트로 모든 장·끝 장면(3D 장면, 모델 받는 중, 모델 실패 시 CSS 배경, 동작 줄이기), 메인 모든 구역·메뉴, 404, 오류 화면(Storybook), Storybook을 axe와 함께 보고 바깥 요청 0개·화면 오류 0개를 확인합니다. 배포본은 `pnpm e2e:deployed`(`E2E_BASE_URL`)로 같은 검사를 합니다. 글꼴은 모두 저장소 파일(`next/font/local`, `src/_app/styles/fonts`)이고 `next/font/google`·외부 CDN은 쓰지 않으며, 바깥 자료를 새로 쓰면 저장소에 넣습니다.
 - **Testing Library 원칙:** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 단위·컴포넌트는 Vitest + Testing Library(`@testing-library/react`, `user-event`, `jest-dom`), 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`)로 검사합니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
@@ -80,7 +80,7 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 `genesis`(도메인 `zero.ryushin0.co.kr`). `vercel.json`의 `git.deploymentEnabled`로 **`main`만 운영 배포**하고 PR 미리보기 배포는 끕니다. 사이트와 Storybook(`/storybook`)이 함께 배포됩니다.
+- Cloudflare Pages 프로젝트 `genesis-ryushin01`(https://genesis-ryushin01.pages.dev/). `.github/workflows/deploy.yml`이 **`main` 푸시 때만** `pnpm build`(정적 내보내기 `out/`) 후 `wrangler pages deploy`로 올리고 PR 미리보기 배포는 없습니다. 사이트와 Storybook(`/storybook/`)이 함께 배포됩니다. 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`.
 - 사용자가 배포일을 정해 두면 그 전에는 병합하지 않고 PR만 올려 둡니다.
 - 릴리스: 병합 커밋(전체 SHA)에 태그 `vX.Y.Z`, GitHub 릴리스 제목 `vX.Y.Z`, 본문은 CHANGELOG 해당 절.
 - 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`(DONE 확인), 보관함 계획 문서 `~/Documents/Obsidian Vault/Genesis v1.0.0 고도화 계획.md`에 날짜와 진행 기록. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
@@ -88,10 +88,10 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 ## 8. 보안·주의사항
 
 - 비밀값과 `.env*`는 커밋하지 않습니다. Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리·세션·브레드크럼을 모으지 않습니다.
-- 보안 헤더는 `next.config.ts`의 `headers()`에 있습니다. CSP는 정적 페이지를 지키려고 nonce 없이 씁니다. `'wasm-unsafe-eval'`(meshopt 디코더)과 `blob:`(glTF 텍스처)을 지우면 장면이 뜨지 않습니다. 새 외부 출처를 쓰면 CSP에 더합니다.
+- 보안 헤더는 `public/_headers`에 있습니다(정적 내보내기에서는 `next.config.ts`의 `headers()`가 동작하지 않음). CSP는 정적 페이지를 지키려고 nonce 없이 씁니다. `'wasm-unsafe-eval'`(meshopt 디코더)과 `blob:`(glTF 텍스처)을 지우면 장면이 뜨지 않습니다. 새 외부 출처를 쓰면 CSP에 더합니다.
 - 3D 모델(CC BY 4.0) 출처 표기는 README '출처' 표와 라이선스 원문에 있으며 지우지 않습니다.
 - 상태(CI·배포·릴리스·주소)는 명령 결과(`gh run`, `curl` 등)로 확인한 것만 말합니다.
-- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`next.config.ts`의 CSP 포함, `vercel.json`, 워크플로) 변경.
+- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`public/_headers`의 CSP 포함, `next.config.ts`, 워크플로) 변경.
 - 절대 금지: 비밀값을 `NEXT_PUBLIC_*`에 넣기(`NEXT_PUBLIC_SENTRY_DSN`처럼 공개해도 되는 값만), `.env*` 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main`에 직접 푸시.
 - `public/favicon.png`는 사이트 아이콘(`src/app/icon.png`)과 같아야 합니다(Paseo 아이콘 탐색용, 테스트가 확인).
 
@@ -103,7 +103,7 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 - 허락을 묻지 않고 끝까지 진행한 뒤 결과를 한 번에 보고합니다. 비용·비밀값 생성·디자인 결정·되돌리기 어려운 일·다른 조직 저장소에 공개로 글 올리기는 진행 전에 보고하고 결정을 받습니다.
 - 사용자의 진행 중인 작업을 보호합니다. 로컬에 커밋하지 않은 변경이나 원격에 없는 브랜치가 있으면 `git worktree add`로 따로 작업하고 끝나면 지웁니다.
 - 기여자는 ryushin01만 남깁니다(커밋 작성자·`Co-Authored-By`·Actions·Dependabot 규칙은 6절).
-- Vercel은 Hobby 요금제로 계정 전체 하루 100회 배포 한도가 있습니다. 배포가 많은 날은 버전 단위로 묶고, 한도에 걸리면 병합·릴리스까지만 하고 다음 날 반영합니다.
+- 2026-12-06 Vercel 팀이 무료 사용량 초과로 일시 중지되어 Cloudflare Pages로 옮겼습니다. Vercel 배포 한도와 무관합니다.
 - 공개 데모에 실제 DB 접속 정보·유료 API 키·로컬 `.env` 값을 넣지 않고, 데모 모드가 꺼지면 원래 동작이 그대로여야 합니다.
 - 병합 뒤 릴리스·백업·보관함 기록·프로필 README 갱신은 7절을 따릅니다.
 - 다른 세션에 보내는 공지는 ryushin01 그룹 세션에만 보냅니다.

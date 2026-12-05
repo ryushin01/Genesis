@@ -1,5 +1,5 @@
 /** 운영 주소. canonical·Open Graph·sitemap의 절대 주소에 씁니다. */
-export const SITE_URL = 'https://zero.ryushin0.co.kr';
+export const SITE_URL = 'https://genesis-ryushin01.pages.dev';
 
 export const SITE_NAME = '프로젝트 제로';
 

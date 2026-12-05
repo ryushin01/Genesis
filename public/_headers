@@ -1,0 +1,16 @@
+# Cloudflare Pages 응답 헤더(빌드하면 out/_headers로 복사됨). 옛 next.config.ts의 headers()를 옮김.
+# CSP는 정적 페이지를 지키려고 nonce 없이 씁니다. 'unsafe-inline'은 Next.js의 인라인 스크립트·스타일 때문입니다.
+# 'wasm-unsafe-eval'은 불사조 모델의 meshopt 디코더(WebAssembly), blob:은 glTF 텍스처용입니다. 지우면 장면이 뜨지 않습니다.
+# Storybook(/storybook/*)은 미리보기를 같은 출처 iframe으로 띄우고 내장 글꼴을 data:로 불러와 따로 둡니다.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+/storybook/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN

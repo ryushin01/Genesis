@@ -1,11 +1,11 @@
 # project zero
 
 [![CI](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.4.4-8B0000)
+![version](https://img.shields.io/badge/version-1.4.5-8B0000)
 
 다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시, 소설 **프로젝트 제로**의 홍보 홈페이지입니다.
 
-**[사이트 바로 보기](https://zero.ryushin0.co.kr/)** · **[디자인 시스템(Storybook)](https://zero.ryushin0.co.kr/storybook/index.html)**
+**[사이트 바로 보기](https://genesis-ryushin01.pages.dev/)** · **[디자인 시스템(Storybook)](https://genesis-ryushin01.pages.dev/storybook/index.html)**
 
 > **프로젝트 상태:** 1.2.0으로 운영 중입니다. 작품의 세계관·인물 자료는 작가가 정리하는 대로 더할 예정이라 기록 보관소는 "기록 준비 중"으로 표시하고, 인트로 문구는 작품 요약에서 뽑은 초안입니다. 자료가 오면 [개발 가이드](docs/development.md#작품-내용-바꾸기)에 적은 파일만 바꿉니다.
 
@@ -59,7 +59,7 @@
 ```bash
 pnpm install
 pnpm dev                     # 개발 서버
-pnpm build && pnpm start     # 프로덕션 빌드와 실행
+pnpm build && pnpm start     # 정적 내보내기(out/)를 만들고 wrangler pages dev로 실행(_headers 적용)
 ```
 
 `.env` 없이 바로 됩니다(`.env.example`의 `NEXT_PUBLIC_SENTRY_DSN`은 선택이며 없으면 오류 수집을 넣지 않습니다). 3D 모델·글꼴·Storybook이 모두 저장소에 들어 있어, 설치한 뒤에는 인터넷이 없어도 빌드·실행·화면이 그대로입니다. 빌드할 때 Google Fonts에서 글꼴을 받지 않습니다. 3D 모델을 받지 못하거나 WebGL을 쓸 수 없으면 인트로는 같은 글과 적색 CSS 배경으로 뜹니다.
@@ -106,7 +106,7 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | [개발 가이드](docs/development.md)              | 문구 교체, 인트로 장면 조정, 디자인 기준, 보안 헤더·검색·품질 예산 |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md)  | 인트로 장면 준비, 스크롤에 따른 장면 진행과 메인 이동              |
 | [아키텍처](docs/ARCHITECTURE.md)                | 구성, 폴더 구조(FSD), 동작 규칙                                    |
-| [배포](docs/DEPLOYMENT.md)                      | Vercel 배포·환경 변수·되돌리기                                     |
+| [배포](docs/DEPLOYMENT.md)                      | Cloudflare Pages 배포·환경 변수·되돌리기                           |
 | [운영 매뉴얼](docs/RUNBOOK.md)                  | 장애 시나리오별 조치                                               |
 | [결정 기록](docs/adr/)                          | 주요 기술 선택                                                     |
 | [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md) | 방향과 취약점 제보                                                 |

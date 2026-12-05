@@ -9,6 +9,7 @@ const config = [
   {
     ignores: [
       '.next/**',
+      '.wrangler/**',
       'storybook-static/**',
       'public/storybook/**',
       'playwright-report/**',

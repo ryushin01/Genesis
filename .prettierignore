@@ -12,3 +12,4 @@ next-env.d.ts
 src/_app/styles/fonts
 public/fonts
 pnpm-workspace.yaml
+.wrangler

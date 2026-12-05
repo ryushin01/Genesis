@@ -4,8 +4,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const APP_DIR = '.next/server/app';
-const CHUNK_DIR = '.next/static/chunks';
+const APP_DIR = 'out';
+const CHUNK_DIR = 'out/_next/static/chunks';
 
 /** 빌드한 HTML이 처음에 받는 스크립트(noModule 폴리필 제외). */
 function firstLoadScripts(page) {

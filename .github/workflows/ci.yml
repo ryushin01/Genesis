@@ -59,8 +59,7 @@ jobs:
         with:
           name: build
           path: |
-            .next/
-            !.next/cache/
+            out/
             public/storybook/
           include-hidden-files: true
           retention-days: 1
