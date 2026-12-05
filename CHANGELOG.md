@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.5 - 2026-12-06
+
+Vercel 팀 `ryushin0s-projects`가 무료 사용량 초과로 일시 중지되어(2027-01-05까지) 배포를 Cloudflare Pages로 옮겼습니다. 화면은 그대로입니다.
+
+- 변경: `next.config.ts`를 정적 내보내기(`output: 'export'`, 결과 `out/`)로 바꿈. `robots`·`sitemap`은 `force-static`
+- 변경: 보안 헤더(CSP 등, Storybook은 별도 값)를 `headers()`에서 `public/_headers`로 옮김. Sentry 수집 주소는 `*.ingest.sentry.io` 고정
+- 변경: 운영 주소를 `https://genesis-ryushin01.pages.dev`로 바꿈(메타·sitemap·robots·문서·테스트). `pnpm start`는 `wrangler pages dev out`, 크기 예산은 `out/`을 읽음, CI는 `out/`을 넘김
+- 추가: `.github/workflows/deploy.yml`(main 푸시 때 빌드 후 `wrangler pages deploy`), `.nvmrc`(24)
+- 제거: `vercel.json`, `/storybook` 리디렉션(Pages가 `/storybook/`으로 정리)
+
 ## 1.4.4 - 2026-12-05
 
 - 추가: `pnpm analyze`(번들 분석). Turbopack 빌드에는 `@next/bundle-analyzer`(webpack 전용)가 맞지 않아 Next.js 내장 `next analyze`를 씀. 빌드 결과·번들은 바뀌지 않음

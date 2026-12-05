@@ -8,7 +8,7 @@ const port = Number(process.env.E2E_PORT ?? 3210);
  * 이때는 로컬 서버를 띄우지 않습니다. 환경 변수 대신 스크립트 이름으로 판단해 Windows에서도 동작합니다.
  */
 const deployed =
-  process.env.E2E_BASE_URL ?? (process.env.npm_lifecycle_event === 'e2e:deployed' ? 'https://zero.ryushin0.co.kr' : undefined);
+  process.env.E2E_BASE_URL ?? (process.env.npm_lifecycle_event === 'e2e:deployed' ? 'https://genesis-ryushin01.pages.dev' : undefined);
 
 /**
  * 이미 만든 프로덕션 빌드를 다시 쓸지. `pnpm check`(CI)는 한 번 빌드한 결과를 E2E·크기·Lighthouse가 함께 쓰도록 켭니다.

@@ -10,6 +10,7 @@ const config = {
   ignoreFiles: [
     '**/node_modules/**',
     '.next/**',
+    '.wrangler/**',
     'out/**',
     'public/storybook/**',
     'storybook-static/**',
