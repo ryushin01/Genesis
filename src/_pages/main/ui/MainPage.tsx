@@ -195,10 +195,11 @@ const styles = stylex.create({
     top: viewMotion(0),
   },
   label: monoLabel,
-  /* 서사 글꼴: 한글은 우아한 세리프, 문장 속 영문(SF)은 Cormorant 똑바른 Bold */
+  /* 서사 글꼴: 한글은 우아한 세리프, 문장 속 영문(SF)은 Forum */
   statement: {
     maxWidth: '21em',
-    fontFamily: fonts.narrative,
+    fontFamily: fonts.sans,
+    fontSynthesisWeight: 'none',
     fontSize: 'clamp(2.1rem, 5.4vw, 5.25rem)',
     fontWeight: 800,
     lineHeight: 1.14,

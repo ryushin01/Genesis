@@ -60,7 +60,7 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 - ESLint(`eslint-config-next` + jsx-a11y recommended).
 - **TypeScript strict:** `tsconfig.json`에 `strict: true`. `any`·`as` 단언·`@ts-ignore`를 피하고 외부 입력은 검증합니다.
 - **형식:** Prettier(`.prettierrc.json`: 작은따옴표, 너비 140)와 `pnpm format`·`format:check`, CSS는 Stylelint(`stylelint-config-standard`, `pnpm lint:css`). pre-commit(husky)이 스테이징 파일에만 lint-staged(eslint --fix, stylelint --fix, prettier)를 돌립니다.
-- 디자인 기준: 인트로는 `#8B0000` 중심의 적색 계열, 메인은 흑백만 씁니다. 글꼴은 OFL의 Inter·JetBrains Mono·Cormorant·우아한 세리프(줄인 파일 이름 GenesisSerif)만 씁니다. 참고 사이트의 모델·텍스처·로고·사진·유료 글꼴은 가져오지 않습니다(예외: 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스, 문구·브랜드·소리는 쓰지 않음).
+- 디자인 기준: 인트로는 `#8B0000` 중심의 적색 계열, 메인은 흑백만 씁니다. 글꼴은 OFL의 Forum(메인 영문·숫자)·Cormorant Unicase(인트로 영문·숫자)·JetBrains Mono·우아한 세리프(줄인 파일 이름 GenesisSerif)만 씁니다. 참고 사이트의 모델·텍스처·로고·사진·유료 글꼴은 가져오지 않습니다(예외: 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스, 문구·브랜드·소리는 쓰지 않음).
 - **접근성(WCAG 2.2·KWCAG 2.2):** 네이티브 요소 먼저, 텍스트 대비 4.5:1 이상, 키보드 조작과 보이는 초점(`outline: none` 단독 금지), 조작 크기 24×24px 이상, 입력 오류의 `aria-invalid`·`aria-describedby` 연결. 로딩 알림은 처음부터 있는 `role="status"` 영역의 글만 바꿉니다. 동작 줄이기에서는 WebGL 장면을 띄우지 않고, 정지 버튼으로 그리기를 멈출 수 있어야 합니다. 자동 검사는 `eslint-plugin-jsx-a11y`(recommended 전체), Playwright + axe E2E, Lighthouse 접근성 100입니다. Storybook은 접근성 애드온(`a11y: { test: 'error' }`)을 켜고, `e2e/storybook-a11y.spec.ts`가 모든 스토리를 axe로 검사해 위반이 있으면 실패합니다.
 - 화면을 더하면 `sitemap`(`_app/seo`)에도 더합니다.
 

@@ -83,9 +83,9 @@
 
 - 인트로는 프라이머리 `#8B0000`을 중심으로 한 적색 계열입니다. 메인은 흑백만 씁니다.
 - 3D 모델: 불사조·비행 타임라인·결정 깃털은 레퍼런스 storytelling.noomoagency.com의 리소스(사용자 허락)이고, 작은 깃털·로고·예전 불사조는 CC BY 4.0입니다(“Feathers” by victorberdugo1, “Phoenix Logo” by Suraj-456tyu, “Phoenix” by NORBERTO-3D). 작품명·작가·라이선스와 변경 사항은 README의 '출처' 표에 두고, 인트로 끝과 메인 바닥글에는 그 표로 가는 링크만 둡니다. 라이선스 원문은 `public/models/*-license.txt`에 둡니다. 표기를 지우지 않습니다.
-- 참고 사이트의 모델, 텍스처, 로고, 사진, 유료 글꼴은 저작물이므로 가져오지 않습니다. 예외는 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스뿐이며, 그 사이트의 문구·브랜드(Noomo 로고 등)·소리는 쓰지 않습니다. 글꼴은 OFL 라이선스의 Inter, JetBrains Mono, Cormorant(영문 제목은 기울임, 한글 서사 문장 속 영문은 똑바른 Bold), 우아한 세리프(한글)를 씁니다. 모두 저장소 파일이며 외부 글꼴 CDN이나 `next/font/google`은 쓰지 않습니다.
+- 참고 사이트의 모델, 텍스처, 로고, 사진, 유료 글꼴은 저작물이므로 가져오지 않습니다. 예외는 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스뿐이며, 그 사이트의 문구·브랜드(Noomo 로고 등)·소리는 쓰지 않습니다. 글꼴은 OFL 라이선스의 Forum(메인 영문·숫자), Cormorant Unicase(인트로 영문·숫자), JetBrains Mono, 우아한 세리프(한글)를 씁니다. 모두 저장소 파일이며 외부 글꼴 CDN이나 `next/font/google`은 쓰지 않습니다.
 - 한글은 화면에 쓰는 글자만 담은 우아한 세리프 파일을 첫 화면 CSS와 함께 받고, 나머지 글자는 조각으로 나눠 나중에 붙입니다. 문구를 바꾸면 `pnpm fonts`로 다시 만듭니다(빠진 글자는 단위 테스트가 잡음). 예약 글꼴 이름이 있어 줄인 파일의 이름은 GenesisSerif로 바꾸고, 라이선스 원문(`LICENSE.txt`)을 파일 옆에 둡니다.
-- 한글 서사 문장(토큰 `fonts.narrative`: 메인 서사, 인트로 장 문장) 속 영문·숫자는 Cormorant 똑바른 Bold를 `size-adjust: 136%`로 키워 씁니다. 우아한 세리프 한글은 글자 면을 꽉 채워(높이 1em) Cormorant 대문자(0.625em)만으로는 작고 가늘어 보이기 때문입니다.
+- 영문·숫자는 화면마다 다릅니다: 인트로는 Cormorant Unicase(토큰 `fonts.display`, 400·700), 메인은 Forum(토큰 `fonts.sans`, 굵기 하나라 서사 문장은 `font-synthesis-weight: none`으로 가짜 굵게를 막음). 한글은 두 화면 모두 우아한 세리프입니다.
 
 ## 스타일(StyleX)
 
@@ -125,11 +125,11 @@ WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립�
 
 **배포본:** `pnpm e2e:deployed`는 같은 검사를 운영 주소(`https://genesis-ryushin01.pages.dev`)에 돌립니다. 다른 배포는 `E2E_BASE_URL=https://… pnpm e2e:deployed`로 바꿉니다. 이때는 로컬 서버를 띄우지 않고, 그 배포의 출처만 열고 나머지 바깥 요청을 모두 끊습니다.
 
-| 바깥 의존                                        | 처리                                                                                                                                               |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 라틴 글꼴(Inter·JetBrains Mono·Cormorant 기울임) | `next/font/google` 대신 `next/font/local`로 저장소 파일(`src/_app/styles/fonts`, Fontsource 라틴 조각, OFL)을 씀. 빌드할 때도 네트워크가 필요 없음 |
-| 한글 글꼴·3D 모델·Storybook                      | 원래 저장소(`src/_app/styles/fonts`, `public/fonts`, `public/models`, `public/storybook`)에 있음                                                   |
-| Sentry·web-vitals                                | DSN이 없으면 Sentry를 번들에 넣지 않음. DSN이 있어도 보내기 실패는 화면에 영향이 없음                                                              |
+| 바깥 의존                                         | 처리                                                                                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 라틴 글꼴(Forum·JetBrains Mono·Cormorant Unicase) | `next/font/google` 대신 `next/font/local`로 저장소 파일(`src/_app/styles/fonts`, Fontsource 라틴 조각, OFL)을 씀. 빌드할 때도 네트워크가 필요 없음 |
+| 한글 글꼴·3D 모델·Storybook                       | 원래 저장소(`src/_app/styles/fonts`, `public/fonts`, `public/models`, `public/storybook`)에 있음                                                   |
+| Sentry·web-vitals                                 | DSN이 없으면 Sentry를 번들에 넣지 않음. DSN이 있어도 보내기 실패는 화면에 영향이 없음                                                              |
 
 ### 시각 회귀
 
