@@ -319,7 +319,7 @@ void main(){
   if(uFeatherGlow>.001){
     vec2 hp=p-uFeatherAt;
     float halo=exp(-length(hp*vec2(1.,.75))*4.2);
-    // 깃털 중심에서 빛이 위쪽으로 번지되, 중심 높이에서 딱 끊기면 위아래로 나뉘는 가로선이 보이므로 아래쪽으로 부드럽게 사라지게 한다.
+    // Light spreads upward from the feather center; fade it out smoothly below instead of cutting at center height (a hard cut shows as a horizontal seam).
     float up=smoothstep(-.5,.12,hp.y);
     float beam=exp(-abs(hp.x)*55.)*exp(-max(hp.y,0.)*1.1)*up;
     float wide=exp(-abs(hp.x)*9.)*exp(-max(hp.y,0.)*.9)*up;
