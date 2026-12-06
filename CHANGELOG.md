@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.6 - 2026-12-06
+
+- 보안: 오버라이드로 minimatch 11.0.10(공유 패턴 캐시의 프로토타입 키 우회, 2026-12-05 경고)으로 올림(개발 도구 경로)
+- 의존성: Dependabot 갱신을 같은 내용으로 반영 — `@sentry/browser` ^11.12.0 → ^11.17.0, `@storybook/addon-a11y` ^10.6.7 → ^10.6.8, `@storybook/nextjs-vite` ^10.6.7 → ^10.6.8, `@testing-library/jest-dom` ^7.0.1 → ^8.0.0, `@testing-library/user-event` ^14.6.12 → ^14.6.13, `@vitest/coverage-v8` 5.1.0 → 5.1.1, `storybook` ^10.6.7 → ^10.6.8, `vitest` ^5.1.0 → ^5.1.1
+
 ## 1.4.5 - 2026-12-06
 
 Vercel 팀 `ryushin0s-projects`가 무료 사용량 초과로 일시 중지되어(2027-01-05까지) 배포를 Cloudflare Pages로 옮겼습니다. 화면은 그대로입니다.
