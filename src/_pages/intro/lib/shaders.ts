@@ -319,8 +319,10 @@ void main(){
   if(uFeatherGlow>.001){
     vec2 hp=p-uFeatherAt;
     float halo=exp(-length(hp*vec2(1.,.75))*4.2);
-    float beam=exp(-abs(hp.x)*55.)*exp(-max(hp.y,0.)*1.1)*step(0.,hp.y);
-    float wide=exp(-abs(hp.x)*9.)*exp(-max(hp.y,0.)*.9)*step(0.,hp.y);
+    // 깃털 중심에서 빛이 위쪽으로 번지되, 중심 높이에서 딱 끊기면 위아래로 나뉘는 가로선이 보이므로 아래쪽으로 부드럽게 사라지게 한다.
+    float up=smoothstep(-.5,.12,hp.y);
+    float beam=exp(-abs(hp.x)*55.)*exp(-max(hp.y,0.)*1.1)*up;
+    float wide=exp(-abs(hp.x)*9.)*exp(-max(hp.y,0.)*.9)*up;
     vec2 cell=vec2(60.,20.);
     vec2 g=vec2(hp.x,hp.y-t*.2)*cell;
     vec2 id=floor(g);
@@ -329,7 +331,7 @@ void main(){
     if(h>.92){
       vec2 o=(vec2(hash(id+3.1),hash(id+7.7))-.5)*.7;
       float sd=length((fract(g)-.5-o)/cell);
-      sparks=smoothstep(.0055,0.,sd)*(.55+.45*sin(t*7.+h*60.))*exp(-abs(hp.x)*14.)*exp(-max(hp.y,0.)*2.)*step(0.,hp.y);
+      sparks=smoothstep(.0055,0.,sd)*(.55+.45*sin(t*7.+h*60.))*exp(-abs(hp.x)*14.)*exp(-max(hp.y,0.)*2.)*up;
     }
     col+=(vec3(.7,.04,.03)*halo*.9+vec3(1.,.42,.3)*beam*.6+vec3(.5,.03,.02)*wide*.5+vec3(1.,.62,.5)*sparks*1.4)*uFeatherGlow;
   }
