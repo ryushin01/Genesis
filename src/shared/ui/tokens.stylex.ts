@@ -16,8 +16,6 @@ export const fonts = stylex.defineVars({
   mono: 'var(--font-mono-latin), ui-monospace, "SF Mono", Menlo, Consolas, "D2Coding", "Apple SD Gothic Neo", "Malgun Gothic", monospace',
   display:
     'var(--font-display-latin), "GenesisSerif", Garamond, Baskerville, Georgia, "AppleMyungjo", "Noto Serif CJK KR", "Batang", serif',
-  /** 한글 서사 문장(메인 서사·인트로 장): 문장 속 영문·숫자는 Inter 대신 Cormorant 똑바른 Bold(키운 크기) */
-  narrative: `var(--font-narrative-latin), ${SANS}`,
 });
 
 /** 색. 기본은 흰 종이에 검은 글자이고, 반전·인트로 색은 themes.ts의 테마로 바꿉니다. */

@@ -32,6 +32,8 @@ const styles = stylex.create({
     '--reveal': 1,
     '--progress': 0,
     position: 'relative',
+    // 인트로의 영문·숫자는 Cormorant Unicase(한글은 우아한 세리프로 이어짐)
+    fontFamily: fonts.display,
     color: colors.foreground,
     backgroundColor: colors.background,
     minHeight: '100svh',
@@ -195,10 +197,10 @@ const styles = stylex.create({
     fontSize: 'clamp(5rem, 15vw, 14rem)',
     lineHeight: 0.95,
   },
-  /* 서사 글꼴: 한글은 우아한 세리프, 문장 속 영문(SF)은 Cormorant 똑바른 Bold */
+  /* 서사 글꼴: 한글은 우아한 세리프, 문장 속 영문(SF)은 Cormorant Unicase Bold */
   line: {
     marginTop: '0.4em',
-    fontFamily: fonts.narrative,
+    fontFamily: fonts.display,
     fontSize: 'clamp(1.75rem, 4.4vw, 4rem)',
     fontWeight: 600,
     lineHeight: 1.22,

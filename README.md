@@ -1,7 +1,7 @@
 # project zero
 
 [![CI](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.4.6-8B0000)
+![version](https://img.shields.io/badge/version-1.4.7-8B0000)
 
 다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시, 소설 **프로젝트 제로**의 홍보 홈페이지입니다.
 
@@ -127,9 +127,8 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 
 | 글꼴                         | 쓰는 곳                     | 굵기                   |
 | ---------------------------- | --------------------------- | ---------------------- |
-| Cormorant (기울임)           | 영문 제목                   | 400                    |
-| Cormorant (똑바른)           | 한글 서사 문장 속 영문·숫자 | 700 (크기 136%)        |
-| Inter                        | 영문·숫자 본문              | 100~900 가변           |
+| Cormorant Unicase            | 인트로 영문·숫자            | 400·700                |
+| Forum                        | 메인(홍보 사이트) 영문·숫자 | 400                    |
 | JetBrains Mono               | 기록·수치                   | 100~800 가변           |
 | 우아한 세리프 (GenesisSerif) | 한글 제목·본문              | Regular(400)·Bold(700) |
 
@@ -144,8 +143,8 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | “Feathers” 3D 모델 (터진 뒤 흩어지는 작은 깃털, 색 변경)                                                                                                                                                  | victorberdugo1                     | CC BY 4.0   | [Sketchfab](https://sketchfab.com/3d-models/feathers-c987c56694a44559b75ed66429b04ee4)     |
 | “Phoenix Logo” 3D 모델 (로고, 색 변경)                                                                                                                                                                    | Suraj-456tyu                       | CC BY 4.0   | [Sketchfab](https://sketchfab.com/3d-models/phoenix-logo-8dc1ba8095f1447fac7092d0299add27) |
 | “Eclipse flare” 아이콘 (파비콘·로고, 금색 #c99a2e로 칠함)                                                                                                                                                 | Lorc (game-icons.net)              | CC BY 3.0   | [game-icons.net](https://game-icons.net/1x1/lorc/eclipse-flare.html)                       |
-| Cormorant 글꼴 (기울임, 똑바른 Bold는 700 고정·라틴만 담음)                                                                                                                                               | The Cormorant Project Authors      | SIL OFL 1.1 | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)                    |
-| Inter 글꼴                                                                                                                                                                                                | The Inter Project Authors          | SIL OFL 1.1 | [rsms/inter](https://github.com/rsms/inter)                                                |
+| Cormorant Unicase 글꼴 (인트로, 라틴만 담음)                                                                                                                                                              | The Cormorant Project Authors      | SIL OFL 1.1 | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)                    |
+| Forum 글꼴 (메인, 라틴만 담음)                                                                                                                                                                            | Denis Masharov                     | SIL OFL 1.1 | [rsms/inter](https://github.com/rsms/inter)                                                |
 | JetBrains Mono 글꼴                                                                                                                                                                                       | The JetBrains Mono Project Authors | SIL OFL 1.1 | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)                      |
 | 우아한 세리프 글꼴 (필요한 글자만 담고 이름을 GenesisSerif로 바꿈)                                                                                                                                        | 이희배(페어 타입 파운드리)         | SIL OFL 1.1 | [Pear Type Foundry](https://www.peartype.kr/font.html?id=elegant-serif)                    |
 
