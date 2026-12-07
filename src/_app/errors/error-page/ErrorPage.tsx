@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
 import { NoticeButton, NoticeLink, NoticeScreen } from '@/shared/ui';
-import { reportError } from '../../monitoring';
+import { useReportError } from '../useReportError';
 
 export interface ErrorPageProps {
   error: unknown;
@@ -12,9 +11,7 @@ export interface ErrorPageProps {
 
 /** 화면을 그리다 오류가 나면 보여 주는 화면(`error.tsx`). 오류는 Sentry로 보내고(DSN이 있을 때) 다시 시도할 수 있습니다. */
 export function ErrorPage({ error, retry }: ErrorPageProps) {
-  useEffect(() => {
-    reportError(error);
-  }, [error]);
+  useReportError(error);
 
   return (
     <NoticeScreen

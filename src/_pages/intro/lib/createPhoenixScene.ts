@@ -87,24 +87,18 @@ export async function createPhoenixScene(
   canvas: HTMLCanvasElement,
   { onProgress, signal }: PhoenixSceneOptions = {},
 ): Promise<PhoenixScene> {
-  // 장면을 치우거나 만들기 전에 화면을 떠나면 아직 받는 중인 모델도 멈춥니다.
+  // 장면을 치우거나(abort) 만들기 전에 화면을 떠나면(signal) 아직 받는 중인 모델도 멈춥니다.
+  // AbortSignal.any는 여러 신호 가운데 하나라도 울리면 함께 울리는 신호를 만듭니다.
   const abort = new AbortController();
-  const forwardAbort = () => abort.abort();
-  if (signal?.aborted) abort.abort();
-  signal?.addEventListener('abort', forwardAbort, { once: true });
+  const leaving = signal ? AbortSignal.any([signal, abort.signal]) : abort.signal;
 
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const load = async (url: string, progress?: (ratio: number) => void) =>
-    loader.parseAsync(await fetchModel(url, abort.signal, progress), '');
+  const load = async (url: string, progress?: (ratio: number) => void) => loader.parseAsync(await fetchModel(url, leaving, progress), '');
 
   // 처음 화면에는 불사조와 비행 타임라인만 있으면 됩니다. 깃털과 로고는 장면을 띄운 뒤에 받습니다.
-  const loaded = await Promise.all([load(MODEL_URLS.phoenix, onProgress), load(MODEL_URLS.flight), load(MODEL_URLS.flightMobile)]).finally(
-    () => {
-      signal?.removeEventListener('abort', forwardAbort);
-    },
-  );
+  const loaded = await Promise.all([load(MODEL_URLS.phoenix, onProgress), load(MODEL_URLS.flight), load(MODEL_URLS.flightMobile)]);
   const [gltf, flightGltf, flightMobileGltf] = loaded;
-  if (abort.signal.aborted) {
+  if (leaving.aborted) {
     loaded.forEach((item) => disposeObject(item.scene));
     throw new DOMException('장면을 만들기 전에 화면을 떠났습니다.', 'AbortError');
   }
@@ -160,7 +154,7 @@ export async function createPhoenixScene(
     };
     // 화면을 떠났으면 남은 준비를 하지 않습니다(만든 자원은 바깥에서 놓아 줌).
     const leaveIfAborted = () => {
-      if (signal?.aborted) throw new DOMException('장면을 만들기 전에 화면을 떠났습니다.', 'AbortError');
+      if (leaving.aborted) throw new DOMException('장면을 만들기 전에 화면을 떠났습니다.', 'AbortError');
     };
 
     await yieldToMain();

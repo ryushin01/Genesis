@@ -141,6 +141,20 @@ describe('IntroExperience', () => {
     expect(setPaused).toHaveBeenCalledWith(true);
   });
 
+  it('마우스를 따라오는 원은 마우스가 창 밖으로 나가면 숨는다', () => {
+    stubReducedMotion(false);
+    const { container } = render(<IntroExperience />);
+    const shown = () => container.querySelector('[data-visible="true"]');
+    expect(shown()).toBeNull();
+
+    fireEvent.pointerMove(window, { pointerType: 'mouse', clientX: 120, clientY: 80 });
+    expect(shown()).toHaveStyle({ translate: '120px 80px' });
+
+    // 창 가장자리에 원이 남아 있지 않아야 합니다.
+    fireEvent.pointerLeave(document.documentElement);
+    expect(shown()).toBeNull();
+  });
+
   it('메인 링크에 키보드 초점이 오면 맨 아래로 이동한다', async () => {
     stubReducedMotion(true);
     render(<IntroExperience />);

@@ -46,5 +46,17 @@
   }
 }
 
+/*
+ * 화면 전환(RootLayout의 <ViewTransition>): 동작 줄이기를 켠 사용자에게는 겹쳐 바뀌는 연출 없이 바로 바꿉니다.
+ * ::view-transition-*은 문서 맨 위에 생기는 가상 요소라 StyleX 클래스로 쓸 수 없어 전역 CSS에 둡니다.
+ */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
 /* StyleX가 소스의 stylex.create·defineVars·createTheme에서 뽑은 CSS가 이 자리에 들어갑니다(postcss.config.cjs). */
 @stylex;

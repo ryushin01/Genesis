@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { colors, fonts, fontSizes, space } from '../tokens.stylex';
 
 const styles = stylex.create({
@@ -111,7 +111,7 @@ export function NoticeScreen({ label, mark, title, description, children }: Noti
  * 알림 화면의 갈 곳 링크. 페이지를 새로 받는 일반 링크(a)입니다.
  * StyleX는 자식 선택자(.actions a)를 쓰지 않으므로 모양을 링크에 직접 붙입니다.
  */
-export function NoticeLink({ children, ...props }: Omit<ComponentPropsWithoutRef<'a'>, 'className' | 'style'>) {
+export function NoticeLink({ children, ...props }: Omit<ComponentProps<'a'>, 'className' | 'style'>) {
   return (
     <a {...props} {...stylex.props(styles.action, styles.link)}>
       {children}
@@ -120,6 +120,6 @@ export function NoticeLink({ children, ...props }: Omit<ComponentPropsWithoutRef
 }
 
 /** 알림 화면의 할 일 버튼. */
-export function NoticeButton(props: Omit<ComponentPropsWithoutRef<'button'>, 'className' | 'style' | 'type'>) {
+export function NoticeButton(props: Omit<ComponentProps<'button'>, 'className' | 'style' | 'type'>) {
   return <button type="button" {...props} {...stylex.props(styles.action, styles.button)} />;
 }
