@@ -70,7 +70,9 @@
 - 장면 준비는 단계 사이에 `yieldToMain`(`scheduler.yield`, 없으면 `setTimeout`)으로 브라우저에 틈을 줍니다. 단계 사이에 화면을 떠났으면 남은 준비를 하지 않고 만든 자원을 놓아 줍니다.
 - 스크롤 진행도·포인터·시야각은 `model/follow.ts`의 2차(임계 감쇠) 추종기로 따라갑니다.
 - 정지 버튼을 누르면 스크롤·포인터를 따라잡은 뒤 그리기를 멈추고, 다음 입력이 오면 다시 그립니다. 탭이 숨으면 그리기를 멈추고, WebGL 컨텍스트를 잃으면 멈췄다가 되살아나면 이어 그립니다. 메인으로 들어가는 링크를 누르면 그리기부터 멈춥니다(`PhoenixScene.stop`).
-- 동작 줄이기 설정을 페이지를 연 채로 껐다 켜면 장면을 다시 만듭니다. 로딩 상태를 처음으로 돌리고, 정지해 둔 상태는 새 장면에 넘깁니다.
+- 동작 줄이기 설정을 페이지를 연 채로 껐다 켜면 장면을 다시 만듭니다. 로딩 상태를 처음으로 돌리고, 정지해 둔 상태는 새 장면에 넘깁니다(`IntroExperience`의 `useEffectEvent`가 장면이 준비된 그 순간의 정지 상태를 읽음).
+- `IntroExperience`의 이펙트는 둘입니다: 스크롤에 맞춰 CSS 변수(`--progress`, `--reveal`)와 장 이름을 고치는 것, 장면을 받아 띄우고 치우는 것. 로딩 상태는 값 하나(`loading`+백분율·`ready`·`failed`)이고, 리스너는 `AbortController`의 `signal`로 한 번에 뗍니다. 마우스를 따라오는 원은 ref 콜백(정리 함수)으로 요소가 직접 맡고, 마우스가 창 밖으로 나가면 숨깁니다.
+- 인트로와 메인 사이의 이동은 루트 레이아웃의 `<ViewTransition>`이 두 화면을 겹쳐 바꿉니다(React 19.3, 설정 없음). 지원하지 않는 브라우저와 동작 줄이기에서는 바로 바뀝니다.
 - 로딩 알림은 처음부터 있는 `role="status"` 영역(`VisuallyHidden`)의 글만 바꿉니다. 보이는 로딩 화면은 같은 내용이라 `aria-hidden`입니다.
 - 결말 문구와 버튼은 깃털이 내려앉아 로고가 될 때(결말 장의 78~95%) 나타납니다(`model/reveal.ts`).
 - 문구의 투명도와 `will-change`는 `.sticky` 안쪽 요소에만 둡니다.
@@ -99,7 +101,16 @@
 - **테마:** `src/shared/ui/themes.ts`의 `stylex.createTheme`. 검은 바탕 반전(`invertedTheme`: 메인 구조·기록 구역, 메뉴, 본문 바로가기, 카드 그림), 반전 안의 흰 종이(`paperTheme`: 구조 카드), 인트로 적색(`introTheme`). 색은 `colors.background`·`foreground`·`muted`로 쓰고, 테마를 붙인 요소 아래에서는 같은 이름이 테마 값이 됩니다.
 - **조건:** 미디어 쿼리·`:hover`·`:focus-visible`·`prefers-reduced-motion`·`@supports`는 속성 값 안의 조건(`{ default, '@media …': … }`)으로 씁니다. 스크롤 타임라인 연출(`animation-timeline`, `view-timeline`)과 `@keyframes`도 `stylex.keyframes`와 긴 이름 속성(`animationName` 등)으로 씁니다. 단축 속성 `animation`·`background`·`border`는 StyleX가 받지 않아 긴 이름으로 나눕니다.
 - **자식 선택자 없음:** StyleX는 `.a b` 같은 자손 선택자를 쓰지 않습니다. 스타일은 요소마다 붙이고(예: 알림 화면의 링크·버튼은 `NoticeLink`·`NoticeButton`), 조상의 상태는 `stylex.when.ancestor`(인트로의 `data-near`)로 봅니다.
-- **전역 CSS로 남긴 것(`src/_app/styles/globals.css`):** 한글 글꼴 `@font-face`(요소 스타일이 아님)와 요소 선택자 초기화(`*`, `body`, `h1`… 태그 선택자). 초기화는 `@layer reset`에 넣어, 레이어(`priority1`~) 안에 들어가는 StyleX 스타일이 언제나 이기게 합니다. `<body>`의 바탕·글꼴은 `src/_app/styles/document.ts`(StyleX)를 루트 레이아웃과 Storybook 미리보기가 붙입니다.
+- **전역 CSS로 남긴 것(`src/_app/styles/globals.css`):** 한글 글꼴 `@font-face`(요소 스타일이 아님), 요소 선택자 초기화(`*`, `body`, `h1`… 태그 선택자), 화면 전환의 가상 요소(`::view-transition-*`, 동작 줄이기에서 전환을 끔). 초기화는 `@layer reset`에 넣어, 레이어(`priority1`~) 안에 들어가는 StyleX 스타일이 언제나 이기게 합니다. `<body>`의 바탕·글꼴은 `src/_app/styles/document.ts`(StyleX)를 루트 레이아웃과 Storybook 미리보기가 붙입니다.
+
+## 주석
+
+소스에는 신입 개발자도 읽을 수 있게 파일 머리말(무엇이고 왜 있는지)과 줄별 설명(왜 그렇게 하는지)을 답니다(1.5.1). 고칠 때 지킬 것:
+
+- **GLSL 문자열 안에는 주석을 쓰지 않습니다.** 문자열은 그대로 번들에 실립니다(장면 청크는 예산 187 kB에 거의 닿아 있음). 설명은 상수의 JSDoc에 씁니다.
+- **주석도 청크 나누기에 영향을 줍니다.** StyleX를 쓰는 파일은 `babel-loader`를 거치는데 Babel이 주석을 그대로 넘기고, Turbopack은 그 뒤의 모듈 크기로 청크를 나눕니다. 1.5.1에서 `IntroExperience.tsx`의 주석이 늘며 장면을 불러오는 조각(215바이트)이 별도 청크로 떨어졌습니다(코드는 같음, 인트로 첫 화면 JS +0.13 kB). `stylex.config.mjs`의 Babel 옵션에 `comments: false`를 넣으면 정적 자산이 주석 전과 바이트 단위로 같아지는 것을 확인했지만, 빌드 설정이라 넣지 않았습니다(사용자 결정 사항).
+- 화면 글자를 모으는 글꼴 스크립트(`pnpm fonts`)는 문자열과 JSX 글자만 세므로, 주석의 한글은 글꼴 파일을 키우지 않습니다. 반대로 **문자열에 새 한글을 쓰면**(오류 메시지 포함) `pnpm fonts`를 다시 돌려야 합니다.
+- 주석만 고쳤는지 확인하려면 주석을 뺀 컴파일 결과를 이전과 비교하고(TypeScript `removeComments`), 빌드한 `out/_next/static`을 비교합니다.
 
 ## TypeScript 버전
 
@@ -118,7 +129,7 @@ WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립�
 | 인트로 3D 장면(데스크톱)             | 장면이 뜨고 정지 버튼으로 멈춤, 첫 장·네 장·끝 장면의 글이 차례로 다 나타남, 메인 링크                                                                                                                                                            |
 | 인트로 깃털·로고 모델 실패(데스크톱) | 불사조 장면과 끝 장면은 그대로                                                                                                                                                                                                                    |
 | 인트로 모델 받는 중 → 실패           | 로딩 알림(`role="status"`)과 0%, 실패하면 알림이 비고 정지 버튼 없이 적색 CSS 배경과 모든 장의 글                                                                                                                                                 |
-| 인트로 동작 줄이기                   | 캔버스 없이 CSS 배경과 모든 장의 글                                                                                                                                                                                                               |
+| 인트로 동작 줄이기                   | 캔버스 없이 정지 장면·결말 이미지와 모든 장의 글                                                                                                                                                                                                  |
 | 메인                                 | 서사·세 개의 흐름·기록 보관소 구역의 스크롤 연출 글이 나타나고 끝 문구·바닥글 링크, 메뉴 열기·구역 이동, 인트로로 돌아가기                                                                                                                        |
 | 404 · 오류 화면                      | 404 상태와 안내·링크. 오류 경계는 정적 사이트에서 일부러 일으킬 수 없어 같은 컴포넌트를 함께 배포한 Storybook(`app-errorpage--default`)으로 엶. 루트 오류 화면(`global-error`)은 시스템 글꼴과 인라인 스타일만 써서 바깥 자료가 없음(단위 테스트) |
 | Storybook                            | 함께 배포한 Storybook의 미리보기가 그려짐                                                                                                                                                                                                         |
@@ -136,7 +147,7 @@ WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립�
 `e2e/visual.spec.ts`가 화면을 기준 이미지(`e2e/__screenshots__/desktop/` 41장, `mobile/` 38장)와 픽셀 단위로 비교합니다(`maxDiffPixels: 0`, `threshold: 0`). 인트로 각 장·끝 장면(장면 없이 CSS 배경)·호버·초점, 로딩 화면, 정지 버튼(장면을 띄운 뒤 캔버스만 숨김), 동작 줄이기, 메인 각 구역·스크롤 연출·바로가기·메뉴, 404, Storybook의 오류·알림·메뉴 스토리입니다. WebGL 캔버스는 GPU·드라이버마다 그림이 달라 비교하지 않습니다.
 
 - 찍는 브라우저는 로컬·CI 모두 Playwright 공식 Docker 이미지(`mcr.microsoft.com/playwright:v<버전>-noble`)입니다. `pnpm visual:docker`가 그 이미지에서 브라우저 서버(run-server)만 띄우고, 테스트와 E2E 서버는 이 기기에서 돌려 그 브라우저에 붙습니다. 같은 Linux라도 CI 러너의 브라우저로 찍으면 그러데이션·글자가 달라(화면의 최대 48%) 이렇게 맞췄습니다. 그러데이션은 CPU 종류마다 래스터 결과도 달라(같은 이미지라도 ARM과 x86의 인트로 화면이 44% 다름) `linux/amd64` 이미지를 씁니다. Apple Silicon에서는 colima를 `colima start --arch x86_64`(또는 `--vz-rosetta`)로 켭니다. 기준 이미지는 CI에서 찍은 것입니다(실패한 실행의 `reports`에 있는 `*-actual.png`).
-- 그래서 Playwright 프로젝트 `visual-desktop`·`visual-mobile`은 그 브라우저에 붙을 때만 켜지고, 그냥 `pnpm e2e`에서는 건너뜁니다. `pnpm check`는 E2E 다음 단계로 `pnpm visual:docker`를 부르므로 Docker(colima 가능)가 켜져 있어야 합니다. 기준을 새로 만들 때는 `pnpm visual:docker --update-snapshots`. 다 쓰면 `colima stop`으로 끕니다(다른 작업의 컨테이너가 없는지 먼저 확인).
+- 그래서 Playwright 프로젝트 `visual-desktop`·`visual-mobile`은 그 브라우저에 붙을 때만 켜지고, 그냥 `pnpm e2e`에서는 건너뜁니다. `pnpm check`는 E2E 다음 단계로 `pnpm visual:docker`를 부르므로 Docker(colima 가능)가 켜져 있어야 합니다. Apple Silicon의 colima는 Rosetta를 켜야 합니다(`colima start --vz-rosetta`). qemu 에뮬레이션(`rosetta: false`)에서는 amd64 Chromium이 뜨자마자 죽어 모든 시각 검사가 실패합니다(2026-12-07 확인). 그때는 PR의 CI `visual` 작업으로 확인합니다. 기준을 새로 만들 때는 `pnpm visual:docker --update-snapshots`. 다 쓰면 `colima stop`으로 끕니다(다른 작업의 컨테이너가 없는지 먼저 확인).
 - 화면을 일부러 바꿨으면 기준 이미지를 다시 만들어 같은 PR에 넣습니다. CI에서 실패하면 실행의 `reports` 결과물(7일 보관)에 차이 이미지(`*-diff.png`)와 실제 이미지가 있습니다.
 
 ### 성능(3D 인트로)
@@ -193,7 +204,7 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
   | 묶음                                  | 기준            | 무엇을 재나                                                                                      |
   | ------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------ |
   | 첫 화면 JS: 인트로 `/` · 메인 `/main` | 155 kB · 150 kB | 빌드한 HTML(`out/*.html`)이 처음에 받는 스크립트. 모던 브라우저가 받지 않는 noModule 폴리필은 뺌 |
-  | 인트로 장면(three.js)                 | 185 kB          | 동작 줄이기를 끄고 인트로에 들어왔을 때 늦게 받는 장면 청크                                      |
+  | 인트로 장면(three.js)                 | 187 kB          | 동작 줄이기를 끄고 인트로에 들어왔을 때 늦게 받는 장면 청크                                      |
   | Sentry                                | 32 kB           | DSN이 있을 때만 첫 화면 뒤에 받는 청크(DSN이 없어도 빌드에는 생김)                               |
   | CSS                                   | 8 kB            | 모든 CSS                                                                                         |
 

@@ -25,3 +25,8 @@
 
 - nonce 없는 CSP는 `'wasm-unsafe-eval'`(meshopt 디코더)과 `blob:`(glTF 텍스처)을 허용해야 장면이 뜹니다.
 - WebGL은 GPU 없이 그리면 느려서 E2E를 작업자 1개로 돌립니다. 동작 줄이기·모델 실패 때를 위한 CSS 대체 배경이 필요합니다.
+
+## 6. 이후 변경
+
+- 2026-12-06(1.4.5): Vercel 팀이 일시 중지되어 호스팅을 Cloudflare Pages로 옮기며 정적 내보내기(`output: 'export'`, 결과 `out/`)로 바꿨습니다. 보안 헤더는 `next.config.ts`의 `headers()`에서 `public/_headers`로 옮겼습니다. 결정 자체(정적 페이지 + StyleX + three.js, nonce 없는 CSP)는 그대로입니다.
+- 2026-12-07(1.5.0): 인트로와 메인 사이의 이동에 React 19.3의 `<ViewTransition>`을 씁니다(설정 없음, 지원하지 않는 브라우저는 바로 바뀜).

@@ -1,13 +1,13 @@
 # project zero
 
 [![CI](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.1-8B0000)
+![version](https://img.shields.io/badge/version-1.5.2-8B0000)
 
 다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시, 소설 **프로젝트 제로**의 홍보 홈페이지입니다.
 
 **[사이트 바로 보기](https://genesis-ryushin01.pages.dev/)** · **[디자인 시스템(Storybook)](https://genesis-ryushin01.pages.dev/storybook/index.html)**
 
-> **프로젝트 상태:** 1.2.0으로 운영 중입니다. 작품의 세계관·인물 자료는 작가가 정리하는 대로 더할 예정이라 기록 보관소는 "기록 준비 중"으로 표시하고, 인트로 문구는 작품 요약에서 뽑은 초안입니다. 자료가 오면 [개발 가이드](docs/development.md#작품-내용-바꾸기)에 적은 파일만 바꿉니다.
+> **프로젝트 상태:** 운영 중입니다(버전은 위 배지와 [CHANGELOG](CHANGELOG.md)). 작품의 세계관·인물 자료는 작가가 정리하는 대로 더할 예정이라 기록 보관소는 "기록 준비 중"으로 표시하고, 인트로 문구는 작품 요약에서 뽑은 초안입니다. 자료가 오면 [개발 가이드](docs/development.md#작품-내용-바꾸기)에 적은 파일만 바꿉니다.
 
 ## 목차
 
@@ -43,7 +43,7 @@
 | 화면         | 내용                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 인트로 `/`   | 스크롤에 따라 진홍 결정 불사조가 태양을 향해 날아가고(레퍼런스의 비행 궤적·카메라·날갯짓) → 우주 → 전쟁 → 태양에 닿아 터진 뒤, 결정 깃털 하나가 빛줄기를 끌며 화면 가운데로 내려와 로고로 바뀌는 적색 WebGL 장면. 여러 겹의 별(시차)·성운·먼 은하·우주 먼지, 코로나·플레어의 태양, 장면별 색 보정. 로딩 화면, 현재 장 이름 칩, 따라오는 커서 원. 맨 아래에서 메인으로 이동 |
-| 메인 `/main` | 흑백 편집 디자인의 작품 소개: 서사, 세 개의 흐름, 기록 보관소, 전체 화면 메뉴. 스크롤하면 제목이 벌어지며 멀어지고, 고정된 서사 문장이 단어마다 또렷해지며, 흐름 카드가 떠오르며 선화가 그려짐(CSS 스크롤 타임라인)                                                                                                                                                        |
+| 메인 `/main` | 흑백 편집 디자인의 작품 소개: 서사, 세 개의 흐름, 기록 보관소, 전체 화면 메뉴. 인트로와 오갈 때 두 화면이 겹쳐 바뀜(뷰 전환). 스크롤하면 제목이 벌어지며 멀어지고, 고정된 서사 문장이 단어마다 또렷해지며, 흐름 카드가 떠오르며 선화가 그려짐(CSS 스크롤 타임라인)                                                                                                         |
 | 접근성·성능  | 동작 줄이기 대응, 배경 애니메이션 정지(멈추면 그리기도 멈춤), 키보드 조작, 본문 바로가기, 저사양 기기 해상도 자동 조절, 장면 단계별로 보이는 것만 그리기                                                                                                                                                                                                                   |
 | 운영         | 한국어 404·오류 화면(다시 시도), 보안 헤더(CSP 등), canonical·Open Graph 공유 그림·robots·sitemap                                                                                                                                                                                                                                                                          |
 
@@ -79,9 +79,9 @@ pnpm build && pnpm start     # 정적 내보내기(out/)를 만들고 wrangler p
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm dev`                         | 개발 서버 실행                                                                                                           |
 | `pnpm build`                       | 프로덕션 빌드                                                                                                            |
-| `pnpm lint` · `pnpm lint:fsd`      | ESLint · FSD 구조 검사                                                                                                   |
+| `pnpm lint` · `pnpm lint:fsd`      | ESLint · FSD 구조 검사(CSS는 `pnpm lint:css`, 서식은 `pnpm format`)                                                      |
 | `pnpm typecheck`                   | 타입 검사                                                                                                                |
-| `pnpm check`                       | CI와 같은 검사 전체(린트·FSD·타입·커버리지·빌드·E2E·크기·Lighthouse)를 같은 순서로                                       |
+| `pnpm check`                       | CI와 같은 검사 전체(린트·FSD·타입·커버리지·빌드·E2E·시각 회귀·크기·Lighthouse)를 같은 순서로                             |
 | `pnpm test` · `pnpm test:coverage` | 단위·컴포넌트 테스트 · 커버리지(로직 계층 80%, 전체 기준선)                                                              |
 | `pnpm e2e`                         | 프로덕션 빌드 E2E 테스트 (오프라인·접근성·Storybook 접근성·성능)                                                         |
 | `pnpm visual:docker`               | 시각 회귀 검사를 Linux 브라우저(Playwright 공식 Docker 이미지)로 (`--update-snapshots`로 기준 이미지 다시 만들기)        |
@@ -117,6 +117,7 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | [개발 가이드](docs/development.md)              | 문구 교체, 인트로 장면 조정, 디자인 기준, 보안 헤더·검색·품질 예산 |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md)  | 인트로 장면 준비, 스크롤에 따른 장면 진행과 메인 이동              |
 | [아키텍처](docs/ARCHITECTURE.md)                | 구성, 폴더 구조(FSD), 동작 규칙                                    |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)          | 색·글꼴·간격 토큰, 테마, 공용 컴포넌트, 움직임·접근성 기준         |
 | [배포](docs/DEPLOYMENT.md)                      | Cloudflare Pages 배포·환경 변수·되돌리기                           |
 | [운영 매뉴얼](docs/RUNBOOK.md)                  | 장애 시나리오별 조치                                               |
 | [결정 기록](docs/adr/)                          | 주요 기술 선택                                                     |
@@ -132,7 +133,7 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | JetBrains Mono               | 기록·수치                   | 100~800 가변           |
 | 우아한 세리프 (GenesisSerif) | 한글 제목·본문              | Regular(400)·Bold(700) |
 
-저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 우아한 세리프는 화면에 쓰는 한글만 담은 파일(굵기마다 약 5.5KB)을 첫 화면 CSS와 함께 받고, 나머지 한글은 글자 묶음별 조각(`public/fonts/genesis-serif`)으로 나눠 페이지를 다 받은 뒤 붙입니다. 예약 글꼴 이름(우아한세리프·GraceSerif)이 있어 줄인 파일의 이름은 GenesisSerif로 바꿨습니다. 화면 글자가 바뀌면 `pnpm fonts`로 다시 만듭니다. 라이선스 원문은 `public/fonts/genesis-serif/LICENSE.txt`에 있습니다. 한글 서사 문장 속 영문(SF)은 Cormorant 가변 글꼴을 700으로 고정하고 라틴 글자만 담은 파일(`src/_app/styles/fonts/cormorant`, 라이선스 `OFL.txt`)로 그리고, 꽉 찬 한글 옆에서 작고 가늘어 보이지 않게 136%로 키웁니다.
+저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 우아한 세리프는 화면에 쓰는 한글만 담은 파일(굵기마다 약 6KB)을 첫 화면 CSS와 함께 받고, 나머지 한글은 글자 묶음별 조각(`public/fonts/genesis-serif`)으로 나눠 페이지를 다 받은 뒤 붙입니다. 예약 글꼴 이름(우아한세리프·GraceSerif)이 있어 줄인 파일의 이름은 GenesisSerif로 바꿨습니다. 화면 글자가 바뀌면 `pnpm fonts`로 다시 만듭니다. 라이선스 원문은 `public/fonts/genesis-serif/LICENSE.txt`에 있습니다. 한글 문장 속 영문(SF)은 그 화면의 영문 글꼴(인트로 Cormorant Unicase 700, 메인 Forum)로 그려집니다. 영문 글꼴 파일과 라이선스(`OFL.txt`)는 `src/_app/styles/fonts`에 있습니다.
 
 ## 출처
 
@@ -144,7 +145,7 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | “Phoenix Logo” 3D 모델 (로고, 색 변경)                                                                                                                                                                    | Suraj-456tyu                       | CC BY 4.0   | [Sketchfab](https://sketchfab.com/3d-models/phoenix-logo-8dc1ba8095f1447fac7092d0299add27) |
 | “Eclipse flare” 아이콘 (파비콘·로고, 금색 #c99a2e로 칠함)                                                                                                                                                 | Lorc (game-icons.net)              | CC BY 3.0   | [game-icons.net](https://game-icons.net/1x1/lorc/eclipse-flare.html)                       |
 | Cormorant Unicase 글꼴 (인트로, 라틴만 담음)                                                                                                                                                              | The Cormorant Project Authors      | SIL OFL 1.1 | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant)                    |
-| Forum 글꼴 (메인, 라틴만 담음)                                                                                                                                                                            | Denis Masharov                     | SIL OFL 1.1 | [rsms/inter](https://github.com/rsms/inter)                                                |
+| Forum 글꼴 (메인, 라틴만 담음)                                                                                                                                                                            | Denis Masharov                     | SIL OFL 1.1 | [google/fonts](https://github.com/google/fonts/tree/main/ofl/forum)                        |
 | JetBrains Mono 글꼴                                                                                                                                                                                       | The JetBrains Mono Project Authors | SIL OFL 1.1 | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)                      |
 | 우아한 세리프 글꼴 (필요한 글자만 담고 이름을 GenesisSerif로 바꿈)                                                                                                                                        | 이희배(페어 타입 파운드리)         | SIL OFL 1.1 | [Pear Type Foundry](https://www.peartype.kr/font.html?id=elegant-serif)                    |
 

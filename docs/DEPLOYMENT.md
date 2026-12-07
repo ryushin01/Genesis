@@ -2,14 +2,14 @@
 
 ## 환경
 
-| 환경 | 주소                                 | 비고                                                                               |
-| ---- | ------------------------------------ | ---------------------------------------------------------------------------------- |
-| 운영 | https://genesis-ryushin01.pages.dev/ | Cloudflare Pages 프로젝트 `genesis-ryushin01`. Storybook은 `/storybook/index.html` |
-| 로컬 | http://localhost:3000                | `pnpm dev`. Storybook `pnpm storybook`(http://localhost:6006)                      |
+| 환경 | 주소                                 | 비고                                                                                                                |
+| ---- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| 운영 | https://genesis-ryushin01.pages.dev/ | Cloudflare Pages 프로젝트 `genesis-ryushin01`. Storybook은 `/storybook/`(`/storybook/index.html`은 308로 이곳에 옴) |
+| 로컬 | http://localhost:3000                | `pnpm dev`. Storybook `pnpm storybook`(http://localhost:6006)                                                       |
 
 `.github/workflows/deploy.yml`이 **`main` 푸시 때만** `pnpm build`(Storybook을 `public/storybook`에 먼저 빌드한 뒤 `next build`, `output: 'export'`로 `out/` 생성)를 하고 `wrangler pages deploy out`으로 올립니다. 사이트와 Storybook이 함께 배포되고 PR 미리보기 배포는 없습니다. 응답 헤더(CSP 등)는 `public/_headers`(빌드하면 `out/_headers`)이며, 저장소 시크릿은 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한만)·`CLOUDFLARE_ACCOUNT_ID`입니다.
 
-2026-12-06 Vercel 팀이 무료 사용량 초과로 일시 중지되어 Vercel에서 옮겼습니다. 옛 도메인 `zero.ryushin0.co.kr`은 Pages에 연결하지 않았습니다.
+2026-12-06 Vercel 팀이 무료 사용량 초과로 일시 중지되어 Vercel에서 옮겼습니다. `zero.ryushin0.co.kr`도 같은 사이트를 내줍니다(2026-12-07 `curl` 확인: 200, 같은 보안 헤더). 대표 주소(canonical·sitemap·Open Graph의 `SITE_URL`)는 `genesis-ryushin01.pages.dev`입니다.
 
 ## 환경 변수(이름만)
 
@@ -18,13 +18,14 @@
 
 ## 배포 전 점검
 
-`pnpm check`(Prettier·ESLint·Stylelint·FSD·타입·단위 테스트·빌드, E2E, 시각 회귀(Docker), 번들 크기, Lighthouse).
+`pnpm check`(ESLint·Stylelint·Prettier·FSD·타입·단위 테스트·빌드, E2E, 시각 회귀(Docker), 번들 크기, Lighthouse). 시각 회귀를 로컬에서 돌릴 수 없으면(개발 가이드 '시각 회귀') PR의 CI `visual` 작업으로 확인합니다.
 
 ## 배포 절차
 
 1. PR을 squash 병합하면 `deploy.yml`이 `main`을 운영에 배포합니다.
-2. `gh run list -w deploy.yml`로 병합 커밋의 배포가 성공했는지, 운영 주소와 `/main`, `/storybook/index.html`이 200인지 확인합니다. 배포본은 `E2E_BASE_URL`을 지정해 `pnpm e2e:deployed`로 오프라인 검사를 돌릴 수 있습니다.
+2. `gh run list -w deploy.yml`로 병합 커밋의 배포가 성공했는지, 운영 주소와 `/main`, `/storybook/`이 200인지 확인합니다. 배포본은 `E2E_BASE_URL`을 지정해 `pnpm e2e:deployed`로 오프라인 검사를 돌릴 수 있습니다.
 3. 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 절)를 만듭니다.
+4. 버전 백업 `bash ~/Documents/Archive/Backup/backup.sh`를 돌려 `DONE`을 확인합니다.
 
 Cloudflare Pages는 Vercel 같은 하루 배포 한도에 걸리지 않습니다.
 
