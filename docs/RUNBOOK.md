@@ -2,7 +2,7 @@
 
 ## 확인할 곳
 
-- 운영 화면 https://genesis-ryushin01.pages.dev/ 와 `/main`, `/storybook/index.html`
+- 운영 화면 https://genesis-ryushin01.pages.dev/ 와 `/main`, `/storybook/`(`/storybook/index.html`은 308로 이곳에 옴)
 - GitHub Actions의 CI 실행 결과(`gh run list`), 배포 워크플로(`gh run list -w deploy.yml`)와 Cloudflare Pages 배포 기록
 - Sentry(`NEXT_PUBLIC_SENTRY_DSN`을 켰을 때). 브라우저 오류만 모으므로 서버가 없는 정적 사이트라 서버 오류는 없습니다.
 
@@ -23,6 +23,14 @@
 ### 글자가 깨지거나 빠짐
 
 화면 글자를 바꾼 뒤에는 한글 글꼴을 다시 만들어야 합니다(`pnpm fonts`, `pip install fonttools brotli`). 빠진 글자는 단위 테스트가 잡습니다.
+
+### 시각 회귀(`pnpm visual:docker`)가 로컬에서 모두 실패함
+
+이미지 차이가 아니라 5~7ms 만에 `browserType.connect: Target page, context or browser has been closed`로 끝나면 Docker 안의 amd64 Chromium이 뜨지 못한 것입니다. Apple Silicon의 colima가 Rosetta 없이(qemu) 돌 때 그렇습니다(`~/.colima/default/colima.yaml`의 `rosetta: false`). `colima start --vz-rosetta`로 다시 띄우거나(다른 작업의 컨테이너가 없는지 먼저 확인), PR의 CI `visual` 작업으로 확인합니다.
+
+### 인트로와 메인을 오갈 때 화면이 겹쳐 바뀌지 않음
+
+브라우저가 View Transitions API를 지원하지 않거나 동작 줄이기를 켠 경우이며 정상입니다(바로 바뀜). 전환은 루트 레이아웃의 `<ViewTransition>`과 `globals.css`의 `::view-transition-*` 규칙이 맡습니다.
 
 ## 사후 정리
 

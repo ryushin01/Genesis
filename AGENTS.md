@@ -1,17 +1,17 @@
 # Genesis (project zero) — 에이전트 작업 안내
 
-이 저장소에서 일하는 AI 에이전트(Codex, Claude Code 등)를 위한 안내입니다. 자세한 내용은 [개발 가이드](docs/development.md)에 있습니다. 운영 문서: [아키텍처](docs/ARCHITECTURE.md)·[배포](docs/DEPLOYMENT.md)·[운영 매뉴얼](docs/RUNBOOK.md), 결정 기록 `docs/adr/`, 로드맵 `ROADMAP.md`, 보안 `SECURITY.md`. `next dev`가 넣던 영어 안내 블록은 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로 이 파일은 손으로 관리합니다. 그 블록의 내용은 이렇습니다: 이 저장소의 Next.js 16은 학습 데이터와 API·규칙·파일 구조가 다를 수 있으니, 코드를 쓰기 전에 `node_modules/next/dist/docs/`에서 해당 안내를 읽고 지원 중단(deprecation) 안내를 따릅니다.
+이 저장소에서 일하는 AI 에이전트(Codex, Claude Code 등)를 위한 안내입니다. 자세한 내용은 [개발 가이드](docs/development.md)에 있습니다. 운영 문서: [아키텍처](docs/ARCHITECTURE.md)·[디자인 시스템](docs/DESIGN_SYSTEM.md)·[배포](docs/DEPLOYMENT.md)·[운영 매뉴얼](docs/RUNBOOK.md), 결정 기록 `docs/adr/`, 로드맵 `ROADMAP.md`, 보안 `SECURITY.md`. `next dev`가 넣던 영어 안내 블록은 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로 이 파일은 손으로 관리합니다. 그 블록의 내용은 이렇습니다: 이 저장소의 Next.js 16은 학습 데이터와 API·규칙·파일 구조가 다를 수 있으니, 코드를 쓰기 전에 `node_modules/next/dist/docs/`에서 해당 안내를 읽고 지원 중단(deprecation) 안내를 따릅니다.
 
 ## 1. 프로젝트 개요
 
 - 소설 **프로젝트 제로**의 홍보 사이트입니다. three.js WebGL 인트로(`/`)와 흑백 메인(`/main`)으로 되어 있습니다.
 - 화면 축: 웹 사이트 하나(홍보 사이트).
-- 운영: https://genesis-ryushin01.pages.dev/ · Storybook https://genesis-ryushin01.pages.dev/storybook/index.html
+- 운영: https://genesis-ryushin01.pages.dev/ (`zero.ryushin0.co.kr`도 같은 사이트, 대표 주소는 앞의 것) · Storybook https://genesis-ryushin01.pages.dev/storybook/
 - 작품 내용은 지어내지 않습니다. 기록 보관소는 "기록 준비 중"이고 인트로 문구는 작품 요약에서 뽑은 초안입니다. 작가 자료가 오면 개발 가이드의 '작품 내용 바꾸기'에 적힌 파일만 바꿉니다.
 
 ## 2. 기술 스택과 구조
 
-- Next.js 16(App Router, 정적 내보내기 `output: 'export'`), React 19, TypeScript 6(`typescript-eslint` 때문에 고정), three.js, StyleX, Sentry(`@sentry/browser`)·web-vitals, Storybook 10.
+- Next.js 16(App Router, 정적 내보내기 `output: 'export'`), React 19.3(`<ViewTransition>`·`useEffectEvent`·ref 콜백 정리 함수 사용), TypeScript 6(`typescript-eslint` 때문에 고정), three.js, StyleX, Sentry(`@sentry/browser`)·web-vitals, Storybook 10.
 - 스타일은 StyleX(`stylex.create`·`stylex.props`)입니다. 토큰은 `@/shared/ui/tokens.stylex`에서 바로 가져오고(index로 다시 내보내지 않음), 테마는 `shared/ui`의 `createTheme`, 전역 CSS는 `@font-face`와 `@layer reset` 초기화만 둡니다. 빌드 설정은 `stylex.config.mjs`(자세한 것은 개발 가이드 '스타일').
 - Feature-Sliced Design(Next `app/`과 겹치지 않게 층 이름을 바꿈): `src/_app` → `_pages` → `shared`. `src/app`의 라우트 파일은 다시 내보내기만 합니다. `pnpm lint:fsd`(Steiger)로 검사합니다.
 - 인트로 장면: `src/_pages/intro`(`config/phoenix.config.ts`: 불사조 모델 설정 한 곳, `model/`: 문구·타임라인·추종기, `lib/`: 장면·셰이더, `lib/scene/`: 부품). 비행은 레퍼런스의 Blender 타임라인(`public/models/phoenix-flight*.glb`)을 따릅니다. 셰이더 설명은 GLSL 문자열 안이 아니라 상수의 JSDoc에 씁니다.
@@ -49,7 +49,7 @@ pnpm size             # size-limit(.size-limit.mjs, 첫 화면 JS 155/150 kB 등
 pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근성 100). 로컬은 --upload.target=filesystem
 ```
 
-- 시각 회귀(`e2e/__screenshots__`)는 로컬·CI 모두 Playwright 공식 Docker 이미지의 브라우저로 찍습니다(`pnpm visual:docker`, Docker·colima 필요, `--update-snapshots`로 다시 만들기). `pnpm check`가 E2E 다음에 부릅니다. 번들 예산과 Lighthouse 기준 숫자는 사용자 결정 없이 바꾸지 않습니다.
+- 시각 회귀(`e2e/__screenshots__`)는 로컬·CI 모두 Playwright 공식 Docker 이미지의 브라우저로 찍습니다(`pnpm visual:docker`, Docker·colima 필요, `--update-snapshots`로 다시 만들기). Apple Silicon의 colima는 Rosetta(`--vz-rosetta`)가 꺼져 있으면 브라우저가 뜨지 않으므로, 그때는 PR의 CI `visual` 작업으로 확인합니다. `pnpm check`가 E2E 다음에 부릅니다. 번들 예산과 Lighthouse 기준 숫자는 사용자 결정 없이 바꾸지 않습니다.
 - `pnpm build`는 Storybook을 먼저 `public/storybook`에 빌드한 뒤 `next build`(정적 내보내기, 결과 `out/`)를 합니다. `pnpm start`는 `wrangler pages dev out`으로 `out/`을 띄우며 `_headers`가 적용됩니다.
 - E2E는 WebGL을 GPU 없이 그리므로 작업자 1개로 돌립니다.
 - **오프라인:** 인터넷과 `.env` 없이도 설치 뒤 빌드·실행·주요 화면이 되어야 합니다. `e2e/offline.spec.ts`(`pnpm e2e`에 포함)가 localhost 밖 요청을 모두 막고 인트로 모든 장·끝 장면(3D 장면, 모델 받는 중, 모델 실패 시 CSS 배경, 동작 줄이기), 메인 모든 구역·메뉴, 404, 오류 화면(Storybook), Storybook을 axe와 함께 보고 바깥 요청 0개·화면 오류 0개를 확인합니다. 배포본은 `pnpm e2e:deployed`(`E2E_BASE_URL`)로 같은 검사를 합니다. 글꼴은 모두 저장소 파일(`next/font/local`, `src/_app/styles/fonts`)이고 `next/font/google`·외부 CDN은 쓰지 않으며, 바깥 자료를 새로 쓰면 저장소에 넣습니다.
@@ -62,6 +62,7 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 - **형식:** Prettier(`.prettierrc.json`: 작은따옴표, 너비 140)와 `pnpm format`·`format:check`, CSS는 Stylelint(`stylelint-config-standard`, `pnpm lint:css`). pre-commit(husky)이 스테이징 파일에만 lint-staged(eslint --fix, stylelint --fix, prettier)를 돌립니다.
 - 디자인 기준: 인트로는 `#8B0000` 중심의 적색 계열, 메인은 흑백만 씁니다. 글꼴은 OFL의 Forum(메인 영문·숫자)·Cormorant Unicase(인트로 영문·숫자)·JetBrains Mono·우아한 세리프(줄인 파일 이름 GenesisSerif)만 씁니다. 참고 사이트의 모델·텍스처·로고·사진·유료 글꼴은 가져오지 않습니다(예외: 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스, 문구·브랜드·소리는 쓰지 않음).
 - **접근성(WCAG 2.2·KWCAG 2.2):** 네이티브 요소 먼저, 텍스트 대비 4.5:1 이상, 키보드 조작과 보이는 초점(`outline: none` 단독 금지), 조작 크기 24×24px 이상, 입력 오류의 `aria-invalid`·`aria-describedby` 연결. 로딩 알림은 처음부터 있는 `role="status"` 영역의 글만 바꿉니다. 동작 줄이기에서는 WebGL 장면을 띄우지 않고, 정지 버튼으로 그리기를 멈출 수 있어야 합니다. 자동 검사는 `eslint-plugin-jsx-a11y`(recommended 전체), Playwright + axe E2E, Lighthouse 접근성 100입니다. Storybook은 접근성 애드온(`a11y: { test: 'error' }`)을 켜고, `e2e/storybook-a11y.spec.ts`가 모든 스토리를 axe로 검사해 위반이 있으면 실패합니다.
+- **주석:** 파일 머리말(무엇·왜)과 줄별 설명을 신입도 읽을 수 있게 씁니다. GLSL 문자열 안에는 쓰지 않고(번들에 실림), 문자열에 새 한글을 쓰면 `pnpm fonts`를 다시 돌립니다(주석의 한글은 세지 않음). 자세한 것은 개발 가이드 '주석'.
 - 화면을 더하면 `sitemap`(`_app/seo`)에도 더합니다.
 
 ## 6. Git·PR
