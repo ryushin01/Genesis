@@ -18,7 +18,6 @@
 
 ## 결정을 기다리는 것
 
-- `stylex.config.mjs`의 Babel 옵션에 `comments: false` 넣기: 주석이 청크 나누기에 영향을 주지 않게 합니다(개발 가이드 '주석'). 빌드 설정이라 사용자 결정이 필요합니다.
 - 대표 주소를 `zero.ryushin0.co.kr`로 바꿀지: 지금은 두 주소가 같은 사이트를 내주고 canonical은 `genesis-ryushin01.pages.dev`입니다.
 
 ## 하지 않는 것
