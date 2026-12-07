@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 - 2026-12-07
+
+- 추가: 인트로의 장 바로가기. 오른쪽 아래 장 이름 칩이 버튼이 되어, 누르면 여섯 장(Prologue·myths·entangled·cosmos·war·zero)의 목록이 칩 위에 뜨고 고른 장의 글이 다 보이는 자리로 옮김. 화면 18개 분량의 스크롤을 건너뛸 수 있고, 키보드로는 이야기보다 먼저 닿음. 열고 닫기·Esc·바깥 누르기는 브라우저의 Popover가 맡음(`popover`·`popoverTarget`). 동작 줄이기에서는 장이 짧아 두지 않음
+- 변경: 칩의 평소 모양은 그대로(같은 스타일의 `<button>`). 목록은 칩과 같은 테두리·글꼴의 어두운 판. 단위 테스트 2개와 E2E 1개(목록을 연 채 axe 검사 포함) 추가
+
 ## 1.5.6 - 2026-12-07
 
 - 변경: 대표 주소를 `https://zero.ryushin0.co.kr`로(`SITE_URL`). canonical·Open Graph·sitemap·robots가 이 주소를 쓰고, `pnpm e2e:deployed`의 기본 주소와 문서의 링크도 바꿈. Pages 기본 주소(`genesis-ryushin01.pages.dev`)는 그대로 열림. 바꾸기 전에 이 도메인에서 배포본 오프라인 검사 17개가 통과하는 것을 확인(바깥 요청 0개)
