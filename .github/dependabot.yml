@@ -19,6 +19,10 @@ updates:
     groups:
       minor-and-patch:
         update-types: ['minor', 'patch']
+    ignore:
+      # ky 2.x는 인트로 장면 청크를 예산(187 kB) 위로 올립니다(2.2.0에서 191.29 kB, 1.x는 185.31 kB). 예산을 다시 정하기 전에는 1.x에 둡니다.
+      - dependency-name: ky
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
