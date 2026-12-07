@@ -15,6 +15,12 @@ describe('seededRandom', () => {
     }
     expect(seededRandom(8)()).not.toBe(seededRandom(7)());
   });
+
+  it('씨앗이 0이어도 0에 머물지 않는다', () => {
+    const random = seededRandom(0);
+    expect(random()).toBeGreaterThan(0);
+    expect(random()).not.toBe(random());
+  });
 });
 
 describe('createStarfield', () => {

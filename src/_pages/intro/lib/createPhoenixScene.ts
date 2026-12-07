@@ -13,7 +13,6 @@
  */
 import {
   AmbientLight,
-  Color,
   DirectionalLight,
   Group,
   LinearFilter,
@@ -186,8 +185,6 @@ export async function createPhoenixScene(
       uHighlight: { value: new Vector3(1, 1, 1) },
       uSaturation: { value: 1 },
       uExposure: { value: 1 },
-      uHaze: { value: new Color(0.05, 0, 0.01) },
-      uHazeAmount: { value: 0 },
     };
     // 내려오는 깃털은 불사조와 같은 재질을 쓰되, 윤곽·소멸·달아오름 값은 따로 둡니다.
     // ...shared로 공유 유니폼을 그대로 가져오고(같은 객체), 아래에 적은 것만 새 객체로 덮어씁니다.

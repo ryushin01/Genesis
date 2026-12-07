@@ -33,16 +33,6 @@ export interface PhoenixModelConfig {
   offset: readonly [number, number, number];
   /** 애니메이션 클립 이름. 타임라인의 클립 번호(Phoenix_animationId)를 이 이름으로 바꿔 재생합니다. */
   clips: PhoenixClips;
-  /**
-   * 재질: `crystal`은 면 노멀을 화면 미분으로 만들어 그리는 진홍 결정(노멀·UV가 없는 레퍼런스 모델용),
-   * `textured`는 모델의 텍스처·노멀을 그대로 쓰면서 같은 진홍 색조·불길 셰이더를 입힙니다.
-   */
-  material: 'crystal' | 'textured';
-  /**
-   * 클립의 처음·끝 자세를 맞추고 곡선으로 다시 샘플할지. 키가 성기고 이음매에서 튀는 모델에만 켭니다.
-   * 레퍼런스 모델의 클립은 이미 촘촘하고 이어지므로 그대로 재생합니다(레퍼런스와 같음).
-   */
-  smoothLoop: boolean;
   /** 그리지 않을 메시 이름(레퍼런스 원본의 `trail`은 커서 꼬리용 띠라 숨김. 줄인 파일에서는 이미 뺐음). */
   hiddenMeshes: readonly string[];
 }
@@ -57,25 +47,11 @@ const CRYSTAL: PhoenixModelConfig = {
   rotation: [0, 0, 0],
   offset: [0, 0, 0],
   clips: { flying: 'Idle_MainPose_flying', closeUp: 'Wing_CloseUp' },
-  material: 'crystal',
-  smoothLoop: false,
   hiddenMeshes: ['trail'],
 };
 
-/** 예전 불사조(“Phoenix” by NORBERTO-3D, CC BY 4.0). 모델만 바꿔 같은 연출에 입히는 예시로 남겨 둡니다. */
-const EMBER: PhoenixModelConfig = {
-  url: '/models/phoenix.glb',
-  wingspan: 3.76,
-  rotation: [0, 0, 0],
-  offset: [0, 0, 0],
-  clips: { flying: '' },
-  material: 'textured',
-  smoothLoop: true,
-  hiddenMeshes: [],
-};
-
 /** 고를 수 있는 불사조 모델. */
-export const PHOENIX_MODELS = { crystal: CRYSTAL, ember: EMBER } as const;
+export const PHOENIX_MODELS = { crystal: CRYSTAL } as const;
 
 /** 지금 쓰는 불사조 모델. 사용자가 준 모델로 바꿀 때는 위에 항목을 더하고 여기를 바꿉니다. */
 export const PHOENIX_MODEL: PhoenixModelConfig = PHOENIX_MODELS.crystal;

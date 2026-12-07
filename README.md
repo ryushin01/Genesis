@@ -1,7 +1,7 @@
 # project zero
 
 [![CI](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.3-8B0000)
+![version](https://img.shields.io/badge/version-1.5.4-8B0000)
 
 다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시, 소설 **프로젝트 제로**의 홍보 홈페이지입니다.
 
@@ -107,7 +107,7 @@ src/
 public/models/      # 불사조·비행 타임라인·깃털·로고 3D 파일(glTF)과 라이선스
 public/intro/       # 동작 줄이기용 정지 장면·결말 이미지
 public/fonts/       # 한글 글꼴 나머지 조각과 라이선스
-scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 예전 불사조 텍스처 다시 담기, 한글 웹 폰트 만들기(fonts/), 화면 캡처·공유 그림
+scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 한글 웹 폰트 만들기(fonts/), 화면 캡처·공유 그림
 ```
 
 ## 문서
@@ -140,7 +140,6 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | 자료                                                                                                                                                                                                      | 저작자                             | 사용 허락   | 원본                                                                                       |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
 | storytelling.noomoagency.com 리소스(사용자 허락): 결정 불사조 모델·날갯짓 클립(`phoenix-crystal.glb`, 속성 줄임·재질 변경), 비행·카메라 타임라인(`phoenix-flight*.glb`), 결정 깃털(`phoenix-feather.glb`) | Noomo Agency                       | 사용자 허락 | [storytelling.noomoagency.com](https://storytelling.noomoagency.com/)                      |
-| “Phoenix” 3D 모델 (예전 불사조, 설정으로 바꿔 쓸 수 있게 남김, 색 변경·목 장식 제거)                                                                                                                      | NORBERTO-3D                        | CC BY 4.0   | [Sketchfab](https://sketchfab.com/3d-models/phoenix-243fea4f846f44d18d37bf371272b7ec)      |
 | “Feathers” 3D 모델 (터진 뒤 흩어지는 작은 깃털, 색 변경)                                                                                                                                                  | victorberdugo1                     | CC BY 4.0   | [Sketchfab](https://sketchfab.com/3d-models/feathers-c987c56694a44559b75ed66429b04ee4)     |
 | “Phoenix Logo” 3D 모델 (로고, 색 변경)                                                                                                                                                                    | Suraj-456tyu                       | CC BY 4.0   | [Sketchfab](https://sketchfab.com/3d-models/phoenix-logo-8dc1ba8095f1447fac7092d0299add27) |
 | “Eclipse flare” 아이콘 (파비콘·로고, 금색 #c99a2e로 칠함)                                                                                                                                                 | Lorc (game-icons.net)              | CC BY 3.0   | [game-icons.net](https://game-icons.net/1x1/lorc/eclipse-flare.html)                       |

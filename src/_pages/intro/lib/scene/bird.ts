@@ -4,19 +4,16 @@ import {
   type AnimationClip,
   AnimationMixer,
   Box3,
-  type Color,
   Group,
   type Material,
   Mesh,
-  MeshStandardMaterial,
   ShaderMaterial,
   type Vector3,
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { PhoenixClips, PhoenixModelConfig } from '../../config/phoenix.config';
-import { birdAlbedo, birdEmissive, birdFragmentHead, birdOutput, crystalFragment, crystalVertex } from '../shaders';
+import { crystalFragment, crystalVertex } from '../shaders';
 import { disposeObject } from './disposer';
-import { smoothLoopClip } from './smoothClip';
 
 /**
  * 불사조 재질이 보는 유니폼(셰이더에 넘기는 값). 장면이 매 프레임 value를 바꿉니다.
@@ -37,9 +34,6 @@ export interface BirdUniforms {
   uHighlight: { value: Vector3 };
   uSaturation: { value: number };
   uExposure: { value: number };
-  /** 예전 텍스처 재질에서만 씀: 공기의 옅은 막. */
-  uHaze: { value: Color };
-  uHazeAmount: { value: number };
 }
 
 /** 타임라인의 클립 번호를 설정(phoenix.config.ts)의 클립 이름으로 바꿉니다. 번호는 레퍼런스의 순서입니다(0 비행, 2 날개 확대, 3 활공). */
@@ -62,30 +56,6 @@ export function findClip(clips: readonly AnimationClip[], name: string, fallback
  */
 export function createCrystalMaterial(uniforms: BirdUniforms) {
   return new ShaderMaterial({ uniforms: { ...uniforms }, vertexShader: crystalVertex, fragmentShader: crystalFragment });
-}
-
-/** 예전 텍스처 모델용: three.js 표준 재질의 셰이더에 진홍 색조·불길·소멸·윤곽 코드를 끼워 넣습니다. */
-function patchTextured(material: MeshStandardMaterial, uniforms: BirdUniforms) {
-  material.transparent = false;
-  material.alphaTest = 0.35;
-  // 깃털 가장자리(알파로 잘라 내는 부분)를 MSAA 표본으로 부드럽게 해, 날갯짓할 때 계단이 깜빡이지 않게 합니다.
-  material.alphaToCoverage = true;
-  material.depthWrite = true;
-  material.metalness = 0;
-  material.roughness = 0.7;
-  // onBeforeCompile: three.js가 셰이더를 준비하기 직전에 그 글을 고칠 기회를 줍니다. 정해진 자리(#include …) 뒤에 우리 코드를 덧붙입니다.
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
-    shader.fragmentShader =
-      birdFragmentHead +
-      shader.fragmentShader
-        .replace('#include <map_fragment>', `#include <map_fragment>\n${birdAlbedo}`)
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${birdEmissive}`)
-        .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${birdOutput}`);
-  };
-  // 셰이더를 고친 재질이라는 표시. 같은 표시의 재질끼리만 준비된 셰이더를 함께 씁니다.
-  material.customProgramCacheKey = () => 'phoenix-crimson';
-  material.needsUpdate = true;
 }
 
 /**
@@ -120,25 +90,21 @@ export function createBird(gltf: Pick<GLTF, 'scene' | 'animations'>, config: Pho
 
   // 재질을 바꿉니다. 결정 재질은 하나를 만들어 모든 조각이 함께 씁니다.
   const replaced: Material[] = [];
-  const crystal = config.material === 'crystal' ? createCrystalMaterial(uniforms) : null;
+  const crystal = createCrystalMaterial(uniforms);
   model.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     if (config.hiddenMeshes.includes(object.name)) object.visible = false;
     // 화면 밖 판정(절두체 컬링)을 끕니다. 뼈대로 움직이는 모델은 원래 상자와 실제 위치가 달라 잘못 사라질 수 있습니다.
     object.frustumCulled = false;
-    if (crystal) {
-      if (Array.isArray(object.material)) replaced.push(...object.material);
-      else replaced.push(object.material);
-      object.material = crystal;
-    } else if (object.material instanceof MeshStandardMaterial) {
-      patchTextured(object.material, uniforms);
-    }
+    if (Array.isArray(object.material)) replaced.push(...object.material);
+    else replaced.push(object.material);
+    object.material = crystal;
   });
   // 결정 재질로 바꾼 원래 재질은 한 번도 그리지 않았으므로 바로 놓아 줍니다.
   replaced.forEach((material) => material.dispose());
 
-  // 설정에서 켰을 때만 클립을 부드럽게 다시 만듭니다(smoothClip.ts). 레퍼런스 모델은 이미 촘촘해 그대로 씁니다.
-  const clips = config.smoothLoop ? gltf.animations.map((clip) => smoothLoopClip(clip, model)) : gltf.animations;
+  // 레퍼런스 모델의 클립은 이미 촘촘하고 처음·끝이 이어지므로 그대로 재생합니다.
+  const clips = gltf.animations;
   // AnimationMixer: 모델의 애니메이션을 재생하는 재생기. action은 클립 하나의 재생 상태입니다.
   const mixer = new AnimationMixer(model);
   const actions = new Map<string, AnimationAction>();
@@ -176,7 +142,7 @@ export function createBird(gltf: Pick<GLTF, 'scene' | 'animations'>, config: Pho
     dispose() {
       mixer.stopAllAction();
       mixer.uncacheRoot(model);
-      crystal?.dispose();
+      crystal.dispose();
       disposeObject(model);
     },
   };

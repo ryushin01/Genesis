@@ -1,5 +1,5 @@
 // 불사조 부품의 테스트. three.js 물체는 GPU 없이도 만들 수 있어(그리지만 않으면 됨), 상자 하나짜리 가짜 모델로 크기·재질·클립을 확인합니다.
-import { AnimationClip, Group, Mesh, MeshStandardMaterial, BoxGeometry, ShaderMaterial, Vector3, Color } from 'three';
+import { AnimationClip, Group, Mesh, MeshStandardMaterial, BoxGeometry, ShaderMaterial, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { PhoenixModelConfig } from '../../config/phoenix.config';
 import { clipNameFor, createBird, findClip, type BirdUniforms } from './bird';
@@ -20,8 +20,6 @@ function uniforms(): BirdUniforms {
     uHighlight: { value: new Vector3(1, 1, 1) },
     uSaturation: { value: 1 },
     uExposure: { value: 1 },
-    uHaze: { value: new Color() },
-    uHazeAmount: { value: 0 },
   };
 }
 
@@ -39,8 +37,6 @@ const config = (overrides: Partial<PhoenixModelConfig> = {}): PhoenixModelConfig
   rotation: [0, Math.PI / 2, 0],
   offset: [0, 0.5, 0],
   clips: CLIPS,
-  material: 'crystal',
-  smoothLoop: false,
   hiddenMeshes: [],
   ...overrides,
 });
@@ -77,7 +73,7 @@ describe('createBird', () => {
     bird.dispose();
   });
 
-  it('결정 재질 모델은 셰이더 재질로 바꾸고, 텍스처 모델은 원래 재질을 고쳐 쓴다', () => {
+  it('모델의 재질을 결정 셰이더 재질로 바꾼다', () => {
     const meshOf = (bird: ReturnType<typeof createBird>) => {
       const meshes: Mesh[] = [];
       bird.group.traverse((object) => {
@@ -87,10 +83,7 @@ describe('createBird', () => {
     };
     const crystal = createBird(fakeGltf(), config(), uniforms());
     expect(meshOf(crystal).material).toBeInstanceOf(ShaderMaterial);
-    const textured = createBird(fakeGltf(), config({ material: 'textured' }), uniforms());
-    expect(meshOf(textured).material).toBeInstanceOf(MeshStandardMaterial);
     crystal.dispose();
-    textured.dispose();
   });
 
   it('클립 번호가 같으면 다시 시작하지 않는다', () => {
