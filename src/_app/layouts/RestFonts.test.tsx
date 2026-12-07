@@ -30,4 +30,37 @@ describe('RestFonts', () => {
     unmount();
     expect(fontLink()).toBeNull();
   });
+
+  it('페이지를 아직 받는 중이면 load를 기다렸다가 붙인다', () => {
+    const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
+    render(<RestFonts href="/fonts/test.css" />);
+    vi.advanceTimersByTime(5000);
+    expect(fontLink()).toBeNull();
+
+    window.dispatchEvent(new Event('load'));
+    vi.advanceTimersByTime(1000);
+    expect(fontLink()?.media).toBe('print');
+    state.mockRestore();
+  });
+
+  it('한가한 때를 알려 주는 브라우저에서는 그때 붙이고, 그 전에 떠나면 붙이지 않는다', () => {
+    const idle: Array<() => void> = [];
+    const cancel = vi.fn();
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => idle.push(callback));
+    vi.stubGlobal('cancelIdleCallback', cancel);
+
+    const first = render(<RestFonts href="/fonts/test.css" />);
+    vi.advanceTimersByTime(1000);
+    expect(fontLink()).toBeNull();
+    idle[0]();
+    expect(fontLink()?.media).toBe('print');
+    first.unmount();
+
+    const second = render(<RestFonts href="/fonts/test.css" />);
+    vi.advanceTimersByTime(1000);
+    second.unmount();
+    expect(cancel).toHaveBeenCalled();
+    expect(fontLink()).toBeNull();
+    vi.unstubAllGlobals();
+  });
 });

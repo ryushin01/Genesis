@@ -14,7 +14,7 @@
 
 1.4.0부터 불사조 비행 장면은 레퍼런스 [storytelling.noomoagency.com](https://storytelling.noomoagency.com/)의 리소스(사용자 허락)를 받아 씁니다. 비행 궤적·카메라·태양·깃털의 움직임은 레퍼런스의 Blender 타임라인을 그대로 따르고, 불사조는 레퍼런스의 결정 불사조 모델과 날갯짓 클립을 #8B0000 진홍 결정 재질로 그립니다. 글과 이야기는 이 작품의 것을 씁니다.
 
-- `config/phoenix.config.ts`: **불사조 모델 설정 한 곳.** 모델 주소·날개 폭·회전·위치 보정·클립 이름·재질(`crystal`/`textured`)·클립 다듬기·숨길 메시를 적습니다. 다른 모델을 입힐 때는 `PHOENIX_MODELS`에 항목을 더하고 `PHOENIX_MODEL`을 바꿉니다(아래 '불사조 모델 바꾸기'). 비행 타임라인·결정 깃털 주소와 카메라 시야각(25도, 스크롤이 빠르면 최대 +10도)도 여기 있습니다.
+- `config/phoenix.config.ts`: **불사조 모델 설정 한 곳.** 모델 주소·날개 폭·회전·위치 보정·클립 이름·숨길 메시를 적습니다. 다른 모델을 입힐 때는 `PHOENIX_MODELS`에 항목을 더하고 `PHOENIX_MODEL`을 바꿉니다(아래 '불사조 모델 바꾸기'). 비행 타임라인·결정 깃털 주소와 카메라 시야각(25도, 스크롤이 빠르면 최대 +10도)도 여기 있습니다.
 - `model/timeline.ts`: 스크롤 진행도 → 타임라인 시각(초). 장 경계마다 시각을 정해 두고(`CHAPTER_TIMES`: 표제 0 · 신화 1 · 얽힘 3 · 우주 5.2 · 전쟁 7.6 · 결말 10초) 그 사이를 고르게 잇습니다. 결말 장 안에서는 태양에 닿고 터지는 10~11초를 짧게, 깃털이 내려오는 11~12.4초를 길게, 로고가 되는 12.4~13초를 끝에 둡니다. 시각에서 불길·폭발·흩어짐·깃털 빛·로고·장면별 색 보정 값을 계산합니다.
 - `model/assets.ts`: 장면이 받는 파일 주소. 불사조 모델은 `ui/IntroPage.tsx`가 HTML에서 미리 받기 시작하고(동작 줄이기에서는 받지 않음), 비행 타임라인(가로·세로 화면용, 각 약 35KB)은 함께 받고, 깃털과 로고는 장면을 띄운 뒤에 받습니다.
 - `public/models/phoenix-crystal.glb`(약 1.73MB): 레퍼런스의 결정 불사조(`v20.glb`, Draco 4.35MB). 노멀·탄젠트·UV·쓰지 않는 사용자 속성을 빼고 같은 정점을 합친 뒤(35만 → 6.1만 정점, 결정 조각은 면이 평평해 셰이더가 화면 미분으로 면 노멀을 다시 만듦) 양자화·meshopt로 압축했습니다. 클립은 타임라인이 고르는 `Idle_MainPose_flying`(비행)·`Wing_CloseUp`(첫 장면)만 남기고, 쓰지 않는 `Float_WingPulse`·`Idle_MainPose_gliding`과 커서 꼬리용 띠(`trail`)는 뺐습니다. 셰이더는 `_peaks`(결정 끝)·`_thickness`(두께) 속성을 씁니다.
@@ -23,7 +23,6 @@
 - 위 네 파일은 `node scripts/build-reference-assets.mjs <받은 폴더>`로 다시 만듭니다(받은 폴더에 `models/v20.glb`, `models/feather.glb`, `timelines/cam.glb`, `timelines/cam-mob.glb`, `timelines/dev.glb`). glTF Transform(`@gltf-transform/*`, Draco 읽기는 `draco3dgltf`, 압축은 `meshoptimizer`)을 쓰고, 결과는 meshopt만 쓰므로 Draco 디코더나 CSP 변경이 필요 없습니다.
 - `public/models/feathers.glb`: 터진 자리에서 흩어지는 작은 깃털 2장(“Feathers” by victorberdugo1, CC BY 4.0). `extractFeather`가 부품을 합쳐 길이를 1로 맞춘 뒤 인스턴스로 그립니다.
 - `public/models/phoenix-logo.glb`: 깃털이 내려앉은 자리에 나타나는 로고(“Phoenix Logo” by Suraj-456tyu, CC BY 4.0). 색은 #8B0000 계열로 옮기고 빛을 받게 합니다.
-- `public/models/phoenix.glb`: 예전 불사조(“Phoenix” by NORBERTO-3D, CC BY 4.0). 지금은 그리지 않지만 설정의 `PHOENIX_MODELS.ember`로 같은 연출에 다시 입힐 수 있는 예시로 남겨 둡니다. 텍스처를 다시 담을 때는 `node scripts/repack-phoenix.mjs <원본.glb> public/models/phoenix.glb`.
 - `public/intro/still-flight.webp`·`still-finale.webp`: 동작 줄이기에서 보이는 정지 장면(비행)과 결말(로고) 이미지. 장면을 바꾸면 장면 캔버스만 찍어 다시 만듭니다.
 - `lib/shaders.ts`: 진홍 결정(불사조·깃털), 예전 텍스처 모델용 조각, 우주 배경, 별·우주 먼지, 작은 깃털, 유성우(유성·혜성), 불티 꼬리의 GLSL과 색 보정 조각(`gradeChunk`). 설명은 GLSL 안이 아니라 각 상수의 JSDoc에 씁니다(문자열 안의 주석은 번들에 실리고, 한글이면 화면 글꼴 검사에도 걸립니다).
 - `lib/createPhoenixScene.ts`: 파일을 받고 장면을 묶어 그리는 순서를 정합니다. 매 프레임 타임라인을 그 시각으로 넘겨 카메라(위치 → 바라보는 점, 포인터로 조금 돌림, 스크롤 속도로 시야각을 넓힘)·불사조(위치·자세 + 클립 번호의 날갯짓)·태양·깃털을 놓습니다. 불사조 윤곽을 1/3 해상도·밉맵으로 먼저 그린 뒤, 배경 셰이더가 그 윤곽으로 빛과 불길을 그립니다. 장면의 부품은 `lib/scene/`에 있습니다.
@@ -32,7 +31,6 @@
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `flight.ts`         | 비행 타임라인을 멈춘 채 재생 위치만 옮겨(seek) 노드 값을 읽음(레퍼런스와 같은 방식)                                            |
 | `bird.ts`           | 설정의 모델을 타임라인 노드에 얹고(크기·회전·보정), 결정 재질 또는 텍스처 재질을 입힘. 클립 번호가 바뀌면 0.4초 동안 이어 붙임 |
-| `smoothClip.ts`     | 성긴 키의 날갯짓 클립 다듬기(설정의 `smoothLoop`가 켜진 모델만)                                                                |
 | `sky.ts`            | 화면 전체를 칠하는 우주 배경 셰이더의 값                                                                                       |
 | `starfield.ts`      | 가까운 별 두 겹과 우주 먼지(3D 점, 비행할 때 시차)                                                                             |
 | `crystalFeather.ts` | 내려오는 결정 깃털(타임라인의 Feather 노드 + 흔들림·회전)                                                                      |
@@ -61,7 +59,7 @@
 ### 불사조 모델 바꾸기
 
 1. 모델을 glTF 바이너리로 `public/models/`에 넣습니다(뼈대 애니메이션 포함, `gltf-transform meshopt`로 압축 권장).
-2. `config/phoenix.config.ts`의 `PHOENIX_MODELS`에 항목을 더합니다: `url`, `wingspan`(레퍼런스 모델은 3.76), `rotation`(머리가 +z, 날개가 x축이 되게), `offset`, `clips`(비행·첫 장면·활공 클립 이름, 없으면 비행 클립을 씀), `material`(노멀·UV가 있으면 `textured`, 레퍼런스처럼 결정 조각이면 `crystal`), `smoothLoop`(클립 처음·끝이 튀면 켬), `hiddenMeshes`.
+2. `config/phoenix.config.ts`의 `PHOENIX_MODELS`에 항목을 더합니다: `url`, `wingspan`(레퍼런스 모델은 3.76), `rotation`(머리가 +z, 날개가 x축이 되게), `offset`, `clips`(비행·첫 장면·활공 클립 이름, 없으면 비행 클립을 씀), `hiddenMeshes`. 재질은 진홍 결정 셰이더 하나입니다(면 노멀을 화면 미분으로 만들므로 노멀·UV가 없어도 됨). 텍스처를 그대로 쓰는 재질과 성긴 클립 다듬기(`smoothClip.ts`)는 1.5.4에서 덜어냈고, 필요하면 태그 `v1.5.3`의 `lib/scene/bird.ts`·`smoothClip.ts`에서 되살립니다.
 3. `PHOENIX_MODEL`을 그 항목으로 바꾸고, 라이선스 원문과 README '출처' 표를 고칩니다.
 
 ### 동작·자원
@@ -84,7 +82,7 @@
 ## 디자인 기준
 
 - 인트로는 프라이머리 `#8B0000`을 중심으로 한 적색 계열입니다. 메인은 흑백만 씁니다.
-- 3D 모델: 불사조·비행 타임라인·결정 깃털은 레퍼런스 storytelling.noomoagency.com의 리소스(사용자 허락)이고, 작은 깃털·로고·예전 불사조는 CC BY 4.0입니다(“Feathers” by victorberdugo1, “Phoenix Logo” by Suraj-456tyu, “Phoenix” by NORBERTO-3D). 작품명·작가·라이선스와 변경 사항은 README의 '출처' 표에 두고, 인트로 끝과 메인 바닥글에는 그 표로 가는 링크만 둡니다. 라이선스 원문은 `public/models/*-license.txt`에 둡니다. 표기를 지우지 않습니다.
+- 3D 모델: 불사조·비행 타임라인·결정 깃털은 레퍼런스 storytelling.noomoagency.com의 리소스(사용자 허락)이고, 작은 깃털·로고는 CC BY 4.0입니다(“Feathers” by victorberdugo1, “Phoenix Logo” by Suraj-456tyu). 작품명·작가·라이선스와 변경 사항은 README의 '출처' 표에 두고, 인트로 끝과 메인 바닥글에는 그 표로 가는 링크만 둡니다. 라이선스 원문은 `public/models/*-license.txt`에 둡니다. 표기를 지우지 않습니다.
 - 참고 사이트의 모델, 텍스처, 로고, 사진, 유료 글꼴은 저작물이므로 가져오지 않습니다. 예외는 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스뿐이며, 그 사이트의 문구·브랜드(Noomo 로고 등)·소리는 쓰지 않습니다. 글꼴은 OFL 라이선스의 Forum(메인 영문·숫자), Cormorant Unicase(인트로 영문·숫자), JetBrains Mono, 우아한 세리프(한글)를 씁니다. 모두 저장소 파일이며 외부 글꼴 CDN이나 `next/font/google`은 쓰지 않습니다.
 - 한글은 화면에 쓰는 글자만 담은 우아한 세리프 파일을 첫 화면 CSS와 함께 받고, 나머지 글자는 조각으로 나눠 나중에 붙입니다. 문구를 바꾸면 `pnpm fonts`로 다시 만듭니다(빠진 글자는 단위 테스트가 잡음). 예약 글꼴 이름이 있어 줄인 파일의 이름은 GenesisSerif로 바꾸고, 라이선스 원문(`LICENSE.txt`)을 파일 옆에 둡니다.
 - 영문·숫자는 화면마다 다릅니다: 인트로는 Cormorant Unicase(토큰 `fonts.display`, 400·700), 메인은 Forum(토큰 `fonts.sans`, 굵기 하나라 서사 문장은 `font-synthesis-weight: none`으로 가짜 굵게를 막음). 한글은 두 화면 모두 우아한 세리프입니다.

@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Group } from 'three';
+import { type GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { createFlight } from './flight';
 
@@ -16,6 +17,15 @@ async function loadTimeline(file: string) {
 }
 
 describe('createFlight', () => {
+  it('타임라인에 없는 노드는 원점·기본값으로 두어 장면이 멈추지 않는다', () => {
+    const flight = createFlight({ scene: new Group(), animations: [] } as unknown as GLTF);
+    const state = flight.seek(5);
+    expect(state.camera.toArray()).toEqual([0, 0, 0]);
+    expect(state.sunScale).toBe(1);
+    expect(state.clipId).toBe(0);
+    flight.dispose();
+  });
+
   it('타임라인을 넘기면 불사조와 카메라가 앞(+x)으로 날아간다', async () => {
     const flight = createFlight(await loadTimeline('phoenix-flight.glb'));
     const start = flight.seek(0);

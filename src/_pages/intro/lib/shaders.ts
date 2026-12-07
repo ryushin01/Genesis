@@ -139,63 +139,6 @@ void main(){
   gl_FragColor=vec4(col,uOpacity);
 }`;
 
-/**
- * 불사조 모델의 표준 재질에 끼워 넣는 조각: 모든 색을 #8B0000 한 색조로 바꾸고, 불길·소멸·윤곽 패스를 처리합니다.
- *
- * - 노이즈를 화면이 아니라 몸 표면(텍스처 좌표)에 붙입니다. 화면 좌표를 쓰면 불사조가 움직일 때 무늬가 미끄러져 보입니다.
- */
-export const birdFragmentHead = /* glsl */ `
-uniform float uBurn, uMask, uTime, uRim, uHazeAmount, uDissolve;
-uniform vec3 uHaze;
-${noise}
-#ifdef USE_MAP
-  #define SURFACE_UV vMapUv
-#else
-  #define SURFACE_UV (gl_FragCoord.xy*.004)
-#endif
-vec3 crimson(float l){
-  vec3 c = mix(vec3(.16,0.,0.), vec3(.545,0.,0.), smoothstep(0.,.55,l));
-  return mix(c, vec3(.7,.03,.02), smoothstep(.7,1.,l)*.6);
-}
-`;
-
-/** 텍스처 모델의 바탕색을 밝기만 남기고 진홍 색조(crimson)로 바꾸는 조각. 표준 재질의 정해진 자리에 끼워 넣습니다(bird.ts의 patchTextured). */
-export const birdAlbedo = /* glsl */ `
-  float birdLum = pow(clamp(dot(diffuseColor.rgb, vec3(.3,.59,.11)),0.,1.), 1./2.2);
-  diffuseColor.rgb = crimson(birdLum);
-`;
-
-/**
- * - 불이 붙으면 몸 표면을 따라 흘러가는 불길 결이 생깁니다.
- * - 역광에서도 #8B0000이 보이도록 바탕 발광을 조금 둡니다.
- */
-export const birdEmissive = /* glsl */ `
-  float glowLum = dot(totalEmissiveRadiance, vec3(.3,.59,.11));
-  vec2 surface = SURFACE_UV;
-  float flicker = .65 + .7*fbm(surface*7. + vec2(0.,-uTime*1.4));
-  float vein = smoothstep(.55,.85, fbm(surface*4.5 + vec2(uTime*.12,-uTime*.9)));
-  totalEmissiveRadiance = vec3(.545,0.,0.)*(.22 + glowLum*1.3) + vec3(.4,0.,0.)*uBurn*flicker + vec3(.75,.06,.03)*vein*uBurn*.55;
-`;
-
-/**
- * 배경에 녹아들도록 역광 테두리, 공기의 옅은 막, 입자감을 더합니다.
- *
- * - 태양 속에서 불씨처럼 흩어집니다. 무늬는 몸 표면에 붙어 함께 움직입니다.
- */
-export const birdOutput = /* glsl */ `
-  float rim = pow(1.-clamp(dot(normal, geometryViewDir),0.,1.), 2.6);
-  gl_FragColor.rgb += vec3(.95,.16,.1)*rim*uRim;
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, uHazeAmount);
-  if(uDissolve > 0.){
-    float d = fbm(SURFACE_UV*9.);
-    float front = uDissolve*1.25-.1;
-    if(d < front) discard;
-    gl_FragColor.rgb += vec3(1.,.5,.4)*smoothstep(.08,0.,d-front);
-  }
-  gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy+fract(uTime)*91.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;
-  if(uMask > .5) gl_FragColor = vec4(1.);
-`;
-
 /** 배경의 꼭짓점 셰이더. 화면을 덮는 사각형의 네 점을 그대로 화면 좌표로 쓰고, 텍스처 좌표(uv)만 조각 셰이더로 넘깁니다. */
 export const skyVertex = /* glsl */ `
 varying vec2 vUv;
