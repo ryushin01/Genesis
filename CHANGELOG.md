@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.5 - 2026-12-07
+
+- 의존성: Dependabot 갱신(#56·#58)을 같은 내용으로 반영 — `next` ^16.4.6 → ^16.5.0, `eslint-config-next` ^16.4.6 → ^16.5.0, `eslint` ^10.15.0 → ^10.16.0, `@babel/core` ^7.29.13 → ^8.1.3, `@playwright/test` ^1.65.1 → ^1.65.2, `@axe-core/playwright` ^4.14.0 → ^4.14.1, `@types/node` ^26.6.6 → ^26.6.11, `@types/react` ^19.3.0 → ^19.3.3, `@vitejs/plugin-react` ^6.3.0 → ^6.3.1, `@vitest/coverage-v8` 5.1.1 → 5.1.2, `subset-font` 2.9.0 → 2.10.0. Next 16.5로 첫 화면 JS가 인트로 147.37 → 149.25 kB, 메인 143.99 → 145.88 kB, 장면 184.76 → 185.31 kB(모두 예산 안)
+- 변경: `ky` 2.x(#57)는 올리지 않음. 2.2.0은 장면 청크가 191.29 kB로 예산(187 kB)을 넘고 오프라인 오류의 종류도 바뀜. Dependabot이 `ky`의 주 버전을 올리지 않게 함(`.github/dependabot.yml`)
+- 알아 둘 점: `pnpm audit`의 `glob`(GHSA-c6wh-w8c3-cv3g, 보통)은 Lighthouse CI의 `chrome-launcher → rimraf → glob 7` 경로(개발 도구)라 그대로 둠. `rimraf` 옛 판은 `glob` 14와 호환되지 않아 오버라이드로 올리지 않음
+
 ## 1.5.4 - 2026-12-07
 
 지금 모델에서는 실행되지 않던 예전 불사조 경로를 덜어내 장면을 가볍게 했습니다. 화면은 그대로입니다.
