@@ -1,3 +1,5 @@
+// 글꼴 조각 늦게 붙이기(RestFonts)의 테스트.
+// vi.useFakeTimers(): 시간을 가짜로 바꿔, 1초를 실제로 기다리지 않고 vi.advanceTimersByTime으로 넘깁니다.
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

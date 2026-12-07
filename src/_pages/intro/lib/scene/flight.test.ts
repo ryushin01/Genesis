@@ -1,4 +1,7 @@
 // @vitest-environment node
+// 비행 타임라인의 테스트. 가짜가 아니라 저장소의 실제 타임라인 파일(public/models/phoenix-flight*.glb)을 읽어,
+// 시각표(10초에 태양이 사라짐, 11.2초에 깃털이 나타남)가 파일과 맞는지 확인합니다. 파일을 다시 만들었을 때의 안전망입니다.
+// 첫 줄의 @vitest-environment node: 이 파일만 브라우저 흉내(jsdom) 대신 Node 환경에서 돌립니다(파일을 직접 읽으므로).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';

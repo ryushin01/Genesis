@@ -1,3 +1,4 @@
+// VisuallyHidden의 스토리. 화면에는 보이지 않으므로 접근성 패널에서 확인합니다.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { VisuallyHidden } from './VisuallyHidden';
 

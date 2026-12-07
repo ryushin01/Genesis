@@ -1,3 +1,4 @@
+// VisuallyHidden의 컴포넌트 테스트: 글이 보조기기에 남는지, 넘긴 속성(role 등)이 그대로 붙는지.
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { VisuallyHidden } from './VisuallyHidden';

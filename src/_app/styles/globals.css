@@ -1,23 +1,30 @@
 /*
- * 한글: 우아한 세리프(Pear Type Foundry, SIL OFL). 예약 글꼴 이름이 있어 줄인 파일은 GenesisSerif로 이름을 바꿔 싣습니다.
- * 화면에 쓰는 글자만 담은 파일을 먼저 받고, 나머지 글자 조각(public/fonts/genesis-serif-rest.css)은
- * RestFonts가 페이지를 다 받은 뒤 붙입니다. 화면 글자가 바뀌면 pnpm fonts로 다시 만듭니다.
- * @font-face는 StyleX로 만들 수 없어(글꼴 선언은 요소 스타일이 아님) 전역 CSS에 둡니다.
+ * 전역 CSS. 이 저장소의 스타일은 거의 모두 StyleX(컴포넌트 옆의 stylex.create)에 있고,
+ * StyleX로 쓸 수 없는 세 가지만 여기에 둡니다: ① @font-face ② 요소 선택자 초기화 ③ 화면 전환용 가상 요소.
+ */
+
+/*
+ * 한글 글꼴: 우아한 세리프(Pear Type Foundry, SIL OFL). 예약 글꼴 이름이 있어 줄인 파일은 GenesisSerif로 이름을 바꿔 싣습니다.
+ * 화면에 쓰는 글자만 담은 파일을 여기서 먼저 받고, 나머지 글자 조각은 RestFonts가 페이지를 다 받은 뒤 붙입니다.
+ * 이 CSS는 pnpm fonts가 만드는 파일이라 직접 고치지 않습니다. 화면 글자가 바뀌면 pnpm fonts로 다시 만듭니다.
  */
 @import './fonts/genesis-serif.css';
 
 /*
- * 전역 초기화. 요소 선택자(태그·*)는 StyleX의 클래스 스타일로 쓸 수 없어 전역 CSS에 둡니다.
- * StyleX는 CSS 레이어(priority1~)에 들어가므로, 이 초기화를 먼저 선언한 레이어에 넣어 컴포넌트 스타일이 언제나 이기게 합니다
- * (레이어 밖에 두면 레이어 안의 StyleX 스타일보다 앞섭니다).
+ * 전역 초기화(reset): 브라우저마다 다른 기본 여백 등을 지웁니다.
+ * @layer(CSS 레이어)에 넣는 까닭: 레이어끼리는 "나중에 선언한 레이어가 이긴다"는 규칙만 따르고 선택자 점수는 따지지 않습니다.
+ * StyleX의 스타일도 레이어에 들어가므로, 초기화를 먼저 선언한 레이어에 두면 컴포넌트 스타일이 언제나 이깁니다.
+ * (레이어 밖에 두면 반대로 초기화가 레이어 안의 StyleX 스타일을 이겨 버립니다.)
  */
 @layer reset {
+  /* padding과 border를 너비에 포함해 계산합니다(width: 100%에 padding을 더해도 넘치지 않음). */
   *,
   *::before,
   *::after {
     box-sizing: border-box;
   }
 
+  /* iOS가 화면을 가로로 돌릴 때 글자를 멋대로 키우지 않게 합니다. */
   html {
     -webkit-text-size-adjust: 100%;
   }
@@ -36,11 +43,13 @@
     padding: 0;
   }
 
+  /* 목록의 점·숫자를 지웁니다. 순서의 뜻은 태그(ol·ul)가 전하므로 낭독기에는 그대로 목록으로 읽힙니다. */
   ol,
   ul {
     list-style: none;
   }
 
+  /* 링크 색을 주변 글자색에 맞춥니다(파란 기본색 대신). */
   a {
     color: inherit;
   }
@@ -48,7 +57,7 @@
 
 /*
  * 화면 전환(RootLayout의 <ViewTransition>): 동작 줄이기를 켠 사용자에게는 겹쳐 바뀌는 연출 없이 바로 바꿉니다.
- * ::view-transition-*은 문서 맨 위에 생기는 가상 요소라 StyleX 클래스로 쓸 수 없어 전역 CSS에 둡니다.
+ * ::view-transition-*은 전환하는 동안 문서 맨 위에 생기는 가상 요소라 StyleX 클래스로 쓸 수 없습니다.
  */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -58,5 +67,5 @@
   }
 }
 
-/* StyleX가 소스의 stylex.create·defineVars·createTheme에서 뽑은 CSS가 이 자리에 들어갑니다(postcss.config.cjs). */
+/* StyleX가 소스의 stylex.create·defineVars·createTheme에서 뽑은 CSS가 이 자리에 들어갑니다(postcss.config.mjs). */
 @stylex;

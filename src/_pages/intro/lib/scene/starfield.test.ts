@@ -1,3 +1,4 @@
+// 별·먼지의 테스트: 난수 생성기가 씨앗대로 같은 수열을 내는지, 별과 먼지가 정해진 거리에 놓이는지.
 import { AdditiveBlending, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createStarfield, seededRandom } from './starfield';

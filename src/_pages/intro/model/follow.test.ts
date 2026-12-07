@@ -1,3 +1,6 @@
+// 추종기(createFollower)의 단위 테스트.
+// "부드럽게 보인다"는 느낌을 숫자로 바꿔 확인합니다: 목표에 닿는가, 속도가 튀지 않는가, 프레임 간격이 달라도 같은 길을 가는가.
+// toBeCloseTo: 실수 계산의 아주 작은 오차를 허용하는 비교입니다(0.1 + 0.2 !== 0.3 문제).
 import { describe, expect, it } from 'vitest';
 import { createFollower } from './follow';
 

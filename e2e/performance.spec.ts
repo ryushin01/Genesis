@@ -1,3 +1,4 @@
+// 3D 인트로의 성능 검사(E2E). 어떤 값을 왜 이 기준으로 보는지는 아래 설명과 맨 끝의 기준 주석에 있습니다.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';

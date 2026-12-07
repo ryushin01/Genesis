@@ -1,3 +1,4 @@
+// 유성우의 테스트. 화면에 그려 보지 않고, 그리기 설정(혼합·깊이·뒷면)과 씨앗 분포가 의도대로인지 확인합니다.
 import { AdditiveBlending, DoubleSide, type InstancedBufferGeometry, type Mesh, type ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createMeteorShower } from './effects';

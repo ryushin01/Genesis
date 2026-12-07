@@ -1,3 +1,6 @@
+// 모니터링의 "Sentry를 받기 전에 난 오류" 처리 테스트.
+// Sentry와 web-vitals를 가짜로 바꾸고(vi.mock), 가짜 시간으로 페이지 로드·한가한 때·10초 기한을 차례로 만들어 봅니다.
+// 모듈을 불러올 때 DSN을 읽으므로, 테스트가 끝날 때마다 환경 변수와 불러온 모듈을 처음으로 되돌립니다(afterEach).
 import { afterEach, expect, it, vi } from 'vitest';
 
 type SentryEvent = { exception?: { values?: { mechanism?: unknown }[] } };

@@ -1,3 +1,4 @@
+// 소프트웨어 렌더러 판별(isSoftwareRenderer)의 테스트. 실제 WebGL 대신 필요한 함수 둘만 가진 가짜 컨텍스트를 넣습니다.
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./fetchModel', () => ({ fetchModel: vi.fn() }));

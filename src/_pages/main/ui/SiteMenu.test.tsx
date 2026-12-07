@@ -1,3 +1,5 @@
+// 메뉴의 컴포넌트 테스트. userEvent는 실제 사용자처럼 클릭합니다(누르기 → 떼기 → 클릭 → 초점 이동).
+// 테스트 환경(jsdom)에는 <dialog>의 showModal·close가 없어, 테스트 앞에서 열림 상태만 바꾸는 간단한 대역을 넣습니다.
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

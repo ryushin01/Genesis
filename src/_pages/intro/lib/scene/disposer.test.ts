@@ -1,3 +1,4 @@
+// 자원 정리 도우미의 테스트. vi.fn()은 "불렸는지, 몇 번, 어떤 순서로"를 기록하는 가짜 함수입니다.
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Texture } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { createDisposer, disposeObject } from './disposer';

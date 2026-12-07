@@ -1,3 +1,4 @@
+// Storybook 접근성 E2E. axe는 자동으로 찾을 수 있는 접근성 문제(대비, 이름 없는 버튼, 잘못된 ARIA 등)를 검사하는 도구입니다.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 

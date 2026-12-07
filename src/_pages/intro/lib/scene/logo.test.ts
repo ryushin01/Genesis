@@ -1,3 +1,4 @@
+// 로고의 테스트: 나타나기 전에는 숨고, 나타나는 정도에 따라 투명도와 크기가 변하는지.
 import { BoxGeometry, Group, Mesh, MeshLambertMaterial, MeshStandardMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createLogo } from './logo';

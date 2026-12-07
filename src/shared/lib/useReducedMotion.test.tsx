@@ -1,3 +1,5 @@
+// 동작 줄이기 훅의 테스트. 훅은 컴포넌트 안에서만 쓸 수 있어, 값을 화면에 적는 작은 컴포넌트(Probe)를 만들어 확인합니다.
+// act(…): React가 상태 변화를 화면에 반영할 때까지 기다리게 감쌉니다.
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useReducedMotion } from './useReducedMotion';

@@ -1,3 +1,4 @@
+// 결정 깃털의 테스트: 재질이 바뀌는지, 처음에 숨겨져 있는지, 3초에 한 바퀴 도는지.
 import { BufferGeometry, Color, Group, Mesh, MeshBasicMaterial, ShaderMaterial, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { BirdUniforms } from './bird';

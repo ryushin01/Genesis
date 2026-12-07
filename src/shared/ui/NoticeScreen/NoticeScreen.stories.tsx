@@ -1,3 +1,4 @@
+// 안내 화면 부품의 스토리. 큰 장식 글자가 있는 경우(WithMark)와 버튼으로 할 일을 주는 경우(WithButton)를 따로 보여 줍니다.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { NoticeButton, NoticeLink, NoticeScreen } from './NoticeScreen';
 

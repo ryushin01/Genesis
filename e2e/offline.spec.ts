@@ -1,3 +1,5 @@
+// 오프라인 E2E. Playwright의 "픽스처"(base.extend)로 모든 테스트에 같은 준비를 겁니다: 바깥으로 나가는 요청을 끊고 기록하며,
+// 테스트가 끝나면 바깥 요청과 화면 오류가 0개인지 자동으로 확인합니다({ auto: true }). 읽는 법은 site.spec.ts의 머리말을 보세요.
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { CHAPTERS } from '../src/_pages/intro/model/chapters';

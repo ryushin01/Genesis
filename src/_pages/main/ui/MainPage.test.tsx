@@ -1,3 +1,4 @@
+// 메인 화면의 컴포넌트 테스트. 제목의 순서, 낭독기가 읽는 문장, 본문 바로가기처럼 "사용자와 보조기기가 받는 것"을 확인합니다.
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MainPage } from './MainPage';

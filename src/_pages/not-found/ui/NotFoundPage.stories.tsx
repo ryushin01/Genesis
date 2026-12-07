@@ -1,3 +1,4 @@
+// 404 화면의 스토리.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { NotFoundPage } from './NotFoundPage';
 

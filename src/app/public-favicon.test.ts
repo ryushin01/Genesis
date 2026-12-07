@@ -1,3 +1,4 @@
+// 도구용 아이콘(public/favicon.png)이 사이트 아이콘과 같은 파일인지 확인하는 테스트. 까닭은 아래 주석에 있습니다.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
