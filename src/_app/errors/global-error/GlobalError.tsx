@@ -1,17 +1,14 @@
 'use client';
 
-import { useEffect } from 'react';
 import { SITE_NAME } from '@/shared/config';
-import { reportError } from '../../monitoring';
+import { useReportError } from '../useReportError';
 
 /**
  * 루트 레이아웃까지 실패했을 때의 마지막 오류 화면(`global-error.tsx`).
  * 전역 스타일과 글꼴이 없으므로 메인의 흑백 디자인을 최소한의 인라인 스타일로 따릅니다.
  */
 export function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
-  useEffect(() => {
-    reportError(error);
-  }, [error]);
+  useReportError(error);
 
   return (
     <html lang="ko">

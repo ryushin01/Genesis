@@ -2,7 +2,7 @@
 
 import * as stylex from '@stylexjs/stylex';
 import Link from 'next/link';
-import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { type MouseEvent, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { SOURCES_URL } from '@/shared/config';
 import { useReducedMotion } from '@/shared/lib';
 import { introTheme, VisuallyHidden } from '@/shared/ui';
@@ -350,6 +350,38 @@ const styles = stylex.create({
   },
 });
 
+/** 장면을 받아 띄우는 단계. 받는 중에는 받은 비율(%)을 함께 둡니다. */
+type SceneLoad = { status: 'loading'; percent: number } | { status: 'ready' } | { status: 'failed' };
+
+const LOADING: SceneLoad = { status: 'loading', percent: 0 };
+
+/** 문서를 얼마나 내렸는지(0~1). 내릴 곳이 없으면 0입니다. */
+function readScrollProgress() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  return max > 0 ? window.scrollY / max : 0;
+}
+
+/**
+ * 마우스를 따라오는 원(ref 콜백). 요소가 화면에 붙을 때 불리고, 돌려준 함수는 떼어질 때 불립니다(React 19).
+ * 컴포넌트 밖에 두어 렌더링마다 같은 함수이므로 다시 붙이지 않습니다.
+ */
+function followPointer(cursor: HTMLDivElement) {
+  const listening = new AbortController();
+  const { signal } = listening;
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType !== 'mouse') return;
+      cursor.style.setProperty('translate', `${event.clientX}px ${event.clientY}px`);
+      cursor.dataset.visible = 'true';
+    },
+    { passive: true, signal },
+  );
+  // 마우스가 창 밖으로 나가면 원이 가장자리에 남지 않게 숨깁니다.
+  document.documentElement.addEventListener('pointerleave', () => delete cursor.dataset.visible, { signal });
+  return () => listening.abort();
+}
+
 export function IntroExperience() {
   const reducedMotion = useReducedMotion();
   const motionOn = reducedMotion === false;
@@ -357,28 +389,24 @@ export function IntroExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<PhoenixScene | null>(null);
-  const [sceneReady, setSceneReady] = useState(false);
-  const [loadedPercent, setLoadedPercent] = useState(0);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const cursorRef = useRef<HTMLDivElement>(null);
   const chipRef = useRef<HTMLParagraphElement>(null);
+  const [load, setLoad] = useState(LOADING);
   const [paused, setPaused] = useState(false);
-  // 장면을 다시 만들 때(동작 줄이기를 껐다 켤 때) 지금의 정지 상태를 넘겨주려고 함께 둡니다.
-  const pausedRef = useRef(false);
+  const sceneReady = load.status === 'ready';
 
+  // 스크롤에 맞춰 장의 투명도·진행 막대·장 이름을 고칩니다.
   useEffect(() => {
     const root = rootRef.current;
     if (!motionOn || !root) return;
 
     const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-chapter]'));
     const reveals = sections.map(() => '');
-    let ticking = false;
+    let frame = 0;
     const update = () => {
-      ticking = false;
+      frame = 0;
       // 위치를 모두 읽은 뒤에 스타일을 씁니다. 읽기와 쓰기를 섞으면 장마다 레이아웃을 다시 계산합니다.
       const viewport = window.innerHeight;
-      const max = document.documentElement.scrollHeight - viewport;
-      const total = max > 0 ? window.scrollY / max : 0;
+      const total = readScrollProgress();
       const rects = sections.map((section) => section.getBoundingClientRect());
 
       sceneRef.current?.setProgress(total);
@@ -403,78 +431,90 @@ export function IntroExperience() {
         }
       });
     };
-    let frame = 0;
+    // 스크롤 이벤트가 한 프레임에 여러 번 와도 한 번만 고칩니다.
     const request = () => {
-      if (ticking) return;
-      ticking = true;
-      frame = requestAnimationFrame(update);
-    };
-    const onPointer = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      sceneRef.current?.setPointer(event.clientX / window.innerWidth - 0.5, event.clientY / window.innerHeight - 0.5);
-      cursorRef.current?.style.setProperty('translate', `${event.clientX}px ${event.clientY}px`);
-      cursorRef.current?.setAttribute('data-visible', 'true');
+      if (frame === 0) frame = requestAnimationFrame(update);
     };
 
     update();
-    window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', request);
-    window.addEventListener('pointermove', onPointer, { passive: true });
+    // signal을 넘겨 두면 abort() 한 번으로 모든 리스너가 떨어집니다.
+    const listening = new AbortController();
+    window.addEventListener('scroll', request, { passive: true, signal: listening.signal });
+    window.addEventListener('resize', request, { signal: listening.signal });
+
+    return () => {
+      listening.abort();
+      cancelAnimationFrame(frame);
+    };
+  }, [motionOn]);
+
+  // 다 만든 장면을 받아 씁니다. 이펙트 이벤트라서 이펙트를 다시 돌리지 않고도 그때의 최신 paused를 읽습니다
+  // (동작 줄이기를 껐다 켜서 장면을 다시 만들 때 지금의 정지 상태를 넘겨줌).
+  const adoptScene = useEffectEvent((scene: PhoenixScene) => {
+    scene.setPaused(paused);
+    scene.setProgress(readScrollProgress());
+    sceneRef.current = scene;
+    setLoad({ status: 'ready' });
+  });
+
+  // 장면(three.js)을 따로 받아 캔버스에 띄우고, 화면을 떠나면 치웁니다.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!motionOn || !canvas) return;
 
     // 장면을 띄우기 전에 화면을 떠나면 받던 모델도 멈춥니다.
     const loading = new AbortController();
     const { signal } = loading;
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse') return;
+        sceneRef.current?.setPointer(event.clientX / window.innerWidth - 0.5, event.clientY / window.innerHeight - 0.5);
+      },
+      { passive: true, signal },
+    );
+
     import('../lib/createPhoenixScene')
       .then(async ({ createPhoenixScene }) => {
-        if (signal.aborted || !canvasRef.current) return;
+        if (signal.aborted) return;
         let lastPercent = -1;
-        const scene = await createPhoenixScene(canvasRef.current, {
+        const scene = await createPhoenixScene(canvas, {
           signal,
           onProgress: (ratio) => {
             // 진행 이벤트마다 다시 그리지 않고, 백분율이 바뀔 때만 상태를 고칩니다.
             const percent = Math.round(ratio * 100);
             if (signal.aborted || percent === lastPercent) return;
             lastPercent = percent;
-            setLoadedPercent(percent);
+            setLoad({ status: 'loading', percent });
           },
         });
         if (signal.aborted) {
           scene.dispose();
           return;
         }
-        scene.setPaused(pausedRef.current);
-        sceneRef.current = scene;
-        update();
-        setSceneReady(true);
+        adoptScene(scene);
       })
       .catch(() => {
         // WebGL을 쓸 수 없으면 CSS 배경과 글자만으로 보여 줍니다.
-        if (!signal.aborted) setLoadFailed(true);
+        if (!signal.aborted) setLoad({ status: 'failed' });
       });
 
     return () => {
       loading.abort();
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', request);
-      window.removeEventListener('resize', request);
-      window.removeEventListener('pointermove', onPointer);
       sceneRef.current?.dispose();
       sceneRef.current = null;
       // 다음에 장면을 다시 만들 때 로딩 화면부터 보이도록 처음 상태로 돌립니다.
-      setSceneReady(false);
-      setLoadFailed(false);
-      setLoadedPercent(0);
+      setLoad(LOADING);
     };
   }, [motionOn]);
 
+  const isLoading = motionOn && load.status === 'loading';
+
   const togglePaused = () => {
     const next = !paused;
-    pausedRef.current = next;
     setPaused(next);
     sceneRef.current?.setPaused(next);
   };
-
-  const isLoading = motionOn && !sceneReady && !loadFailed;
 
   // 메인으로 들어가면 화면이 바뀌기 전에 그리기부터 멈춥니다(마지막 그림은 남음). GPU 없이 그리는 기기에서는 장면이
   // 메인 스레드를 차지해 화면 전환이 몇 초씩 밀리기 때문입니다. 새 탭으로 여는 클릭(보조 키·가운데 단추)은 이 화면에 남으므로 그대로 둡니다.
@@ -499,7 +539,7 @@ export function IntroExperience() {
       ref={rootRef}
       {...stylex.props(introTheme, styles.root)}
       data-motion={motionOn ? 'on' : 'off'}
-      data-scene={loadFailed ? 'failed' : sceneReady ? 'ready' : 'loading'}
+      data-scene={load.status}
       data-paused={paused ? 'true' : undefined}
     >
       {motionOn ? <canvas ref={canvasRef} {...stylex.props(styles.canvas)} aria-hidden="true" /> : null}
@@ -507,11 +547,11 @@ export function IntroExperience() {
       <div {...stylex.props(styles.scrim)} aria-hidden="true" />
       {/* 상태 알림 영역은 처음부터 두고 글만 바꿔야 화면 낭독기가 읽습니다. 보이는 로딩 화면은 같은 내용이라 숨깁니다. */}
       <VisuallyHidden role="status">{isLoading ? '불사조를 깨우는 중' : ''}</VisuallyHidden>
-      {isLoading ? (
+      {motionOn && load.status === 'loading' ? (
         <div {...stylex.props(styles.loader)} aria-hidden="true">
           <span {...stylex.props(styles.loaderMark)} />
           <span>불사조를 깨우는 중</span>
-          <span {...stylex.props(styles.loaderValue)}>{loadedPercent}%</span>
+          <span {...stylex.props(styles.loaderValue)}>{load.percent}%</span>
         </div>
       ) : null}
 
@@ -600,7 +640,7 @@ export function IntroExperience() {
           <p ref={chipRef} {...stylex.props(styles.chip)} lang="en" aria-hidden="true">
             Prologue
           </p>
-          <div ref={cursorRef} {...stylex.props(styles.cursor)} aria-hidden="true" />
+          <div ref={followPointer} {...stylex.props(styles.cursor)} aria-hidden="true" />
         </>
       ) : null}
       <div {...stylex.props(styles.progress)} aria-hidden="true" />

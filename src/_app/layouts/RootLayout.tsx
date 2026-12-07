@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import type { ReactNode } from 'react';
+import { type ReactNode, ViewTransition } from 'react';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/shared/config';
 import { documentStyles } from '../styles/document';
 import '../styles/globals.css';
@@ -62,7 +62,8 @@ export function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${display.variable}`}>
       <body {...stylex.props(documentStyles.body)}>
-        {children}
+        {/* 인트로와 메인을 오갈 때(next/link 이동은 트랜지션) 두 화면을 부드럽게 겹쳐 바꿉니다. 지원하지 않는 브라우저는 바로 바뀝니다. */}
+        <ViewTransition>{children}</ViewTransition>
         {/* 한글 우아한 세리프(GenesisSerif): 화면 글자 파일은 globals.css와 함께 받고, 나머지 글자 조각은 페이지를 다 받은 뒤 붙임 */}
         <RestFonts href="/fonts/genesis-serif-rest.css" />
       </body>

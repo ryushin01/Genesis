@@ -25,6 +25,25 @@ const viewMotion = <T,>(value: T) => ({
   '@supports (animation-timeline: view())': { [NO_PREFERENCE]: value },
 });
 
+/*
+ * 스크롤에 묶인 애니메이션 한 벌. 시간 대신 스크롤 위치가 진행을 정하므로 속도는 linear,
+ * 범위 밖에서도 처음·끝 모양을 지키도록 both로 둡니다. 조건(scrollMotion·viewMotion)에 따라 둘로 나뉩니다.
+ */
+const scrollLinked = (name: string, timeline: string, range: string) => ({
+  animationName: scrollMotion(name),
+  animationTimingFunction: scrollMotion('linear'),
+  animationFillMode: scrollMotion('both'),
+  animationTimeline: scrollMotion(timeline),
+  animationRange: scrollMotion(range),
+});
+const viewLinked = (name: string, timeline: string, range: string) => ({
+  animationName: viewMotion(name),
+  animationTimingFunction: viewMotion('linear'),
+  animationFillMode: viewMotion('both'),
+  animationTimeline: viewMotion(timeline),
+  animationRange: viewMotion(range),
+});
+
 const converge = stylex.keyframes({
   to: { gap: 0, width: '44%' },
 });
@@ -117,11 +136,7 @@ const styles = stylex.create({
     strokeOpacity: 0.14,
     strokeWidth: 1,
     pointerEvents: 'none',
-    animationName: viewMotion(ringsOpen),
-    animationTimingFunction: viewMotion('linear'),
-    animationFillMode: viewMotion('both'),
-    animationTimeline: viewMotion('--hero'),
-    animationRange: viewMotion('exit 0% exit 100%'),
+    ...viewLinked(ringsOpen, '--hero', 'exit 0% exit 100%'),
   },
   heroTitle: {
     position: 'relative',
@@ -130,11 +145,7 @@ const styles = stylex.create({
   },
   heroLetters: {
     display: viewMotion('block'),
-    animationName: viewMotion(heroDriftAway),
-    animationTimingFunction: viewMotion('linear'),
-    animationFillMode: viewMotion('both'),
-    animationTimeline: viewMotion('--hero'),
-    animationRange: viewMotion('exit 0% exit 90%'),
+    ...viewLinked(heroDriftAway, '--hero', 'exit 0% exit 90%'),
   },
   row: {
     display: 'flex',
@@ -142,11 +153,7 @@ const styles = stylex.create({
     marginInline: 'auto',
   },
   converge: {
-    animationName: scrollMotion(converge),
-    animationTimingFunction: scrollMotion('linear'),
-    animationFillMode: scrollMotion('both'),
-    animationTimeline: scrollMotion('scroll(root)'),
-    animationRange: scrollMotion('0 90vh'),
+    ...scrollLinked(converge, 'scroll(root)', '0 90vh'),
   },
   rowLarge: {
     fontSize: 'clamp(3.2rem, 13vw, 13rem)',
@@ -207,22 +214,14 @@ const styles = stylex.create({
   },
   /** 화면에 들어오며 떠오릅니다(서사 문장, 기록 칸). */
   rise: {
-    animationName: scrollMotion(rise),
-    animationTimingFunction: scrollMotion('linear'),
-    animationFillMode: scrollMotion('both'),
-    animationTimeline: scrollMotion('view()'),
-    animationRange: scrollMotion('entry 0% entry 55%'),
+    ...scrollLinked(rise, 'view()', 'entry 0% entry 55%'),
   },
   /** 단어의 순번(--w)과 전체 수(--n). 순번으로 드러나는 때를 나눕니다. */
   word: (order: number, total: number) => ({
     '--w': order,
     '--n': total,
     display: viewMotion('inline-block'),
-    animationName: viewMotion(wordFocus),
-    animationTimingFunction: viewMotion('linear'),
-    animationFillMode: viewMotion('both'),
-    animationTimeline: viewMotion('--prologue'),
-    animationRange: viewMotion('contain calc(var(--w) / var(--n) * 80%) contain calc(var(--w) / var(--n) * 80% + 14%)'),
+    ...viewLinked(wordFocus, '--prologue', 'contain calc(var(--w) / var(--n) * 80%) contain calc(var(--w) / var(--n) * 80% + 14%)'),
   }),
   glyph: {
     display: 'inline-block',
@@ -276,11 +275,7 @@ const styles = stylex.create({
     color: colors.foreground,
     gridArea: { default: null, [NARROW]: '2 / 1 / 3 / 3' },
     alignSelf: { default: null, [NARROW]: 'center' },
-    animationName: viewMotion(cardRise),
-    animationTimingFunction: viewMotion('linear'),
-    animationFillMode: viewMotion('both'),
-    animationTimeline: viewMotion('--arc'),
-    animationRange: viewMotion('entry 0% entry 100%'),
+    ...viewLinked(cardRise, '--arc', 'entry 0% entry 100%'),
   },
   cardArt: {
     display: 'grid',
@@ -299,11 +294,7 @@ const styles = stylex.create({
   /** 선화의 선 하나하나 */
   cardArtStroke: {
     strokeDasharray: viewMotion(1),
-    animationName: viewMotion(artDraw),
-    animationTimingFunction: viewMotion('linear'),
-    animationFillMode: viewMotion('both'),
-    animationTimeline: viewMotion('--arc'),
-    animationRange: viewMotion('entry 40% entry 100%'),
+    ...viewLinked(artDraw, '--arc', 'entry 40% entry 100%'),
   },
   cardBody: {
     padding: '8px 4px 12px',
