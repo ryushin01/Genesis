@@ -9,6 +9,7 @@ import * as stylex from '@stylexjs/stylex';
 import Link from 'next/link';
 // type MouseEvent: 클릭 이벤트의 타입만 가져옵니다(type을 붙이면 번들에 들어가지 않음). useRef: DOM 요소를 붙잡아 두는 훅.
 import { type MouseEvent, useRef } from 'react';
+import { SHOW_ARCHIVE } from '@/shared/config';
 import { invertedTheme } from '@/shared/ui';
 import { colors, fonts, fontSizes, space } from '@/shared/ui/tokens.stylex';
 
@@ -122,8 +123,9 @@ const styles = stylex.create({
 const SECTIONS = [
   { href: '#prologue', label: '서사' },
   { href: '#structure', label: '구조' },
-  { href: '#archive', label: '기록' },
-] as const;
+  // 기록 보관소를 숨긴 동안에는 메뉴에서도 뺍니다. 전개(...)에 빈 배열을 주면 아무것도 더하지 않습니다.
+  ...(SHOW_ARCHIVE ? [{ href: '#archive', label: '기록' }] : []),
+];
 
 /** 메뉴 버튼과 대화상자. */
 export function SiteMenu() {

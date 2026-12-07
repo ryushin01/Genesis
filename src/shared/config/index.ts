@@ -11,3 +11,10 @@ export const SITE_DESCRIPTION = '다양한 신화관이 얽히고 우주적 규�
 
 /** 3D 모델·글꼴의 출처(CC BY 4.0 등)는 화면이 아니라 README의 출처 표에 적고, 화면에서는 이 주소로 잇습니다. */
 export const SOURCES_URL = 'https://github.com/ryushin01/Genesis#출처';
+
+/**
+ * 메인의 기록 보관소(세계관·인물·세력·연대기) 구역과 메뉴의 "기록" 항목을 보일지.
+ * 작품 콘텐츠가 완성될 때까지 숨깁니다(1.6.1, 사용자 결정). 다시 켤 때는 true로 바꾸고,
+ * 시각 회귀 기준 이미지를 다시 만듭니다(개발 가이드 '작품 내용 바꾸기').
+ */
+export const SHOW_ARCHIVE: boolean = false;

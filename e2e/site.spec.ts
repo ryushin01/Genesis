@@ -206,11 +206,13 @@ test.describe('메인', () => {
     await expect(dialog).toBeHidden();
 
     await page.getByRole('button', { name: /menu/i }).click();
-    await dialog.getByRole('link', { name: /기록/ }).click();
-    await expect(page).toHaveURL(/#archive$/);
-    await expect(page.getByRole('heading', { name: '기록 보관소' })).toBeInViewport();
+    await dialog.getByRole('link', { name: /구조/ }).click();
+    await expect(page).toHaveURL(/#structure$/);
+    await expect(page.getByRole('heading', { name: '세 개의 흐름' })).toBeInViewport();
     // 다음 탭이 옮겨 간 구역부터 이어지도록 초점도 그 구역에 있습니다.
-    await expect(page.locator('#archive')).toBeFocused();
+    await expect(page.locator('#structure')).toBeFocused();
+    // 기록 보관소는 콘텐츠가 완성될 때까지 숨깁니다(구역도, 메뉴의 항목도 없음).
+    await expect(page.locator('#archive')).toHaveCount(0);
   });
 
   test('인트로로 돌아갈 수 있다', async ({ page }) => {

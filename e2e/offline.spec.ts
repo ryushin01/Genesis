@@ -217,7 +217,6 @@ test.describe('오프라인: 메인', () => {
     const sections: [string, Locator][] = [
       ['서사', page.getByText('서사', { exact: true })],
       ['세 개의 흐름', page.getByRole('heading', { level: 3, name: '전쟁' })],
-      ['기록 보관소', page.getByText('기록 준비 중').last()],
     ];
     for (const [name, content] of sections) {
       const heading = page.getByRole('heading', { level: 2, name });
@@ -241,7 +240,7 @@ test.describe('오프라인: 메인', () => {
     await page.getByRole('button', { name: /menu/i }).click();
     const dialog = page.getByRole('dialog', { name: '사이트 메뉴' });
     await expect(dialog).toBeVisible();
-    for (const name of [/서사/, /구조/, /기록/, /인트로/]) {
+    for (const name of [/서사/, /구조/, /인트로/]) {
       await expect(dialog.getByRole('link', { name })).toBeVisible();
     }
     await expectNoViolations(page);

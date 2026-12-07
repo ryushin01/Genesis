@@ -14,7 +14,7 @@ import Link from 'next/link';
 // Fragment: 화면에 요소를 더하지 않고 여러 자식을 묶습니다. <>…</>와 같지만 key를 줄 수 있습니다.
 import { Fragment } from 'react';
 import { SiteMenu } from './SiteMenu';
-import { SITE_DESCRIPTION, SOURCES_URL } from '@/shared/config';
+import { SHOW_ARCHIVE, SITE_DESCRIPTION, SOURCES_URL } from '@/shared/config';
 import { invertedTheme, paperTheme, VisuallyHidden } from '@/shared/ui';
 import { colors, fonts, fontSizes, space } from '@/shared/ui/tokens.stylex';
 
@@ -657,31 +657,33 @@ export function MainPage() {
           </ol>
         </section>
 
-        {/* 기록 보관소. */}
-        <section
-          id="archive"
-          tabIndex={-1}
-          {...stylex.props(invertedTheme, styles.archive, styles.sectionFocus)}
-          aria-labelledby="archive-title"
-        >
-          <p {...stylex.props(styles.archiveEyebrow)} lang="en">
-            The Archive
-          </p>
-          <h2 id="archive-title" {...stylex.props(styles.archiveTitle)}>
-            기록 보관소
-          </h2>
-          <ul {...stylex.props(styles.archiveGrid)}>
-            {ARCHIVE.map((item) => (
-              <li key={item.title} {...stylex.props(styles.slot, styles.rise)}>
-                <h3 {...stylex.props(styles.slotTitle)}>{item.title}</h3>
-                <p {...stylex.props(styles.slotMeta)} lang="en">
-                  {item.latin}
-                </p>
-                <p {...stylex.props(styles.slotMeta, styles.slotStatus)}>기록 준비 중</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {/* 기록 보관소. 콘텐츠가 완성될 때까지 숨깁니다(shared/config의 SHOW_ARCHIVE). */}
+        {SHOW_ARCHIVE ? (
+          <section
+            id="archive"
+            tabIndex={-1}
+            {...stylex.props(invertedTheme, styles.archive, styles.sectionFocus)}
+            aria-labelledby="archive-title"
+          >
+            <p {...stylex.props(styles.archiveEyebrow)} lang="en">
+              The Archive
+            </p>
+            <h2 id="archive-title" {...stylex.props(styles.archiveTitle)}>
+              기록 보관소
+            </h2>
+            <ul {...stylex.props(styles.archiveGrid)}>
+              {ARCHIVE.map((item) => (
+                <li key={item.title} {...stylex.props(styles.slot, styles.rise)}>
+                  <h3 {...stylex.props(styles.slotTitle)}>{item.title}</h3>
+                  <p {...stylex.props(styles.slotMeta)} lang="en">
+                    {item.latin}
+                  </p>
+                  <p {...stylex.props(styles.slotMeta, styles.slotStatus)}>기록 준비 중</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {/* 맺음. 큰 0은 꾸밈이라 숨기고, 문장이 뜻을 전합니다. */}
         <section {...stylex.props(styles.closing)}>
