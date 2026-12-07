@@ -31,6 +31,8 @@ const stylexOptions = {
 const babelOptions = {
   babelrc: false,
   configFile: false,
+  // 주석을 넘기지 않습니다. Turbopack은 이 로더를 거친 뒤의 모듈 크기로 청크를 나누므로, 넘기면 주석의 양이 청크 경계를 바꿉니다.
+  comments: false,
   parserOpts: { plugins: ['typescript', 'jsx'] },
   plugins: [['@stylexjs/babel-plugin', stylexOptions]],
 };
