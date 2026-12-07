@@ -68,6 +68,35 @@ test.describe('인트로', () => {
       .toBe(true);
   });
 
+  test('장 바로가기로 결말까지 건너뛰고, 목록을 연 채로도 접근성 위반이 없다', async ({ page }) => {
+    // 스크롤만 보는 검사라 장면은 띄우지 않습니다(위의 키보드 검사와 같은 까닭).
+    await page.route('**/models/**', (route) => route.abort());
+    await page.goto('/');
+    await expect.poll(() => page.locator('[data-motion="on"]').count()).toBe(1);
+
+    const chip = page.getByRole('button', { name: /장 바로가기/ });
+    await expect(chip).toContainText('Prologue');
+    await chip.click();
+    const list = page.getByRole('navigation', { name: '장 바로가기' });
+    await expect(list).toBeVisible();
+    await expect(list.getByRole('link')).toHaveText(['Prologue', 'myths', 'entangled', 'cosmos', 'war', 'zero']);
+    await expectNoViolations(page);
+
+    await list.getByRole('link', { name: 'zero' }).click();
+    await expect(list).toBeHidden();
+    await expect(page.getByRole('link', { name: '메인으로 들어가기' })).toBeInViewport();
+    // 칩은 옮겨 간 장의 이름으로 바뀝니다.
+    await expect(chip).toContainText('zero');
+
+    // 가운데 장을 고르면 그 장의 글이 다 보이는 자리에 섭니다.
+    await chip.click();
+    await list.getByRole('link', { name: 'cosmos' }).click();
+    await expect(page.getByText('우주적 규모로 확대되고,')).toBeInViewport();
+    await expect
+      .poll(() => page.getByText('우주적 규모로 확대되고,').evaluate((el) => getComputedStyle(el.closest('div')!).opacity))
+      .toBe('1');
+  });
+
   test('인트로와 메인을 오가도 WebGL 컨텍스트와 그리기 루프가 남지 않는다', async ({ page, isMobile }) => {
     test.skip(isMobile, '장면을 여러 번 만드는 검사는 데스크톱에서만 합니다');
     test.setTimeout(180_000);

@@ -387,6 +387,34 @@ const styles = stylex.create({
     fontSize: '20px',
     // 뒤 배경을 흐리게 비추는 유리 효과.
     backdropFilter: 'blur(6px)',
+    // 버튼이라 글자색을 물려받게 하고(버튼은 기본으로 물려받지 않음) 누를 수 있다는 것을 커서로 알립니다.
+    color: colors.foreground,
+    cursor: 'pointer',
+  },
+  // 장 바로가기 목록(칩을 누르면 칩 바로 위에 뜹니다). popover는 브라우저가 화면 가운데에 놓으므로 자리를 다시 정합니다.
+  chapterList: {
+    position: 'fixed',
+    inset: `auto ${CORNER_X} calc(${CORNER_Y} + ${space.tap} + 8px) auto`,
+    margin: 0,
+    padding: '6px',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'rgb(255 255 255 / 0.55)',
+    borderRadius: '22px',
+    backgroundColor: 'rgb(40 0 2 / 0.92)',
+    color: colors.foreground,
+    fontFamily: fonts.display,
+    fontSize: '20px',
+  },
+  // 목록의 항목. 누르기 쉬운 높이(44px)를 주고, 마우스를 올리거나 지금 지나는 장이면 밝게 표시합니다.
+  chapterLink: {
+    display: 'flex',
+    alignItems: 'center',
+    minHeight: space.tap,
+    padding: '0 18px',
+    borderRadius: '999px',
+    textDecoration: 'none',
+    backgroundColor: { default: null, ':hover': 'rgb(255 255 255 / 0.16)' },
   },
   // 마우스를 따라오는 원. 기본 커서는 그대로 두고 꾸밈으로 얹습니다.
   cursor: {
@@ -421,6 +449,13 @@ type SceneLoad = { status: 'loading'; percent: number } | { status: 'ready' } | 
 
 // 처음 상태. 컴포넌트 밖에 두어 언제나 같은 객체입니다(같은 값을 다시 넣으면 React가 다시 그리지 않음).
 const LOADING: SceneLoad = { status: 'loading', percent: 0 };
+
+/** 장 바로가기 목록: 표제 → 이야기 장들 → 결말. id는 장(section)의 id(chapter-…)가 됩니다. */
+const CHAPTER_NAV = [
+  { id: 'prologue', name: 'Prologue' },
+  ...CHAPTERS.map((chapter) => ({ id: chapter.id, name: chapter.accent })),
+  { id: 'zero', name: 'zero' },
+];
 
 /** 문서를 얼마나 내렸는지(0 = 맨 위, 1 = 맨 아래). 내릴 곳이 없으면 0입니다. */
 function readScrollProgress() {
@@ -473,7 +508,8 @@ export function IntroExperience() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // 만든 장면을 담아 두는 ref. ref의 값은 바뀌어도 다시 그리지 않으므로, 화면에 보이지 않는 값을 기억할 때 씁니다.
   const sceneRef = useRef<PhoenixScene | null>(null);
-  const chipRef = useRef<HTMLParagraphElement>(null);
+  const chipRef = useRef<HTMLSpanElement>(null);
+  const chapterListRef = useRef<HTMLElement>(null);
   // 상태: 바뀌면 화면을 다시 그리는 값. [지금 값, 바꾸는 함수] 쌍을 구조 분해로 받습니다.
   const [load, setLoad] = useState(LOADING);
   const [paused, setPaused] = useState(false);
@@ -634,6 +670,20 @@ export function IntroExperience() {
   };
 
   // 키보드(Tab)로 버튼에 왔을 때도 깃털이 내려앉은 맨 아래 장면에서 버튼이 보이게 끝까지 내립니다.
+  // 장 바로가기: 고른 장의 글이 다 보이는 자리로 옮깁니다. 표제는 맨 위, 결말은 맨 아래(로고와 버튼이 보이는 곳),
+  // 나머지는 장의 한가운데입니다(글은 장의 28~76% 구간에서 다 보임).
+  const goToChapter = (event: MouseEvent<HTMLAnchorElement>) => {
+    const section = document.getElementById(event.currentTarget.hash.slice(1));
+    if (!section) return;
+    // 링크의 기본 동작(장의 맨 위로 이동)을 막고 직접 옮깁니다. 장의 맨 위에서는 아직 글이 나타나지 않습니다.
+    event.preventDefault();
+    const index = CHAPTER_NAV.findIndex((chapter) => `chapter-${chapter.id}` === section.id);
+    const ratio = index === 0 ? 0 : index === CHAPTER_NAV.length - 1 ? 1 : 0.5;
+    window.scrollTo({ top: section.offsetTop + (section.offsetHeight - window.innerHeight) * ratio });
+    // 목록을 닫습니다. 테스트 환경(jsdom)처럼 Popover를 모르는 곳에서는 건너뜁니다.
+    chapterListRef.current?.hidePopover?.();
+  };
+
   const showFinale = () => {
     window.scrollTo({ top: document.documentElement.scrollHeight });
   };
@@ -696,9 +746,39 @@ export function IntroExperience() {
         </button>
       ) : null}
 
+      {/* 장 바로가기. 칩(지금 지나는 장의 이름)이 버튼이고, 누르면 장 목록이 뜹니다. 화면 18개 분량의 스크롤을 건너뛸 수 있습니다.
+          popover + popoverTarget: 열고 닫기, Esc, 바깥을 누르면 닫기를 브라우저가 맡습니다(자바스크립트 없음).
+          정지 버튼처럼 이야기보다 앞에 두어 키보드로 먼저 닿게 합니다. */}
+      {motionOn ? (
+        <>
+          <button type="button" popoverTarget="intro-chapters" {...stylex.props(styles.chip, styles.focusRing)}>
+            <span ref={chipRef} lang="en">
+              Prologue
+            </span>
+            <VisuallyHidden> 장 바로가기</VisuallyHidden>
+          </button>
+          <nav ref={chapterListRef} id="intro-chapters" popover="auto" aria-label="장 바로가기" {...stylex.props(styles.chapterList)}>
+            <ol>
+              {CHAPTER_NAV.map((chapter) => (
+                <li key={chapter.id}>
+                  <a
+                    href={`#chapter-${chapter.id}`}
+                    lang="en"
+                    onClick={goToChapter}
+                    {...stylex.props(styles.chapterLink, styles.focusRing)}
+                  >
+                    {chapter.name}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </>
+      ) : null}
+
       <main {...stylex.props(styles.story)}>
         {/* 표제 장. data-chapter는 위 이펙트가 장을 찾는 표시, data-name은 칩에 보일 이름입니다. */}
-        <section {...chapterProps(HERO_LENGTH)} data-chapter data-name="Prologue">
+        <section id="chapter-prologue" {...chapterProps(HERO_LENGTH)} data-chapter data-name="Prologue">
           <div {...stylex.props(sticky, styles.hero)}>
             {/* lang="en": 이 부분은 영어라고 알려 낭독기가 영어 발음으로 읽게 합니다. */}
             <h1 {...stylex.props(styles.title, revealed)} lang="en">
@@ -715,7 +795,7 @@ export function IntroExperience() {
 
         {/* 이야기 장들. 데이터(CHAPTERS)를 map으로 돌려 같은 모양의 장을 만듭니다. */}
         {CHAPTERS.map((chapter) => (
-          <section key={chapter.id} {...chapterProps(chapter.length)} data-chapter data-name={chapter.accent}>
+          <section key={chapter.id} id={`chapter-${chapter.id}`} {...chapterProps(chapter.length)} data-chapter data-name={chapter.accent}>
             <div {...stylex.props(sticky, chapter.placement === 'bottom' && styles.bottom)}>
               <div {...stylex.props(styles.copy, revealed)}>
                 {/* 큰 영문 표제는 꾸밈이라 낭독기에 숨깁니다(뜻은 아래 한글 문장이 전합니다). */}
@@ -735,7 +815,7 @@ export function IntroExperience() {
         ))}
 
         {/* 결말 장. */}
-        <section {...chapterProps(FINALE_LENGTH)} data-chapter data-name="zero">
+        <section id="chapter-zero" {...chapterProps(FINALE_LENGTH)} data-chapter data-name="zero">
           <div {...stylex.props(sticky, styles.finale)}>
             {still ? <div {...stylex.props(styles.stillFinale)} aria-hidden="true" data-still="finale" /> : null}
             <h2 {...stylex.props(styles.finaleTitle, revealed)}>
@@ -756,16 +836,9 @@ export function IntroExperience() {
         </section>
       </main>
 
-      {/* 장면이 있을 때만 보이는 꾸밈(장 이름 칩, 따라오는 원). <>…</>는 여러 요소를 묶기만 하는 조각(Fragment)입니다. */}
-      {motionOn ? (
-        <>
-          <p ref={chipRef} {...stylex.props(styles.chip)} lang="en" aria-hidden="true">
-            Prologue
-          </p>
-          {/* ref에 함수를 넘깁니다. 이 요소가 붙을 때 followPointer가 불리고, 떼어질 때 그 정리 함수가 불립니다. */}
-          <div ref={followPointer} {...stylex.props(styles.cursor)} aria-hidden="true" />
-        </>
-      ) : null}
+      {/* 장면이 있을 때만 보이는 꾸밈(따라오는 원). */}
+      {/* ref에 함수를 넘깁니다. 이 요소가 붙을 때 followPointer가 불리고, 떼어질 때 그 정리 함수가 불립니다. */}
+      {motionOn ? <div ref={followPointer} {...stylex.props(styles.cursor)} aria-hidden="true" /> : null}
       <div {...stylex.props(styles.progress)} aria-hidden="true" />
     </div>
   );

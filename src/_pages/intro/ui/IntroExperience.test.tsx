@@ -138,7 +138,7 @@ describe('IntroExperience', () => {
     act(() => setReducedMotion(false));
     expect(container.firstElementChild).toHaveAttribute('data-scene', 'loading');
     expect(screen.getByRole('status')).toHaveTextContent('불사조를 깨우는 중');
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: /배경 애니메이션/ })).toBeNull();
 
     await screen.findByRole('button', { name: '배경 애니메이션 재생' });
     expect(setPaused).toHaveBeenCalledTimes(1);
@@ -157,6 +157,29 @@ describe('IntroExperience', () => {
     // 창 가장자리에 원이 남아 있지 않아야 합니다.
     fireEvent.pointerLeave(document.documentElement);
     expect(shown()).toBeNull();
+  });
+
+  it('장 바로가기: 칩 버튼과 여섯 장의 목록이 있고, 장을 고르면 그 장의 글이 보이는 자리로 옮긴다', async () => {
+    stubReducedMotion(false);
+    const user = userEvent.setup();
+    render(<IntroExperience />);
+    // 칩은 지금 지나는 장의 이름을 보여 주는 버튼이고, 목록을 엽니다.
+    expect(screen.getByRole('button', { name: /장 바로가기/ })).toHaveTextContent('Prologue');
+    // 목록은 열기 전에는 숨어 있으므로(popover) 숨은 요소까지 찾습니다. 숨은 요소는 이름이 계산되지 않아 속성으로 확인합니다.
+    const nav = screen.getByRole('navigation', { hidden: true });
+    expect(nav).toHaveAttribute('aria-label', '장 바로가기');
+    const names = Array.from(nav.querySelectorAll('a')).map((link) => link.textContent);
+    expect(names).toEqual(['Prologue', 'myths', 'entangled', 'cosmos', 'war', 'zero']);
+
+    // 시험 환경에는 레이아웃이 없어 위치는 0으로 계산됩니다. 스크롤을 직접 옮기는지만 봅니다.
+    await user.click(screen.getByRole('link', { name: 'war', hidden: true }));
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: expect.any(Number) });
+  });
+
+  it('동작 줄이기에서는 장이 짧아 장 바로가기를 두지 않는다', () => {
+    stubReducedMotion(true);
+    render(<IntroExperience />);
+    expect(screen.queryByRole('navigation', { hidden: true })).toBeNull();
   });
 
   it('메인 링크에 키보드 초점이 오면 맨 아래로 이동한다', async () => {
