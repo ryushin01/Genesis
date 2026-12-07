@@ -6,7 +6,7 @@
 
 - 소설 **프로젝트 제로**의 홍보 사이트입니다. three.js WebGL 인트로(`/`)와 흑백 메인(`/main`)으로 되어 있습니다.
 - 화면 축: 웹 사이트 하나(홍보 사이트).
-- 운영: https://genesis-ryushin01.pages.dev/ (`zero.ryushin0.co.kr`도 같은 사이트, 대표 주소는 앞의 것) · Storybook https://genesis-ryushin01.pages.dev/storybook/
+- 운영: https://zero.ryushin0.co.kr/ (대표 주소. Pages 기본 주소 https://genesis-ryushin01.pages.dev/ 도 같은 사이트) · Storybook https://zero.ryushin0.co.kr/storybook/
 - 작품 내용은 지어내지 않습니다. 기록 보관소는 "기록 준비 중"이고 인트로 문구는 작품 요약에서 뽑은 초안입니다. 작가 자료가 오면 개발 가이드의 '작품 내용 바꾸기'에 적힌 파일만 바꿉니다.
 
 ## 2. 기술 스택과 구조
@@ -81,7 +81,7 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 
 ## 7. 배포·릴리스
 
-- Cloudflare Pages 프로젝트 `genesis-ryushin01`(https://genesis-ryushin01.pages.dev/). `.github/workflows/deploy.yml`이 **`main` 푸시 때만** `pnpm build`(정적 내보내기 `out/`) 후 `wrangler pages deploy`로 올리고 PR 미리보기 배포는 없습니다. 사이트와 Storybook(`/storybook/`)이 함께 배포됩니다. 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`.
+- Cloudflare Pages 프로젝트 `genesis-ryushin01`(https://genesis-ryushin01.pages.dev/, 사용자 지정 도메인 `zero.ryushin0.co.kr`). `.github/workflows/deploy.yml`이 **`main` 푸시 때만** `pnpm build`(정적 내보내기 `out/`) 후 `wrangler pages deploy`로 올리고 PR 미리보기 배포는 없습니다. 사이트와 Storybook(`/storybook/`)이 함께 배포됩니다. 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`.
 - 사용자가 배포일을 정해 두면 그 전에는 병합하지 않고 PR만 올려 둡니다.
 - 릴리스: 병합 커밋(전체 SHA)에 태그 `vX.Y.Z`, GitHub 릴리스 제목 `vX.Y.Z`, 본문은 CHANGELOG 해당 절.
 - 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`(DONE 확인), 보관함 계획 문서 `~/Documents/Obsidian Vault/Genesis v1.0.0 고도화 계획.md`에 날짜와 진행 기록. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.

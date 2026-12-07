@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.6 - 2026-12-07
+
+- 변경: 대표 주소를 `https://zero.ryushin0.co.kr`로(`SITE_URL`). canonical·Open Graph·sitemap·robots가 이 주소를 쓰고, `pnpm e2e:deployed`의 기본 주소와 문서의 링크도 바꿈. Pages 기본 주소(`genesis-ryushin01.pages.dev`)는 그대로 열림. 바꾸기 전에 이 도메인에서 배포본 오프라인 검사 17개가 통과하는 것을 확인(바깥 요청 0개)
+
 ## 1.5.5 - 2026-12-07
 
 - 의존성: Dependabot 갱신(#56·#58)을 같은 내용으로 반영 — `next` ^16.4.6 → ^16.5.0, `eslint-config-next` ^16.4.6 → ^16.5.0, `eslint` ^10.15.0 → ^10.16.0, `@babel/core` ^7.29.13 → ^8.1.3, `@playwright/test` ^1.65.1 → ^1.65.2, `@axe-core/playwright` ^4.14.0 → ^4.14.1, `@types/node` ^26.6.6 → ^26.6.11, `@types/react` ^19.3.0 → ^19.3.3, `@vitejs/plugin-react` ^6.3.0 → ^6.3.1, `@vitest/coverage-v8` 5.1.1 → 5.1.2, `subset-font` 2.9.0 → 2.10.0. Next 16.5로 첫 화면 JS가 인트로 147.37 → 149.25 kB, 메인 143.99 → 145.88 kB, 장면 184.76 → 185.31 kB(모두 예산 안)

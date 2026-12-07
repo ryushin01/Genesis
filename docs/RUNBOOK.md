@@ -2,7 +2,7 @@
 
 ## 확인할 곳
 
-- 운영 화면 https://genesis-ryushin01.pages.dev/ 와 `/main`, `/storybook/`(`/storybook/index.html`은 308로 이곳에 옴)
+- 운영 화면 https://zero.ryushin0.co.kr/ 와 `/main`, `/storybook/`(`/storybook/index.html`은 308로 이곳에 옴)
 - GitHub Actions의 CI 실행 결과(`gh run list`), 배포 워크플로(`gh run list -w deploy.yml`)와 Cloudflare Pages 배포 기록
 - Sentry(`NEXT_PUBLIC_SENTRY_DSN`을 켰을 때). 브라우저 오류만 모으므로 서버가 없는 정적 사이트라 서버 오류는 없습니다.
 
