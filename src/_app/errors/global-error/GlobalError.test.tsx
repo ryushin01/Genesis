@@ -1,3 +1,4 @@
+// 마지막 오류 화면의 테스트. <html>부터 그리는 컴포넌트라 화면에 붙이지 않고 HTML 문자열로 바꿔(renderToStaticMarkup) 확인합니다.
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { GlobalError } from './GlobalError';

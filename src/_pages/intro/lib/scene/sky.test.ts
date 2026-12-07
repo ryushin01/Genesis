@@ -1,3 +1,4 @@
+// 우주 배경의 테스트: 공유 유니폼을 "같은 객체"로 보는지(toBe는 같은 객체인지 비교), 깊이 없이 그리는지.
 import { Texture, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createSky } from './sky';

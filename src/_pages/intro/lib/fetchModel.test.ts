@@ -1,3 +1,6 @@
+// 모델 받기(fetchModel)의 테스트.
+// fetch를 가짜로 바꾸지 않고, 이 컴퓨터에 작은 HTTP 서버를 실제로 띄워 받습니다. 진행률·중단·오류가 진짜 네트워크처럼 일어납니다.
+// beforeAll/afterAll: 모든 테스트의 앞뒤에 한 번씩 서버를 켜고 끕니다.
 import { createServer, type Server } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fetchModel } from './fetchModel';

@@ -1,3 +1,12 @@
+// E2E(끝에서 끝까지) 테스트: 실제 브라우저(Chromium)로 빌드한 사이트를 열어 사용자처럼 조작합니다(Playwright, pnpm e2e).
+//
+// 읽는 법
+// - test(이름, async ({ page }) => { … }): 테스트 하나. page가 브라우저 탭입니다.
+// - page.getByRole("link", { name: "…" }): 역할과 이름으로 요소를 찾습니다(화면 낭독기가 찾는 방식과 같음).
+// - await expect(…).toBeVisible(): 조건이 맞을 때까지 잠깐 기다렸다가 확인합니다(자동 재시도).
+// - test.skip(isMobile, 까닭): 모바일 프로젝트에서는 건너뜁니다(playwright.config.ts에 데스크톱·모바일 두 프로젝트).
+//
+// 이 파일: 인트로와 메인의 기본 흐름, 접근성(axe), 보안 헤더(CSP), WebGL 자원 정리, 404, robots·sitemap, Storybook.
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Page } from '@playwright/test';
 

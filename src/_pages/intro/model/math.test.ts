@@ -1,3 +1,5 @@
+// 수학 함수의 단위 테스트(Vitest). describe(묶음 이름) 안에 it(기대하는 동작)을 적고, expect(실제 값).toBe(기대 값)으로 확인합니다.
+// 순수 함수라 브라우저도 가짜(mock)도 필요 없습니다. 입력을 넣고 출력만 봅니다.
 import { describe, expect, it } from 'vitest';
 import { clamp01, ease, lerp, smoothstep } from './math';
 

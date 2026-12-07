@@ -1,3 +1,4 @@
+// 오류 화면의 스토리. 실제로 오류를 내지 않고도 화면을 볼 수 있습니다(오프라인 E2E도 이 스토리로 오류 화면을 확인).
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { fn } from 'storybook/test';
 import { ErrorPage } from './ErrorPage';

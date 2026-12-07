@@ -1,3 +1,4 @@
+// 시각 회귀 E2E. toHaveScreenshot은 화면을 찍어 저장해 둔 기준 이미지와 비교하고, 다르면 차이 이미지를 남기고 실패합니다.
 import { test, expect, type Page } from '@playwright/test';
 
 /**

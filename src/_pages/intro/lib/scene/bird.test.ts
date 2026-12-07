@@ -1,3 +1,4 @@
+// 불사조 부품의 테스트. three.js 물체는 GPU 없이도 만들 수 있어(그리지만 않으면 됨), 상자 하나짜리 가짜 모델로 크기·재질·클립을 확인합니다.
 import { AnimationClip, Group, Mesh, MeshStandardMaterial, BoxGeometry, ShaderMaterial, Vector3, Color } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { PhoenixModelConfig } from '../../config/phoenix.config';

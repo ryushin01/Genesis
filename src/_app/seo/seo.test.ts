@@ -1,3 +1,4 @@
+// robots.txt·sitemap.xml 내용의 단위 테스트. 운영 주소가 바뀌면 이 테스트의 주소도 함께 고칩니다.
 import { describe, expect, it } from 'vitest';
 import { robots, sitemap } from './index';
 

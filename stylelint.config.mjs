@@ -1,3 +1,4 @@
+// Stylelint 설정: CSS 파일의 문법·관례 검사(pnpm lint:css). 이 저장소의 CSS는 globals.css 하나뿐이고 나머지 스타일은 StyleX(TS)에 있습니다.
 /** @type {import("stylelint").Config} */
 const config = {
   extends: ['stylelint-config-standard'],

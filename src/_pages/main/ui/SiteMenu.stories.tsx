@@ -1,3 +1,4 @@
+// 메뉴의 스토리.
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { SiteMenu } from './SiteMenu';
 

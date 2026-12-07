@@ -1,3 +1,5 @@
+// 글자 투명도 계산(chapterReveal, stickyProgress)의 단위 테스트.
+// 경계 값(0, 1, 첫 장, 마지막 장)을 골라 확인합니다. 버그는 대개 경계에서 납니다.
 import { describe, expect, it } from 'vitest';
 import { chapterReveal, stickyProgress } from './reveal';
 

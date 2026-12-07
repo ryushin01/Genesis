@@ -1,3 +1,21 @@
+/*
+ * 장면의 셰이더 모음(GLSL 글을 문자열로 담은 파일).
+ *
+ * 셰이더는 GPU에서 도는 작은 프로그램이고, GLSL이라는 C 비슷한 언어로 씁니다. 두 가지가 짝을 이룹니다.
+ * - 꼭짓점 셰이더(…Vertex): 점마다 한 번 실행되어 "화면의 어디에 찍을지"(gl_Position)를 정합니다.
+ * - 조각 셰이더(…Fragment): 화소마다 한 번 실행되어 "무슨 색으로 칠할지"(gl_FragColor)를 정합니다.
+ *
+ * 값이 들어오는 길 세 가지
+ * - uniform: 자바스크립트가 넘기는, 한 번 그리는 동안 모두에게 같은 값(시각, 태양 위치…). 이름은 u로 시작합니다.
+ * - attribute: 점마다 다른 값(위치, 씨앗…). 이름은 a로 시작하거나 three.js가 주는 position 등입니다.
+ * - varying: 꼭짓점 셰이더가 조각 셰이더로 넘기는 값(v로 시작). 점과 점 사이는 GPU가 부드럽게 섞어 줍니다.
+ *
+ * 자주 나오는 함수: mix(a, b, t) = 섞기(lerp), smoothstep(a, b, x) = 구간에서 0 → 1, fract(x) = 소수 부분, dot = 내적.
+ *
+ * 주의: 설명은 GLSL 문자열 "안"이 아니라 상수의 JSDoc에 씁니다. 문자열 안의 주석은 그대로 번들에 실려 방문자가 받게 됩니다
+ * (장면 청크는 크기 예산 187 kB에 거의 닿아 있음). 그래서 GLSL 글 자체는 짧은 이름으로 촘촘히 적혀 있습니다.
+ * 문자열 앞에 붙은 glsl 꼬리표 주석은 에디터가 뒤의 문자열을 GLSL로 색칠하게 하는 표시입니다.
+ */
 const noise = /* glsl */ `
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){
@@ -7,6 +25,13 @@ float vnoise(vec2 p){
 float fbm(vec2 p){ float a=.5,v=0.; for(int i=0;i<4;i++){ v+=a*vnoise(p); p=p*2.03+vec2(17.,9.); a*=.5; } return v; }
 `;
 
+/**
+ * 3D 노이즈(자연스러운 얼룩무늬를 만드는 함수 묶음). 위의 noise는 2D판입니다.
+ * - hash3: 좌표를 넣으면 0~1의 난수처럼 보이는 값을 내는 함수(같은 좌표면 언제나 같은 값).
+ * - noise3: 격자점의 난수 여덟 개를 부드럽게 섞은 "값 노이즈".
+ * - fbm3: 노이즈를 크기를 절반씩 줄여 가며 네 겹 더한 것(fractal Brownian motion). 구름·불길 같은 결이 나옵니다.
+ * ${이름}으로 다른 셰이더 문자열에 끼워 넣어 함께 씁니다(템플릿 문자열).
+ */
 const noise3 = /* glsl */ `
 float hash3(vec3 p){ p=fract(p*.3183099+vec3(.71,.113,.419)); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float noise3(vec3 x){
@@ -134,6 +159,7 @@ vec3 crimson(float l){
 }
 `;
 
+/** 텍스처 모델의 바탕색을 밝기만 남기고 진홍 색조(crimson)로 바꾸는 조각. 표준 재질의 정해진 자리에 끼워 넣습니다(bird.ts의 patchTextured). */
 export const birdAlbedo = /* glsl */ `
   float birdLum = pow(clamp(dot(diffuseColor.rgb, vec3(.3,.59,.11)),0.,1.), 1./2.2);
   diffuseColor.rgb = crimson(birdLum);
@@ -170,6 +196,7 @@ export const birdOutput = /* glsl */ `
   if(uMask > .5) gl_FragColor = vec4(1.);
 `;
 
+/** 배경의 꼭짓점 셰이더. 화면을 덮는 사각형의 네 점을 그대로 화면 좌표로 쓰고, 텍스처 좌표(uv)만 조각 셰이더로 넘깁니다. */
 export const skyVertex = /* glsl */ `
 varying vec2 vUv;
 void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }`;
@@ -396,6 +423,7 @@ void main(){
   gl_Position=projectionMatrix*mv;
 }`;
 
+/** 별·먼지의 조각 셰이더. 점 안에서의 위치(gl_PointCoord)로, 먼지는 흐린 원을·별은 가운데가 밝은 점과 열십자 빛살을 그립니다. */
 export const starFragment = /* glsl */ `
 precision highp float;
 uniform vec3 uHighlight;
@@ -446,6 +474,7 @@ void main(){
   gl_Position = projectionMatrix*modelViewMatrix*vec4(local*size + vec3(at,0.), 1.);
 }`;
 
+/** 작은 깃털의 조각 셰이더. 꼭짓점 셰이더가 넘긴 밝기·방향으로 진홍빛을 칠하고, 흩어지는 진행(uFall)에 따라 나타났다 사라집니다. */
 export const featherFragment = /* glsl */ `
 precision highp float;
 uniform float uFall;

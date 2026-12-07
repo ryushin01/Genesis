@@ -1,3 +1,6 @@
+// 스크롤 ↔ 타임라인 ↔ 연출 값의 단위 테스트.
+// 숫자 하나하나보다 "이야기의 순서가 지켜지는가"를 봅니다(닿기 → 터짐 → 흩어짐 → 깃털 → 로고).
+// 장 길이나 시각표를 고쳤을 때 순서가 뒤집히면 여기서 잡힙니다.
 import { describe, expect, it } from 'vitest';
 import { FLIGHT_END, SCROLL_SCREENS, flightTime, sampleTimeline } from './timeline';
 

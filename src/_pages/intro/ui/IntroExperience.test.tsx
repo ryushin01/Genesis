@@ -1,3 +1,7 @@
+// 인트로 컴포넌트의 테스트.
+// 3D 장면(createPhoenixScene)은 가짜로 바꿉니다(vi.mock). 테스트 환경에는 WebGL이 없고, 여기서 보려는 것은 장면이 아니라
+// "컴포넌트가 장면을 언제 만들고, 멈추고, 치우는가"와 화면에 무엇이 보이는가입니다.
+// 동작 줄이기 설정은 window.matchMedia를 가짜로 바꿔 흉내 냅니다(vi.stubGlobal).
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

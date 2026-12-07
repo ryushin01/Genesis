@@ -1,3 +1,4 @@
+// 모니터링의 기본 동작 테스트: DSN이 없어도 오류 없이 지나가는지, 개발 모드에서 지표를 콘솔에 찍는지.
 import type { Metric } from 'web-vitals';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
