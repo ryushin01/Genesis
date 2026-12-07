@@ -1,13 +1,18 @@
 // 메인 화면의 컴포넌트 테스트. 제목의 순서, 낭독기가 읽는 문장, 본문 바로가기처럼 "사용자와 보조기기가 받는 것"을 확인합니다.
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { SHOW_ARCHIVE } from '@/shared/config';
 import { MainPage } from './MainPage';
 
 describe('MainPage', () => {
   it('작품 제목과 구역 제목을 순서대로 보여 준다', () => {
     render(<MainPage />);
     expect(screen.getByRole('heading', { level: 1, name: /프로젝트 제로/ })).toBeInTheDocument();
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['서사', '세 개의 흐름', '기록 보관소']);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      '서사',
+      '세 개의 흐름',
+      ...(SHOW_ARCHIVE ? ['기록 보관소'] : []),
+    ]);
   });
 
   it('서사 문장은 단어로 나눠도 한 문장으로 읽힌다', () => {
@@ -22,9 +27,10 @@ describe('MainPage', () => {
     expect(visible.replace(/\s+/g, ' ').trim()).toBe('다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시.');
   });
 
-  it('아직 없는 자료는 준비 중으로 표시한다', () => {
+  it('기록 보관소는 켰을 때만 보이고, 아직 없는 자료는 준비 중으로 표시한다', () => {
     render(<MainPage />);
-    expect(screen.getAllByText('기록 준비 중')).toHaveLength(4);
+    // 콘텐츠가 완성될 때까지 숨깁니다(shared/config의 SHOW_ARCHIVE).
+    expect(screen.queryAllByText('기록 준비 중')).toHaveLength(SHOW_ARCHIVE ? 4 : 0);
   });
 
   it('본문 바로가기를 제공한다', () => {

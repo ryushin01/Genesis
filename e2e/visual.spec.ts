@@ -114,8 +114,6 @@ test('메인', async ({ page }) => {
     ['structure', 0.15],
     ['structure', 0.5],
     ['structure', 0.85],
-    ['archive', 0],
-    ['archive', 1],
   ] as const) {
     await scrollTo(page, await sectionAt(page, id, ratio));
     await expect.soft(page).toHaveScreenshot(`main-${id}-${ratio}.png`);
@@ -186,7 +184,6 @@ test('메인 스크롤 연출(애니메이션 그대로)', async ({ page }) => {
     ['prologue', 0.45],
     ['structure', 0.1],
     ['structure', 0.4],
-    ['archive', 0],
   ] as const) {
     await scrollTo(page, await sectionAt(page, id, ratio));
     await expect.soft(page).toHaveScreenshot(`anim-${id}-${ratio}.png`, options);
