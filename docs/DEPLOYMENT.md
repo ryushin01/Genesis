@@ -2,14 +2,14 @@
 
 ## 환경
 
-| 환경 | 주소                                 | 비고                                                                                                                |
-| ---- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| 운영 | https://genesis-ryushin01.pages.dev/ | Cloudflare Pages 프로젝트 `genesis-ryushin01`. Storybook은 `/storybook/`(`/storybook/index.html`은 308로 이곳에 옴) |
-| 로컬 | http://localhost:3000                | `pnpm dev`. Storybook `pnpm storybook`(http://localhost:6006)                                                       |
+| 환경 | 주소                         | 비고                                                                                                                                                                                                          |
+| ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 운영 | https://zero.ryushin0.co.kr/ | Cloudflare Pages 프로젝트 `genesis-ryushin01`의 사용자 지정 도메인(Pages 기본 주소 https://genesis-ryushin01.pages.dev/ 도 같은 사이트). Storybook은 `/storybook/`(`/storybook/index.html`은 308로 이곳에 옴) |
+| 로컬 | http://localhost:3000        | `pnpm dev`. Storybook `pnpm storybook`(http://localhost:6006)                                                                                                                                                 |
 
 `.github/workflows/deploy.yml`이 **`main` 푸시 때만** `pnpm build`(Storybook을 `public/storybook`에 먼저 빌드한 뒤 `next build`, `output: 'export'`로 `out/` 생성)를 하고 `wrangler pages deploy out`으로 올립니다. 사이트와 Storybook이 함께 배포되고 PR 미리보기 배포는 없습니다. 응답 헤더(CSP 등)는 `public/_headers`(빌드하면 `out/_headers`)이며, 저장소 시크릿은 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한만)·`CLOUDFLARE_ACCOUNT_ID`입니다.
 
-2026-12-06 Vercel 팀이 무료 사용량 초과로 일시 중지되어 Vercel에서 옮겼습니다. `zero.ryushin0.co.kr`도 같은 사이트를 내줍니다(2026-12-07 `curl` 확인: 200, 같은 보안 헤더). 대표 주소(canonical·sitemap·Open Graph의 `SITE_URL`)는 `genesis-ryushin01.pages.dev`입니다.
+2026-12-06 Vercel 팀이 무료 사용량 초과로 일시 중지되어 Vercel에서 옮겼습니다. 1.5.6부터 대표 주소(canonical·sitemap·Open Graph의 `SITE_URL`, `src/shared/config`)는 `https://zero.ryushin0.co.kr`입니다. Pages 기본 주소도 그대로 열리며 canonical이 대표 주소를 가리킵니다. 이 도메인에는 Cloudflare Web Analytics 스크립트가 끼어들지 않아 배포본 오프라인 검사(`pnpm e2e:deployed`)가 그대로 통과합니다(2026-12-07 확인). 대시보드에서 Web Analytics를 켜면 "바깥 요청 0개" 검사가 실패하므로, 그때는 검사 주소를 `E2E_BASE_URL=https://genesis-ryushin01.pages.dev`로 바꿉니다.
 
 ## 환경 변수(이름만)
 

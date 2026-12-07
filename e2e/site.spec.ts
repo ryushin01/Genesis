@@ -213,10 +213,10 @@ test.describe('운영 준비', () => {
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
 
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://genesis-ryushin01.pages.dev/main');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://zero.ryushin0.co.kr/main');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      /^https:\/\/genesis-ryushin01\.pages\.dev\/opengraph-image\.jpg/,
+      /^https:\/\/zero\.ryushin0\.co\.kr\/opengraph-image\.jpg/,
     );
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ko_KR');
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
@@ -226,10 +226,10 @@ test.describe('운영 준비', () => {
     test.skip(isMobile, '파일 응답은 화면 크기와 상관없습니다');
     const robots = await request.get('/robots.txt');
     expect(robots.status()).toBe(200);
-    expect(await robots.text()).toContain('Sitemap: https://genesis-ryushin01.pages.dev/sitemap.xml');
+    expect(await robots.text()).toContain('Sitemap: https://zero.ryushin0.co.kr/sitemap.xml');
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.status()).toBe(200);
-    expect(await sitemap.text()).toContain('<loc>https://genesis-ryushin01.pages.dev/main</loc>');
+    expect(await sitemap.text()).toContain('<loc>https://zero.ryushin0.co.kr/main</loc>');
   });
 
   test('함께 배포한 Storybook은 같은 출처 iframe으로 열린다', async ({ page, isMobile }) => {
