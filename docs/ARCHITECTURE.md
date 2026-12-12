@@ -22,4 +22,4 @@ Next의 `app/`과 겹치지 않게 층 이름을 바꿨습니다. `src/_app → 
 
 ## 주요 설계 결정
 
-`docs/adr/`를 봅니다. 장면·스타일·검사의 세부는 `docs/development.md`, 토큰·테마·공용 컴포넌트는 `docs/DESIGN_SYSTEM.md`에 있습니다.
+`docs/adr/`를 봅니다. 장면·스타일·검사의 세부는 `docs/DEVELOPMENT.md`, 토큰·테마·공용 컴포넌트는 `docs/DESIGN_SYSTEM.md`에 있습니다.
