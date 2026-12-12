@@ -1,6 +1,6 @@
 # 디자인 시스템
 
-화면에서 볼 수 있는 판은 함께 배포한 [Storybook](https://zero.ryushin0.co.kr/storybook/)입니다(로컬 `pnpm storybook`). 이 문서는 코드의 어디에 무엇이 있는지와 지킬 기준을 적습니다. 스타일을 쓰는 방법(StyleX)은 [개발 가이드](development.md#스타일stylex)에 있습니다.
+화면에서 볼 수 있는 판은 함께 배포한 [Storybook](https://zero.ryushin0.co.kr/storybook/)입니다(로컬 `pnpm storybook`). 이 문서는 코드의 어디에 무엇이 있는지와 지킬 기준을 적습니다. 스타일을 쓰는 방법(StyleX)은 [개발 가이드](DEVELOPMENT.md#스타일stylex)에 있습니다.
 
 ## 1. 원칙
 
