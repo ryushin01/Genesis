@@ -115,3 +115,5 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 - 작업 분해는 파트별 [`docs/wbs/`](docs/wbs/README.md)에 씁니다.
 
 ### 결정
+
+- 아직 없음
