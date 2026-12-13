@@ -4,6 +4,7 @@
 import type { Metadata } from 'next';
 import { preload } from 'react-dom';
 import { SITE_NAME } from '@/shared/config';
+import { readCustomModels } from '../api/readCustomModels';
 import { MODEL_URLS } from '../model/assets';
 import { IntroExperience } from './IntroExperience';
 
@@ -19,8 +20,11 @@ export function IntroPage() {
   // media: 동작 줄이기를 켠 사용자는 장면을 띄우지 않으므로 받지 않습니다.
   // as: 'fetch' + crossOrigin: 'anonymous': 나중에 fetch가 같은 조건으로 요청해야 미리 받은 것을 그대로 씁니다.
   const motion = '(prefers-reduced-motion: no-preference)';
-  preload(MODEL_URLS.phoenix, { as: 'fetch', crossOrigin: 'anonymous', media: motion });
+  // public/models/custom에 넣은 교체 모델을 찾습니다(빌드할 때 한 번, 개발 서버에서는 새로 고칠 때마다). 목록을 손으로 고칠 필요가 없습니다.
+  const customModels = readCustomModels();
+  // 교체한 불사조가 있으면 그것을 미리 받습니다(장면도 그 주소를 먼저 읽음).
+  preload(customModels.phoenix ?? MODEL_URLS.phoenix, { as: 'fetch', crossOrigin: 'anonymous', media: motion });
   preload(MODEL_URLS.flight, { as: 'fetch', crossOrigin: 'anonymous', media: motion });
   preload(MODEL_URLS.flightMobile, { as: 'fetch', crossOrigin: 'anonymous', media: motion });
-  return <IntroExperience />;
+  return <IntroExperience customModels={customModels} />;
 }

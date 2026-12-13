@@ -1,15 +1,5 @@
 // 불사조: 모델을 타임라인에 얹을 수 있게 크기·자세를 맞추고, 재질을 진홍 결정으로 바꾸고, 날갯짓을 재생합니다.
-import {
-  type AnimationAction,
-  type AnimationClip,
-  AnimationMixer,
-  Box3,
-  Group,
-  type Material,
-  Mesh,
-  ShaderMaterial,
-  type Vector3,
-} from 'three';
+import { type AnimationAction, type AnimationClip, AnimationMixer, Box3, Group, type Material, Mesh, ShaderMaterial, Vector3 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { PhoenixClips, PhoenixModelConfig } from '../../config/phoenix.config';
 import { crystalFragment, crystalVertex } from '../shaders';
@@ -84,6 +74,8 @@ export function createBird(gltf: Pick<GLTF, 'scene' | 'animations'>, config: Pho
   pose.rotation.set(...config.rotation);
   pose.position.set(...config.offset);
   model.scale.multiplyScalar(scale);
+  // 몸의 가운데를 원점(타임라인 노드)에 맞춥니다. 레퍼런스 모델은 이미 가운데라 그대로이고, 교체 모델이 원점에서 벗어나 있어도 제자리에 옵니다.
+  model.position.sub(box.getCenter(new Vector3()).multiplyScalar(scale));
   pose.add(model);
   const group = new Group();
   group.add(pose);

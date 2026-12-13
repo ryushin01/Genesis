@@ -25,6 +25,7 @@ import { colors, fonts, fontSizes, space } from '@/shared/ui/tokens.stylex';
 // import type: 타입만 가져옵니다. 장면 코드(three.js, 약 187 kB)가 첫 화면 번들에 딸려 오지 않습니다.
 import type { PhoenixScene } from '../lib/createPhoenixScene';
 import { CHAPTERS, FINALE_LENGTH, HERO_LENGTH } from '../model/chapters';
+import type { CustomModelUrls } from '../model/customModels';
 import { chapterReveal, stickyProgress } from '../model/reveal';
 
 // 여러 스타일이 함께 쓰는 미디어 쿼리와 길이. clamp(최소, 기준, 최대)는 화면 너비에 따라 변하되 범위를 넘지 않는 값입니다.
@@ -450,6 +451,9 @@ type SceneLoad = { status: 'loading'; percent: number } | { status: 'ready' } | 
 // 처음 상태. 컴포넌트 밖에 두어 언제나 같은 객체입니다(같은 값을 다시 넣으면 React가 다시 그리지 않음).
 const LOADING: SceneLoad = { status: 'loading', percent: 0 };
 
+// 교체 모델이 없을 때의 기본값. 컴포넌트 밖에 두어 언제나 같은 객체라, 장면을 만드는 effect가 렌더마다 다시 돌지 않습니다.
+const NO_CUSTOM_MODELS: CustomModelUrls = {};
+
 /** 장 바로가기 목록: 표제 → 이야기 장들 → 결말. id는 장(section)의 id(chapter-…)가 됩니다. */
 const CHAPTER_NAV = [
   { id: 'prologue', name: 'Prologue' },
@@ -495,8 +499,11 @@ function followPointer(cursor: HTMLDivElement) {
   return () => listening.abort();
 }
 
-/** 인트로 화면. 서버 컴포넌트 IntroPage가 그립니다. */
-export function IntroExperience() {
+/**
+ * 인트로 화면. 서버 컴포넌트 IntroPage가 그립니다.
+ * @param customModels public/models/custom에서 찾은 교체 모델 주소(IntroPage가 빌드할 때 읽어 넘김)
+ */
+export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customModels?: CustomModelUrls }) {
   // null(아직 모름) / true(동작 줄이기 켬) / false(끔). 서버와 첫 렌더에서는 null입니다.
   const reducedMotion = useReducedMotion();
   // "=== false", "=== true"로 정확히 비교합니다. !reducedMotion으로 쓰면 null(모름)일 때도 장면을 띄우게 되어
@@ -622,6 +629,7 @@ export function IntroExperience() {
         let lastPercent = -1;
         const scene = await createPhoenixScene(canvas, {
           signal,
+          customModels,
           onProgress: (ratio) => {
             // 진행 이벤트는 초당 수십 번 옵니다. 백분율(정수)이 바뀔 때만 상태를 고쳐, 필요 없이 다시 그리지 않습니다.
             const percent = Math.round(ratio * 100);
@@ -649,7 +657,7 @@ export function IntroExperience() {
       sceneRef.current = null;
       setLoad(LOADING);
     };
-  }, [motionOn]);
+  }, [motionOn, customModels]);
 
   // 상태에서 계산할 수 있는 값은 상태로 따로 두지 않고 렌더링할 때 계산합니다.
   const isLoading = motionOn && load.status === 'loading';

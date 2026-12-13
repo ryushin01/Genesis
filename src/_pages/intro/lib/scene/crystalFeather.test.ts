@@ -1,8 +1,8 @@
 // 결정 깃털의 테스트: 재질이 바뀌는지, 처음에 숨겨져 있는지, 3초에 한 바퀴 도는지.
-import { BufferGeometry, Group, Mesh, MeshBasicMaterial, ShaderMaterial, Vector3 } from 'three';
+import { Box3, BoxGeometry, BufferGeometry, Group, Mesh, MeshBasicMaterial, ShaderMaterial, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { BirdUniforms } from './bird';
-import { createCrystalFeather } from './crystalFeather';
+import { CRYSTAL_FEATHER_SIZE, createCrystalFeather } from './crystalFeather';
 
 const uniforms = (): BirdUniforms => ({
   uTime: { value: 0 },
@@ -29,6 +29,16 @@ describe('createCrystalFeather', () => {
       if (object instanceof Mesh) meshes.push(object);
     });
     expect(meshes[0].material).toBeInstanceOf(ShaderMaterial);
+    feather.dispose();
+  });
+
+  it('크기를 주면(교체 모델) 가운데를 원점에 두고 가장 긴 변을 그 크기로 맞춘다', () => {
+    const mesh = new Mesh(new BoxGeometry(1, 10, 2), new MeshBasicMaterial());
+    mesh.position.set(3, 4, 0);
+    const feather = createCrystalFeather({ scene: new Group().add(mesh) }, uniforms(), CRYSTAL_FEATHER_SIZE);
+    const box = new Box3().setFromObject(feather.group);
+    expect(box.getSize(new Vector3()).y).toBeCloseTo(CRYSTAL_FEATHER_SIZE);
+    expect(box.getCenter(new Vector3()).length()).toBeCloseTo(0);
     feather.dispose();
   });
 

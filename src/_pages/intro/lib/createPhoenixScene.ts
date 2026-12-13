@@ -18,6 +18,7 @@ import {
   LinearFilter,
   LinearMipmapLinearFilter,
   LinearSRGBColorSpace,
+  LoaderUtils,
   PerspectiveCamera,
   RedFormat,
   Scene,
@@ -32,11 +33,12 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CAMERA_FOV, CAMERA_FOV_BOOST, PHOENIX_MODEL } from '../config/phoenix.config';
 import { MODEL_URLS } from '../model/assets';
+import type { CustomModelUrls } from '../model/customModels';
 import { createFollower } from '../model/follow';
 import { ease, smoothstep } from '../model/math';
 import { createSceneState, flightTime, SCROLL_SCREENS, sampleTimeline } from '../model/timeline';
 import { type BirdUniforms, createBird } from './scene/bird';
-import { createCrystalFeather, type CrystalFeather } from './scene/crystalFeather';
+import { CRYSTAL_FEATHER_SIZE, createCrystalFeather, type CrystalFeather } from './scene/crystalFeather';
 import { createDisposer, disposeObject } from './scene/disposer';
 import { createMeteorShower, createTrail } from './scene/effects';
 import { createFeathers, type Feathers } from './scene/feathers';
@@ -45,6 +47,7 @@ import { createLogo, type Logo } from './scene/logo';
 import { createSky } from './scene/sky';
 import { createStarfield } from './scene/starfield';
 import { fetchModel } from './fetchModel';
+import { loadPreferred } from './loadPreferred';
 
 /** 만든 장면을 바깥(IntroExperience)에서 조종하는 손잡이. 장면 안쪽은 숨기고 이 다섯 함수만 내놓습니다. */
 export interface PhoenixScene {
@@ -68,6 +71,8 @@ export interface PhoenixSceneOptions {
   onProgress?: (ratio: number) => void;
   /** 이 신호가 울리면(화면을 떠나면) 받던 모델과 만들던 장면을 멈춥니다. */
   signal?: AbortSignal;
+  /** public/models/custom에 넣은 교체 모델 주소(IntroPage가 빌드할 때 읽음). 없거나 읽지 못한 부품은 기본 모델을 씁니다. */
+  customModels?: CustomModelUrls;
 }
 
 // 깃털·로고용 고정 카메라와 물체 사이의 거리, 도(°)를 라디안으로 바꾸는 값(π/180).
@@ -114,7 +119,7 @@ export function isSoftwareRenderer(gl: RendererInfoSource) {
  */
 export async function createPhoenixScene(
   canvas: HTMLCanvasElement,
-  { onProgress, signal }: PhoenixSceneOptions = {},
+  { onProgress, signal, customModels = {} }: PhoenixSceneOptions = {},
 ): Promise<PhoenixScene> {
   // 멈춤 신호 두 개를 하나로 묶습니다. abort: 장면을 치울 때(dispose) 우리가 울리는 신호, signal: 화면을 떠날 때 바깥에서 울리는 신호.
   // AbortSignal.any([…])는 그중 하나라도 울리면 함께 울리는 새 신호를 만듭니다. 리스너를 손으로 달고 뗄 필요가 없습니다.
@@ -123,12 +128,21 @@ export async function createPhoenixScene(
 
   // glb 파일을 읽는 로더. 압축(meshopt)을 풀 디코더를 알려 줍니다.
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  // 주소에서 파일을 받아(fetchModel) three.js 물체로 바꿉니다(parseAsync).
-  const load = async (url: string, progress?: (ratio: number) => void) => loader.parseAsync(await fetchModel(url, leaving, progress), '');
+  // 주소에서 파일을 받아(fetchModel) three.js 물체로 바꿉니다(parseAsync). .glb와 .gltf 둘 다 읽습니다.
+  // 두 번째 인수는 파일이 있는 폴더 주소입니다. .gltf가 옆에 둔 .bin·텍스처를 이 폴더 기준으로 찾습니다.
+  const load = async (url: string, progress?: (ratio: number) => void) =>
+    loader.parseAsync(await fetchModel(url, leaving, progress), LoaderUtils.extractUrlBase(url));
+  // 교체 모델(custom)이 있으면 먼저 읽고, 없거나 망가졌으면 기본 모델(fallback)을 읽습니다.
+  const loadSlot = (custom: string | undefined, fallback: string, progress?: (ratio: number) => void) =>
+    loadPreferred((url) => load(url, progress), custom, fallback, leaving);
 
   // 첫 화면에 필요한 세 파일(불사조, 가로·세로 타임라인)을 동시에 받습니다. Promise.all은 모두 끝나면 결과를 배열로 줍니다.
   // 하나씩 await하면 앞의 것이 끝나야 다음을 시작해(워터폴) 느립니다. 깃털과 로고는 장면을 띄운 뒤에 받습니다.
-  const loaded = await Promise.all([load(MODEL_URLS.phoenix, onProgress), load(MODEL_URLS.flight), load(MODEL_URLS.flightMobile)]);
+  const loaded = await Promise.all([
+    loadSlot(customModels.phoenix, MODEL_URLS.phoenix, onProgress),
+    load(MODEL_URLS.flight),
+    load(MODEL_URLS.flightMobile),
+  ]);
   const [gltf, flightGltf, flightMobileGltf] = loaded;
   // 받는 사이에 화면을 떠났으면 받은 것을 놓아 주고 AbortError로 끝냅니다.
   if (leaving.aborted) {
@@ -623,7 +637,11 @@ export async function createPhoenixScene(
 
     // 끝 장면의 부품(작은 깃털, 로고, 결정 깃털)은 불사조를 띄운 "뒤에" 받습니다. 첫 화면을 늦추지 않으려는 것입니다.
     // await하지 않고 then으로 이어 두어, 이 함수는 기다리지 않고 바로 장면을 돌려줍니다. 받지 못해도 나머지 장면은 그대로 보입니다.
-    Promise.all([load(MODEL_URLS.feathers), load(MODEL_URLS.logo), load(MODEL_URLS.crystalFeather)])
+    Promise.all([
+      loadSlot(customModels.feathers, MODEL_URLS.feathers),
+      loadSlot(customModels.logo, MODEL_URLS.logo),
+      loadSlot(customModels.crystalFeather, MODEL_URLS.crystalFeather),
+    ])
       .then(([featherGltf, logoGltf, crystalGltf]) => {
         // 받는 사이에 장면을 치웠으면 받은 것을 바로 놓아 줍니다.
         if (disposer.disposed) {
@@ -633,7 +651,9 @@ export async function createPhoenixScene(
         const nextFeathers = disposer.track(createFeathers(featherGltf, { count: compact ? 26 : 44, uTime: shared.uTime }));
         nextFeathers.uniforms.uAspect.value = Math.min(1.6, width / height);
         const nextLogo = disposer.track(createLogo(logoGltf));
-        const nextCrystal = disposer.track(createCrystalFeather(crystalGltf, featherUniforms));
+        // 교체한 결정 깃털만 레퍼런스 크기에 맞춥니다(기본 모델은 타임라인이 이미 그 크기를 기준으로 함).
+        const crystalFit = customModels.crystalFeather ? CRYSTAL_FEATHER_SIZE : undefined;
+        const nextCrystal = disposer.track(createCrystalFeather(crystalGltf, featherUniforms, crystalFit));
         // 셰이더를 먼저 준비한 뒤에 장면에 넣습니다(넣는 순간 멈칫하지 않게). 임시 그룹에 담아 장면의 빛 조건으로 준비합니다.
         const pending = new Group().add(...nextFeathers.meshes, nextLogo.group);
         return Promise.all([

@@ -1,7 +1,7 @@
 # project zero
 
 [![CI](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.1-8B0000)
+![version](https://img.shields.io/badge/version-1.7.0-8B0000)
 
 다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시, 소설 **프로젝트 제로**의 홍보 홈페이지입니다.
 
@@ -115,6 +115,7 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | 문서                                            | 내용                                                               |
 | ----------------------------------------------- | ------------------------------------------------------------------ |
 | [개발 가이드](docs/DEVELOPMENT.md)              | 문구 교체, 인트로 장면 조정, 디자인 기준, 보안 헤더·검색·품질 예산 |
+| [3D 모델 교체하기](docs/CUSTOM_MODELS.md)       | glTF를 `public/models/custom/`에 넣어 불사조·깃털·로고 바꾸기      |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md)  | 인트로 장면 준비, 스크롤에 따른 장면 진행과 메인 이동              |
 | [아키텍처](docs/ARCHITECTURE.md)                | 구성, 폴더 구조(FSD), 동작 규칙                                    |
 | [디자인 시스템](docs/DESIGN_SYSTEM.md)          | 색·글꼴·간격 토큰, 테마, 공용 컴포넌트, 움직임·접근성 기준         |
@@ -148,4 +149,4 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | JetBrains Mono 글꼴                                                                                                                                                                                       | The JetBrains Mono Project Authors | SIL OFL 1.1 | [JetBrains/JetBrainsMono](https://github.com/JetBrains/JetBrainsMono)                      |
 | 우아한 세리프 글꼴 (필요한 글자만 담고 이름을 GenesisSerif로 바꿈)                                                                                                                                        | 이희배(페어 타입 파운드리)         | SIL OFL 1.1 | [Pear Type Foundry](https://www.peartype.kr/font.html?id=elegant-serif)                    |
 
-아이콘의 라이선스는 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)입니다. 모델별 라이선스 원문은 `public/models/*-license.txt`에 함께 있습니다. 불길·빛·배경은 셰이더로 직접 그렸고, 사이트의 '3D 모델·글꼴·아이콘 출처' 링크가 이 표로 옵니다.
+아이콘의 라이선스는 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)입니다. 모델별 라이선스 원문은 `public/models/*-license.txt`에 함께 있습니다. `public/models/custom/`에 교체 모델을 넣으면 이 표에 행을 더하고 원문을 `public/models/custom/<파일 이름>-license.txt`로 둡니다. 불길·빛·배경은 셰이더로 직접 그렸고, 사이트의 '3D 모델·글꼴·아이콘 출처' 링크가 이 표로 옵니다.

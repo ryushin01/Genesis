@@ -73,6 +73,18 @@ describe('createFeathers', () => {
     feathers.dispose();
   });
 
+  it('부품 이름(feather_a·feather_b)이 없는 교체 모델은 모든 메시를 한 모양으로 써서 두 묶음을 만든다', () => {
+    const scene = new Group();
+    // glTF에 노멀이 없는 경우도 있어, 노멀 없는 지오메트리로 확인합니다.
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 2, 0, -1, 2, 0]), 3));
+    scene.add(new Mesh(geometry, new MeshBasicMaterial()));
+    const feathers = createFeathers({ scene } as unknown as GLTF, { count: 9, uTime: { value: 0 } });
+    expect(feathers.meshes).toHaveLength(2);
+    feathers.meshes.forEach((mesh) => expect(mesh.geometry.getAttribute('normal').count).toBe(3));
+    feathers.dispose();
+  });
+
   it('흩어지는 동안에만 보인다', () => {
     const feathers = create();
     const visible = () => feathers.meshes.every((mesh) => mesh.visible);

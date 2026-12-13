@@ -73,6 +73,16 @@ describe('createBird', () => {
     bird.dispose();
   });
 
+  it('원점에서 벗어난 모델(교체 모델)도 몸의 가운데를 타임라인 노드에 맞춘다', () => {
+    const gltf = fakeGltf();
+    gltf.scene.children[0].position.set(5, 1, -2);
+    const bird = createBird(gltf, config(), uniforms());
+    const [model] = bird.group.children[0].children;
+    // 날개 폭 2 → 4이므로 배율 2, 가운데 (5, 1, -2)를 배율만큼 거꾸로 옮깁니다.
+    expect(model.position.toArray()).toEqual([-10, -2, 4]);
+    bird.dispose();
+  });
+
   it('모델의 재질을 결정 셰이더 재질로 바꾼다', () => {
     const meshOf = (bird: ReturnType<typeof createBird>) => {
       const meshes: Mesh[] = [];
