@@ -108,3 +108,12 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 - 공개 데모에 실제 DB 접속 정보·유료 API 키·로컬 `.env` 값을 넣지 않고, 데모 모드가 꺼지면 원래 동작이 그대로여야 합니다.
 - 병합 뒤 릴리스·백업·보관함 기록·프로필 README 갱신은 7절을 따릅니다.
 - 다른 세션에 보내는 공지는 ryushin01 그룹 세션에만 보냅니다.
+
+## 10. 결정·WBS
+
+- 질문·답·결정 전문은 [`docs/DECISIONS.md`](docs/DECISIONS.md)에 남기고, 핵심 결정만 아래에 한 줄로 더합니다.
+- 작업 분해는 파트별 [`docs/wbs/`](docs/wbs/README.md)에 씁니다.
+
+### 결정
+
+- 아직 없음
