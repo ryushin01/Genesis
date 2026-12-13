@@ -58,6 +58,8 @@
 
 ### 불사조 모델 바꾸기
 
+가장 쉬운 방법은 glTF 파일을 `public/models/custom/phoenix.glb`(또는 `.gltf`)로 넣는 것입니다. 코드를 고치지 않아도 크기·위치를 맞춰 바로 쓰고, 읽지 못하면 기본 모델로 대체합니다. 결정 깃털·작은 깃털·로고도 같은 폴더에서 바꿉니다. 자세한 규칙은 [3D 모델 교체하기](CUSTOM_MODELS.md)를 봅니다. 회전·클립 이름까지 정해 기본 모델 자체를 바꾸려면 아래 순서를 따릅니다.
+
 1. 모델을 glTF 바이너리로 `public/models/`에 넣습니다(뼈대 애니메이션 포함, `gltf-transform meshopt`로 압축 권장).
 2. `config/phoenix.config.ts`의 `PHOENIX_MODELS`에 항목을 더합니다: `url`, `wingspan`(레퍼런스 모델은 3.76), `rotation`(머리가 +z, 날개가 x축이 되게), `offset`, `clips`(비행·첫 장면·활공 클립 이름, 없으면 비행 클립을 씀), `hiddenMeshes`. 재질은 진홍 결정 셰이더 하나입니다(면 노멀을 화면 미분으로 만들므로 노멀·UV가 없어도 됨). 텍스처를 그대로 쓰는 재질과 성긴 클립 다듬기(`smoothClip.ts`)는 1.5.4에서 덜어냈고, 필요하면 태그 `v1.5.3`의 `lib/scene/bird.ts`·`smoothClip.ts`에서 되살립니다.
 3. `PHOENIX_MODEL`을 그 항목으로 바꾸고, 라이선스 원문과 README '출처' 표를 고칩니다.

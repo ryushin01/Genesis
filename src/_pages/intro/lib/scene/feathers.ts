@@ -31,6 +31,8 @@ export function extractFeather(root: Object3D, prefix: string) {
     const mesh = object as Mesh;
     if (!mesh.isMesh || !mesh.name.startsWith(prefix)) return;
     const position = mesh.geometry.getAttribute('position');
+    // glTF에는 노멀이 없을 수도 있습니다(교체 모델). 그때는 면에서 계산합니다. 원본은 뽑은 뒤 버리므로 고쳐도 됩니다.
+    if (!mesh.geometry.hasAttribute('normal')) mesh.geometry.computeVertexNormals();
     const normal = mesh.geometry.getAttribute('normal');
     const index = mesh.geometry.getIndex();
     const offset = positions.length / 3;
@@ -98,7 +100,14 @@ export function createFeathers(gltf: GLTF, options: { count: number; uTime: { va
     depthTest: false,
     side: DoubleSide,
   });
-  const shapes = [extractFeather(gltf.scene, 'feather_a'), extractFeather(gltf.scene, 'feather_b')];
+  // 기본 모델은 두 모양(feather_a, feather_b)을 갖습니다. 그 이름이 없는 교체 모델은 모든 메시를 한 모양으로 두 묶음에 씁니다(빈 접두사는 모든 이름과 맞음).
+  let named = false;
+  gltf.scene.traverse((object) => {
+    if (object.name.startsWith('feather_a')) named = true;
+  });
+  const shapes = named
+    ? [extractFeather(gltf.scene, 'feather_a'), extractFeather(gltf.scene, 'feather_b')]
+    : [extractFeather(gltf.scene, ''), extractFeather(gltf.scene, '')];
   // 원본 모델은 그리지 않으므로 모양만 뽑아낸 뒤 바로 놓아 줍니다.
   disposeObject(gltf.scene);
 
