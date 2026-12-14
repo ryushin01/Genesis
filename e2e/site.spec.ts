@@ -95,6 +95,29 @@ test.describe('인트로', () => {
     await expect
       .poll(() => page.getByText('우주적 규모로 확대되고,').evaluate((el) => getComputedStyle(el.closest('div')!).opacity))
       .toBe('1');
+    // 고른 장이 주소에 남고, 목록은 지금 장 하나만 aria-current로 알립니다.
+    await expect(page).toHaveURL(/#chapter-cosmos$/);
+    // 목록은 닫혀 있어(popover) 역할로는 찾지 못하므로 id로 찾습니다.
+    await expect(page.locator('#intro-chapters a[aria-current]')).toHaveText(['cosmos']);
+  });
+
+  test('장 주소로 열면 그 장의 글이 보이는 자리에서 시작하고, 스크롤하면 주소가 지금 장을 따라간다', async ({ page }) => {
+    await page.route('**/models/**', (route) => route.abort());
+    await page.goto('/#chapter-war');
+    await expect.poll(() => page.locator('[data-motion="on"]').count()).toBe(1);
+    // 브라우저 기본 동작(장의 맨 위)에서는 글이 아직 투명합니다. 글이 다 보이는 자리로 옮겨져 있어야 합니다.
+    await expect(page.getByText('SF 전쟁으로 이어진다.')).toBeInViewport();
+    await expect
+      .poll(() => page.getByText('SF 전쟁으로 이어진다.').evaluate((el) => getComputedStyle(el.closest('div')!).opacity))
+      .toBe('1');
+    await expect(page.getByRole('button', { name: /장 바로가기/ })).toContainText('war');
+
+    // 맨 위로 올리면 표제 장이고, 주소는 #이 없는 원래 주소로 돌아옵니다. 기록은 쌓이지 않습니다.
+    const entries = await page.evaluate(() => history.length);
+    await page.evaluate(() => window.scrollTo({ top: 0 }));
+    await expect(page.getByRole('button', { name: /장 바로가기/ })).toContainText('Prologue');
+    await expect(page).toHaveURL(/\/$/);
+    expect(await page.evaluate(() => history.length)).toBe(entries);
   });
 
   test('인트로와 메인을 오가도 WebGL 컨텍스트와 그리기 루프가 남지 않는다', async ({ page, isMobile }) => {
