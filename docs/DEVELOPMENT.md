@@ -187,7 +187,7 @@ WebGL 장면(`createPhoenixScene.ts`, `lib/scene/*`의 일부)은 jsdom에서 �
 CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 `pnpm check --only static`으로 한 번 빌드해 결과(`out`, `public/storybook`)를 올리면, `e2e`·`visual`·`budget`(크기·Lighthouse) 작업이 그것을 받아 나란히 돕니다. 필수 검사는 이들을 모으는 `check` 작업입니다.
 
 - 캐시: pnpm 저장소(`setup-node`), Playwright 브라우저(`~/.cache/ms-playwright`, Playwright 버전마다. 있으면 시스템 라이브러리만 설치), `.next/cache`(잠금 파일·소스 해시). 토큰이 필요한 원격 캐시는 쓰지 않습니다.
-- 같은 PR에 새로 푸시하면 이전 실행을 취소합니다(`concurrency`). 문서(`*.md`, `docs/`)만 바뀌면 `changes` 작업이 나머지를 건너뛰고 `check`는 통과합니다.
+- 같은 PR에 새로 푸시하면 이전 실행을 취소합니다(`concurrency`). 문서(`*.md`, `docs/`)만 바뀌면 `changes` 작업이 무거운 검사를 건너뛰고 `format` 작업이 서식(`pnpm format:check`)만 본 뒤 `check`가 통과합니다.
 - 실패했을 때만 작업마다 `reports-*` 결과물(Playwright HTML 리포트·차이 이미지·트레이스, 커버리지, Lighthouse)을 올리고 7일 보관합니다.
 
 ## 디자인 시스템(Storybook) 배포
