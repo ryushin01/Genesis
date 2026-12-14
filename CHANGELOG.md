@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.0 - 2026-12-14
+
+인트로의 장을 주소로 열고 공유할 수 있게 했습니다.
+
+- 기능: 장 주소(`/#chapter-many`·`#chapter-entangle`·`#chapter-cosmos`·`#chapter-war`·`#chapter-zero`)로 열면 그 장의 글이 다 보이는 자리에서 시작함. 전에는 브라우저가 장의 맨 위로만 옮겨 글이 아직 투명했음
+- 기능: 스크롤하거나 장 바로가기로 장이 바뀌면 주소가 지금 장을 따라감(`history.replaceState`라 뒤로 가기 기록은 쌓이지 않고, 표제 장은 `#` 없는 원래 주소). 새로 고치거나 주소를 공유하면 같은 장에서 시작함
+- 접근성: 장 바로가기 목록에서 지금 지나는 장을 `aria-current="location"`과 밑줄로 알림
+- 개발: 장의 스크롤 위치 계산을 순수 함수 `chapterScrollTop`(`model/reveal.ts`)으로 빼 장 바로가기와 장 주소가 함께 씀
+- 테스트: 단위 2개(`reveal.test.ts`), 컴포넌트 3개(`IntroExperience.test.tsx`), E2E 1개 추가·1개 보강(`e2e/site.spec.ts`)
+- 문서: ROADMAP 완료 목록에 1.7.0·1.8.0을 더함
+- 크기(gzip): 첫 화면 JS 인트로 149.64 → 149.86 kB(예산 155), 메인 145.99 kB·장면 185.57 kB 그대로, CSS 6.44 → 6.48 kB(예산 8)
+
 ## 1.7.0 - 2026-12-13
 
 - 추가: 3D 모델 교체 폴더 `public/models/custom/`. `phoenix`·`crystal-feather`·`feathers`·`logo` 이름의 `.glb`·`.gltf`를 넣으면 목록을 고치지 않아도 개발 서버는 새로 고칠 때, 배포본은 다음 빌드 때 그 모델을 씀(서버 컴포넌트 `IntroPage`가 폴더를 읽어 장면에 넘김). 교체한 불사조를 미리 받음
