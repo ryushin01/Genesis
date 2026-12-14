@@ -26,7 +26,7 @@ import { colors, fonts, fontSizes, space } from '@/shared/ui/tokens.stylex';
 import type { PhoenixScene } from '../lib/createPhoenixScene';
 import { CHAPTERS, FINALE_LENGTH, HERO_LENGTH } from '../model/chapters';
 import type { CustomModelUrls } from '../model/customModels';
-import { chapterReveal, stickyProgress } from '../model/reveal';
+import { chapterReveal, chapterScrollTop, stickyProgress } from '../model/reveal';
 
 // 여러 스타일이 함께 쓰는 미디어 쿼리와 길이. clamp(최소, 기준, 최대)는 화면 너비에 따라 변하되 범위를 넘지 않는 값입니다.
 const REDUCED_MOTION = '@media (prefers-reduced-motion: reduce)';
@@ -414,8 +414,10 @@ const styles = stylex.create({
     minHeight: space.tap,
     padding: '0 18px',
     borderRadius: '999px',
-    textDecoration: 'none',
     backgroundColor: { default: null, ':hover': 'rgb(255 255 255 / 0.16)' },
+    // 지금 지나는 장은 밑줄로도 알립니다(색에만 기대지 않음).
+    textDecorationLine: { default: 'none', ':is([aria-current])': 'underline' },
+    textUnderlineOffset: '6px',
   },
   // 마우스를 따라오는 원. 기본 커서는 그대로 두고 꾸밈으로 얹습니다.
   cursor: {
@@ -469,6 +471,29 @@ function readScrollProgress() {
 }
 
 /**
+ * 장(section)의 글이 다 보이는 자리로 문서를 옮깁니다. 장 바로가기와 장 주소(/#chapter-war)가 함께 씁니다.
+ * 장이 아닌 요소(본문 바로가기의 대상 등)면 아무것도 하지 않습니다.
+ */
+function scrollToChapter(section: HTMLElement) {
+  const index = CHAPTER_NAV.findIndex((chapter) => `chapter-${chapter.id}` === section.id);
+  if (index < 0) return;
+  window.scrollTo({
+    top: chapterScrollTop(index, CHAPTER_NAV.length, section.offsetTop, section.offsetHeight, window.innerHeight),
+  });
+}
+
+/**
+ * 지금 장을 주소(#chapter-…)에 남깁니다. 그 주소를 공유하거나 새로 고치면 같은 장에서 시작합니다.
+ * 기록을 쌓지 않고 바꿔(replaceState) 뒤로 가기가 장마다 멈추지 않게 하고, 표제 장은 #이 없는 원래 주소로 둡니다.
+ */
+function rememberChapter(sectionId: string) {
+  const hash = sectionId === `chapter-${CHAPTER_NAV[0]?.id}` ? '' : `#${sectionId}`;
+  // 같은 주소를 다시 쓰지 않습니다(Safari는 replaceState 횟수를 제한합니다).
+  if (window.location.hash === hash) return;
+  window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${hash}`);
+}
+
+/**
  * 마우스를 따라오는 원을 움직이는 ref 콜백.
  *
  * ref에는 useRef로 만든 객체 말고 함수도 줄 수 있습니다. 요소가 화면에 붙을 때 그 요소를 인수로 불리고,
@@ -517,6 +542,8 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
   const sceneRef = useRef<PhoenixScene | null>(null);
   const chipRef = useRef<HTMLSpanElement>(null);
   const chapterListRef = useRef<HTMLElement>(null);
+  // 주소의 장으로 옮기는 일을 이미 했는지. 화면에 보이지 않는 값이라 ref에 둡니다.
+  const hashHandled = useRef(false);
   // 상태: 바뀌면 화면을 다시 그리는 값. [지금 값, 바꾸는 함수] 쌍을 구조 분해로 받습니다.
   const [load, setLoad] = useState(LOADING);
   const [paused, setPaused] = useState(false);
@@ -564,7 +591,15 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
         // 화면 가운데를 지나는 장의 이름을 칩에 씁니다. 상태 대신 textContent를 직접 고쳐 다시 그리지 않습니다.
         if (chipRef.current && rect.top <= viewport / 2 && rect.bottom > viewport / 2) {
           const name = section.dataset.name ?? '';
-          if (chipRef.current.textContent !== name) chipRef.current.textContent = name;
+          if (chipRef.current.textContent !== name) {
+            chipRef.current.textContent = name;
+            // 장이 바뀐 순간에만: 목록에서 지금 장을 알리고(aria-current), 주소에도 남깁니다.
+            chapterListRef.current?.querySelectorAll('a').forEach((link) => {
+              if (link.hash === `#${section.id}`) link.setAttribute('aria-current', 'location');
+              else link.removeAttribute('aria-current');
+            });
+            rememberChapter(section.id);
+          }
         }
       });
     };
@@ -574,6 +609,13 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
       if (frame === 0) frame = requestAnimationFrame(update);
     };
 
+    // 장 주소(/#chapter-war)로 열었으면 그 장의 글이 보이는 자리로 옮깁니다. 브라우저는 장의 맨 위로만 옮기는데,
+    // 거기서는 아직 글이 나타나지 않습니다. 페이지를 연 뒤 한 번만 합니다(동작 줄이기를 껐다 켜도 다시 옮기지 않음).
+    if (!hashHandled.current) {
+      hashHandled.current = true;
+      const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+      if (target) scrollToChapter(target);
+    }
     // 처음 한 번은 바로 맞춥니다(새로 고침으로 중간에서 시작할 수도 있음).
     update();
     // signal을 넘겨 두면 정리할 때 abort() 한 번으로 리스너가 모두 떨어집니다(removeEventListener를 짝지어 적지 않아도 됨).
@@ -685,9 +727,9 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
     if (!section) return;
     // 링크의 기본 동작(장의 맨 위로 이동)을 막고 직접 옮깁니다. 장의 맨 위에서는 아직 글이 나타나지 않습니다.
     event.preventDefault();
-    const index = CHAPTER_NAV.findIndex((chapter) => `chapter-${chapter.id}` === section.id);
-    const ratio = index === 0 ? 0 : index === CHAPTER_NAV.length - 1 ? 1 : 0.5;
-    window.scrollTo({ top: section.offsetTop + (section.offsetHeight - window.innerHeight) * ratio });
+    scrollToChapter(section);
+    // 고른 장을 주소에 남깁니다(공유·새로 고침용).
+    rememberChapter(section.id);
     // 목록을 닫습니다. 테스트 환경(jsdom)처럼 Popover를 모르는 곳에서는 건너뜁니다.
     chapterListRef.current?.hidePopover?.();
   };
@@ -767,10 +809,12 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
           </button>
           <nav ref={chapterListRef} id="intro-chapters" popover="auto" aria-label="장 바로가기" {...stylex.props(styles.chapterList)}>
             <ol>
-              {CHAPTER_NAV.map((chapter) => (
+              {CHAPTER_NAV.map((chapter, index) => (
                 <li key={chapter.id}>
+                  {/* aria-current: 처음에는 표제 장이고, 그 뒤로는 스크롤 이펙트가 칩 글자와 함께 직접 옮깁니다(다시 그리지 않음). */}
                   <a
                     href={`#chapter-${chapter.id}`}
+                    aria-current={index === 0 ? 'location' : undefined}
                     lang="en"
                     onClick={goToChapter}
                     {...stylex.props(styles.chapterLink, styles.focusRing)}

@@ -176,6 +176,37 @@ describe('IntroExperience', () => {
     expect(window.scrollTo).toHaveBeenCalledWith({ top: expect.any(Number) });
   });
 
+  it('장을 고르면 주소에 그 장을 남겨, 그 주소로 같은 장을 다시 열 수 있다', async () => {
+    stubReducedMotion(false);
+    const user = userEvent.setup();
+    const { unmount } = render(<IntroExperience />);
+    await user.click(screen.getByRole('link', { name: 'war', hidden: true }));
+    // 기록을 쌓지 않고(뒤로 가기가 장마다 멈추지 않게) 주소만 바꿉니다.
+    expect(window.location.hash).toBe('#chapter-war');
+    unmount();
+
+    // 장 주소로 열면 그 장의 글이 보이는 자리로 한 번 옮기고, 목록에서 지금 장을 알립니다.
+    vi.mocked(window.scrollTo).mockClear();
+    render(<IntroExperience />);
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: expect.any(Number) });
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('주소에 장이 없거나 모르는 장이면 스크롤을 옮기지 않는다', () => {
+    stubReducedMotion(false);
+    window.history.replaceState(null, '', '#chapter-nowhere');
+    render(<IntroExperience />);
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('장 목록에서 지금 지나는 장을 aria-current로 알린다', () => {
+    stubReducedMotion(false);
+    render(<IntroExperience />);
+    const current = Array.from(screen.getByRole('navigation', { hidden: true }).querySelectorAll('a[aria-current]'));
+    expect(current.map((link) => link.textContent)).toEqual(['Prologue']);
+  });
+
   it('동작 줄이기에서는 장이 짧아 장 바로가기를 두지 않는다', () => {
     stubReducedMotion(true);
     render(<IntroExperience />);
