@@ -15,6 +15,14 @@ describe('SiteMenu', () => {
     });
   });
 
+  // 대표 지정(#89): 화면 글자는 '• Menu •'(점은 꾸밈), 낭독기가 읽는 이름은 'Menu'만입니다.
+  it('메뉴 버튼은 앞뒤에 점을 두고, 이름은 Menu로만 읽힌다', () => {
+    render(<SiteMenu />);
+    const trigger = screen.getByRole('button', { name: 'Menu' });
+    // 점과 글자 사이 간격은 CSS(gap)로 주므로 글자 사이 공백은 따지지 않습니다.
+    expect(trigger).toHaveTextContent(/^•\s*Menu\s*•$/);
+  });
+
   it('메뉴를 열고 닫는다', async () => {
     const user = userEvent.setup();
     render(<SiteMenu />);

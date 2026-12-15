@@ -45,9 +45,6 @@ const styles = stylex.create({
     outline: { default: null, ':focus-visible': `${space.focusRing} solid ${colors.background}` },
     outlineOffset: { default: null, ':focus-visible': '3px' },
   },
-  dots: {
-    letterSpacing: '0.1em',
-  },
   /* 메뉴 대화상자. 브라우저 기본 모양(가운데 작은 상자)을 지우고 화면 전체를 덮습니다. */
   dialog: {
     width: '100%',
@@ -152,11 +149,10 @@ export function SiteMenu() {
       {/* aria-haspopup="dialog": 이 버튼이 대화상자를 연다는 것을 화면 낭독기에 알립니다. */}
       {/* showModal(): 뒤 화면을 막는 "모달"로 엽니다(show()는 막지 않는 일반 대화상자). */}
       <button type="button" {...stylex.props(styles.trigger)} aria-haspopup="dialog" onClick={() => dialogRef.current?.showModal()}>
+        {/* 앞뒤 점은 꾸밈이라 낭독기에 읽히지 않게 숨깁니다(aria-hidden). 점과 글자 사이는 버튼의 gap(18px)으로 양쪽이 같습니다. */}
+        <span aria-hidden="true">•</span>
         <span lang="en">Menu</span>
-        {/* 점 두 개는 꾸밈이라 낭독기에 읽히지 않게 숨깁니다(aria-hidden). */}
-        <span {...stylex.props(styles.dots)} aria-hidden="true">
-          ••
-        </span>
+        <span aria-hidden="true">•</span>
       </button>
 
       {/* aria-label: 화면에 제목 글자가 없는 대화상자에 낭독기가 읽을 이름을 줍니다. 메뉴는 검은 바탕이라 반전 테마를 붙입니다. */}
