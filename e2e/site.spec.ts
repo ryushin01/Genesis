@@ -82,6 +82,47 @@ test.describe('인트로', () => {
     await expectEnterClearOfChapterChip(page);
   });
 
+  test('결말 장의 메인으로 가는 버튼 글자는 흰 바탕 위 검은색(#000000)이다', async ({ page }) => {
+    // 색만 보는 검사라 장면 모델은 받지 않습니다(GPU 없는 CI에서 느려지지 않게).
+    await page.route('**/models/**', (route) => route.abort());
+    await page.goto('/');
+    const enter = page.getByRole('link', { name: '메인으로 들어가기' });
+    // 대표 지정 색(#85): 흰 바탕(#fff)과 대비 21:1.
+    await expect(enter).toHaveCSS('color', 'rgb(0, 0, 0)');
+    await expect(enter).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  });
+
+  test('결말 장의 메인으로 가는 버튼은 마우스를 올리거나 초점을 받아도 글자가 검은색이고 커짐·초점 외곽선은 그대로다', async ({ page }) => {
+    // QA 수용 기준 AC2(#85): 글자색만 바꾸고 hover(살짝 커짐)·초점 외곽선은 그대로여야 합니다. 장면 모델은 받지 않습니다.
+    await page.route('**/models/**', (route) => route.abort());
+    await page.goto('/');
+    await expect.poll(() => page.locator('[data-motion="on"]').count()).toBe(1);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const enter = page.getByRole('link', { name: '메인으로 들어가기' });
+    await expect(enter).toBeInViewport();
+
+    // 마우스를 올리면 scale(1.04)로 커집니다(계산값은 matrix(1.04, 0, 0, 1.04, …)).
+    await enter.hover();
+    await expect(enter).toHaveCSS('transform', /^matrix\(1\.04, 0, 0, 1\.04/);
+    await expect(enter).toHaveCSS('color', 'rgb(0, 0, 0)');
+
+    // 마우스를 치우고 초점을 주면 실선 외곽선이 보입니다(:focus-visible).
+    await page.mouse.move(0, 0);
+    await enter.focus();
+    await expect(enter).toHaveCSS('outline-style', 'solid');
+    await expect(enter).toHaveCSS('color', 'rgb(0, 0, 0)');
+  });
+
+  test('동작 줄이기에서도 결말 장의 메인으로 가는 버튼 글자는 검은색이고 전환 효과가 없다', async ({ page }) => {
+    // QA 수용 기준 AC2(#85): 동작 줄이기에서는 전환(transition) 없이 바로 바뀌는 동작이 그대로여야 합니다.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('[data-motion="off"]')).toBeVisible();
+    const enter = page.getByRole('link', { name: '메인으로 들어가기' });
+    await expect(enter).toHaveCSS('color', 'rgb(0, 0, 0)');
+    await expect(enter).toHaveCSS('transition-duration', '0s');
+  });
+
   // 가장 작은 폰(320×568), 좁은 화면 기준(640px) 바로 위 폭, 가로로 눕힌 폰에서도 겹치지 않아야 합니다.
   // 두 프로젝트 기본 크기(1440×900, Pixel 7) 밖이라 따로 봅니다. 건너뜀을 늘리지 않게 두 프로젝트에서 모두 돕니다.
   for (const viewport of [
