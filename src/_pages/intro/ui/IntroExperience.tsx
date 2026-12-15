@@ -283,7 +283,8 @@ const styles = stylex.create({
     padding: '0 34px',
     borderRadius: '999px',
     backgroundColor: '#fff',
-    color: colors.primary,
+    // 흰 바탕 위 검은 글자(대표 지정 #85, 대비 21:1). 테마가 덮어쓰는 토큰 대신 값을 직접 씁니다.
+    color: '#000000',
     fontSize: '18px',
     fontWeight: 700,
     textDecoration: 'none',
