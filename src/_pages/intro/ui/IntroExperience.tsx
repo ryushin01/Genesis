@@ -246,7 +246,7 @@ const styles = stylex.create({
     fontSize: 'clamp(5rem, 15vw, 14rem)',
     lineHeight: 0.95,
   },
-  // 서사 문장. 한글은 우아한 세리프, 문장 속 영문(SF)은 Cormorant Unicase로 그려집니다.
+  // 서사 문장. 한글은 우아한 세리프, 문장에 영문이 섞이면 Cormorant Unicase로 그려집니다.
   line: {
     marginTop: '0.4em',
     fontFamily: fonts.display,
