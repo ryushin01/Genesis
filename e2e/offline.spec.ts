@@ -106,7 +106,8 @@ async function expectEveryChapter(page: Page, { timeout = 5_000 } = {}) {
   // CI에는 GPU가 없어 장면이 느리게 그려집니다.
   await expect.poll(() => shownOpacity(enter), { timeout: 30_000 }).toBeGreaterThan(0.95);
   await expect(enter).toHaveAttribute('href', '/main');
-  await expect(story.getByRole('link', { name: '3D 모델·아이콘 출처 (README)' })).toBeVisible();
+  // 출처는 README에만 모으므로(#83) 인트로 끝에는 출처 링크가 없습니다.
+  await expect(story.getByRole('link', { name: /출처/ })).toHaveCount(0);
 }
 
 /**

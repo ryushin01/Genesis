@@ -74,11 +74,8 @@ describe('IntroExperience', () => {
     expect(link).toHaveAttribute('href', '/main');
     const toMain = screen.getAllByRole('link').filter((a) => a.getAttribute('href') === '/main');
     expect(toMain).toHaveLength(1);
-    // 3D 모델·아이콘 출처는 화면이 아니라 README에 있고, 여기서는 그곳으로 잇습니다.
-    expect(screen.getByRole('link', { name: '3D 모델·아이콘 출처 (README)' })).toHaveAttribute(
-      'href',
-      'https://github.com/ryushin01/Genesis#출처',
-    );
+    // 3D 모델·아이콘 출처는 README에만 모으므로(#83) 인트로 끝에는 출처 링크를 두지 않습니다.
+    expect(screen.queryByRole('link', { name: /출처/ })).toBeNull();
     const headings = screen.getAllByRole('heading');
     expect(headings.at(-1)?.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });

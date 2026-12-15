@@ -18,7 +18,6 @@ import * as stylex from '@stylexjs/stylex';
 import Link from 'next/link';
 // useEffect(그린 뒤 할 일), useEffectEvent(이펙트 안에서 부르는, 항상 최신 값을 읽는 함수), useRef(DOM·값 붙잡기), useState(상태).
 import { type MouseEvent, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { SOURCES_URL } from '@/shared/config';
 import { useReducedMotion } from '@/shared/lib';
 import { introTheme, VisuallyHidden } from '@/shared/ui';
 import { colors, fonts, fontSizes, space } from '@/shared/ui/tokens.stylex';
@@ -259,7 +258,7 @@ const styles = stylex.create({
   lineBreak: {
     display: 'block',
   },
-  // 결말 장: 제목·버튼·출처를 아래쪽에 모읍니다.
+  // 결말 장: 제목·버튼을 아래쪽에 모읍니다.
   finale: {
     alignContent: 'end',
     paddingBottom: 'clamp(56px, 7vh, 88px)',
@@ -296,16 +295,6 @@ const styles = stylex.create({
   focusRing: {
     outline: { default: null, ':focus-visible': `${space.focusRing} solid ${colors.foreground}` },
     outlineOffset: { default: null, ':focus-visible': '4px' },
-  },
-  credit: {
-    fontSize: fontSizes.caption,
-    textShadow: '0 1px 8px rgb(0 0 0 / 0.9)',
-  },
-  // 출처 링크. 작은 글자라도 누르기 쉬운 높이(24px 이상)가 되도록 위아래 여백을 줍니다.
-  creditLink: {
-    display: 'inline-block',
-    paddingBlock: '4px',
-    textUnderlineOffset: '0.2em',
   },
   // 왼쪽 아래 정지 버튼.
   pause: {
@@ -879,11 +868,6 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
             <Link href="/main" {...stylex.props(styles.enter, styles.focusRing, revealed)} onFocus={showFinale} onClick={leave}>
               메인으로 들어가기
             </Link>
-            <p {...stylex.props(styles.credit, revealed)}>
-              <a href={SOURCES_URL} {...stylex.props(styles.creditLink)}>
-                3D 모델·아이콘 출처 (README)
-              </a>
-            </p>
           </div>
         </section>
       </main>
