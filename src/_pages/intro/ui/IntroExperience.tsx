@@ -261,7 +261,9 @@ const styles = stylex.create({
   // 결말 장: 제목·버튼을 아래쪽에 모읍니다.
   finale: {
     alignContent: 'end',
-    paddingBottom: 'clamp(56px, 7vh, 88px)',
+    // 좁은 화면에서는 오른쪽 아래에 고정된 장 바로가기 칩(바닥에서 약 78px까지)과 버튼이 겹치지 않게,
+    // 칩 위로 약 50px 띄웁니다(출처 문단이 있던 때와 같은 간격).
+    paddingBottom: { default: 'clamp(56px, 7vh, 88px)', [NARROW]: '128px' },
     justifyItems: 'center',
     rowGap: 'clamp(28px, 5vh, 48px)',
     textAlign: 'center',
