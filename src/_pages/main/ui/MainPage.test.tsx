@@ -46,4 +46,10 @@ describe('MainPage', () => {
     expect(footer).toHaveTextContent('© 2026 project zero');
     expect(within(footer).queryAllByRole('link')).toHaveLength(0);
   });
+
+  it('바닥글 저작권 표시는 정확히 "© 2026 project zero"이다', () => {
+    render(<MainPage />);
+    // toHaveTextContent는 일부만 맞아도 통과하므로, 앞뒤에 다른 글자(예: 예전 한글 이름)가 남지 않았는지 처음부터 끝까지 맞춰 봅니다(#91).
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/^© 2026 project zero$/);
+  });
 });
