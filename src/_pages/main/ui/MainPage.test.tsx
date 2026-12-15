@@ -43,7 +43,13 @@ describe('MainPage', () => {
     render(<MainPage />);
     const footer = screen.getByRole('contentinfo');
     // 출처는 README 출처 표에만 모으고(1.8.2와 같은 방식), Storybook은 README의 링크로 들어갑니다(#87).
-    expect(footer).toHaveTextContent('© 2026 프로젝트 제로');
+    expect(footer).toHaveTextContent('© 2026 project zero');
     expect(within(footer).queryAllByRole('link')).toHaveLength(0);
+  });
+
+  it('바닥글 저작권 표시는 정확히 "© 2026 project zero"이다', () => {
+    render(<MainPage />);
+    // toHaveTextContent는 일부만 맞아도 통과하므로, 앞뒤에 다른 글자(예: 예전 한글 이름)가 남지 않았는지 처음부터 끝까지 맞춰 봅니다(#91).
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(/^© 2026 project zero$/);
   });
 });
