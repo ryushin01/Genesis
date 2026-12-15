@@ -14,7 +14,7 @@ import Link from 'next/link';
 // Fragment: 화면에 요소를 더하지 않고 여러 자식을 묶습니다. <>…</>와 같지만 key를 줄 수 있습니다.
 import { Fragment } from 'react';
 import { SiteMenu } from './SiteMenu';
-import { SHOW_ARCHIVE, SITE_DESCRIPTION, SOURCES_URL } from '@/shared/config';
+import { SHOW_ARCHIVE, SITE_DESCRIPTION } from '@/shared/config';
 import { invertedTheme, paperTheme, VisuallyHidden } from '@/shared/ui';
 import { colors, fonts, fontSizes, space } from '@/shared/ui/tokens.stylex';
 
@@ -456,12 +456,6 @@ const styles = stylex.create({
   },
 });
 
-/**
- * 앱과 함께 배포한 Storybook의 주소.
- * 개발 서버에는 빌드한 Storybook이 없어 Storybook 개발 서버(6006)로 보냅니다. process.env.NODE_ENV는 빌드할 때 글자로 바뀝니다.
- */
-const STORYBOOK_URL = process.env.NODE_ENV === 'development' ? 'http://localhost:6006' : '/storybook/index.html';
-
 // 이 화면의 <title>(틀과 합쳐져 "메인 | 프로젝트 제로")과 설명, 대표 주소(canonical).
 export const metadata: Metadata = {
   title: '메인',
@@ -698,11 +692,8 @@ export function MainPage() {
       </main>
 
       <footer {...stylex.props(styles.footer)}>
-        {/* {' '}: JSX는 줄 끝의 공백을 지우므로, 줄이 바뀌는 자리에 띄어쓰기가 필요하면 이렇게 적습니다. */}
-        <small>
-          © 2026 프로젝트 제로 · <a href={SOURCES_URL}>3D 모델·글꼴·아이콘 출처 (README)</a> ·{' '}
-          <a href={STORYBOOK_URL}>디자인 시스템(Storybook)</a>
-        </small>
+        {/* 출처는 README 출처 표에, Storybook은 README의 링크에 모으고 화면에는 저작권 표시만 둡니다(#87). */}
+        <small>© 2026 프로젝트 제로</small>
       </footer>
     </>
   );

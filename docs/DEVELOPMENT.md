@@ -86,7 +86,7 @@
 ## 디자인 기준
 
 - 인트로는 프라이머리 `#8B0000`을 중심으로 한 적색 계열입니다. 메인은 흑백만 씁니다.
-- 3D 모델: 불사조·비행 타임라인·결정 깃털은 레퍼런스 storytelling.noomoagency.com의 리소스(사용자 허락)이고, 작은 깃털·로고는 CC BY 4.0입니다(“Feathers” by victorberdugo1, “Phoenix Logo” by Suraj-456tyu). 작품명·작가·라이선스와 변경 사항은 README의 '출처' 표에 두고, 메인 바닥글에는 그 표로 가는 링크만 둡니다(인트로 끝의 링크는 1.8.2에서 뺌). 라이선스 원문은 `public/models/*-license.txt`에 둡니다. 표기를 지우지 않습니다.
+- 3D 모델: 불사조·비행 타임라인·결정 깃털은 레퍼런스 storytelling.noomoagency.com의 리소스(사용자 허락)이고, 작은 깃털·로고는 CC BY 4.0입니다(“Feathers” by victorberdugo1, “Phoenix Logo” by Suraj-456tyu). 작품명·작가·라이선스와 변경 사항은 README의 '출처' 표에만 두고 화면에는 링크를 두지 않습니다(인트로 1.8.2, 메인 1.8.4). 라이선스 원문은 `public/models/*-license.txt`에 둡니다. 표기를 지우지 않습니다.
 - 참고 사이트의 모델, 텍스처, 로고, 사진, 유료 글꼴은 저작물이므로 가져오지 않습니다. 예외는 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스뿐이며, 그 사이트의 문구·브랜드(Noomo 로고 등)·소리는 쓰지 않습니다. 글꼴은 OFL 라이선스의 Forum(메인 영문·숫자), Cormorant Unicase(인트로 영문·숫자), JetBrains Mono, 우아한 세리프(한글)를 씁니다. 모두 저장소 파일이며 외부 글꼴 CDN이나 `next/font/google`은 쓰지 않습니다.
 - 한글은 화면에 쓰는 글자만 담은 우아한 세리프 파일을 첫 화면 CSS와 함께 받고, 나머지 글자는 조각으로 나눠 나중에 붙입니다. 문구를 바꾸면 `pnpm fonts`로 다시 만듭니다(빠진 글자는 단위 테스트가 잡음). 예약 글꼴 이름이 있어 줄인 파일의 이름은 GenesisSerif로 바꾸고, 라이선스 원문(`LICENSE.txt`)을 파일 옆에 둡니다.
 - 영문·숫자는 화면마다 다릅니다: 인트로는 Cormorant Unicase(토큰 `fonts.display`, 400·700), 메인은 Forum(토큰 `fonts.sans`, 굵기 하나라 서사 문장은 `font-synthesis-weight: none`으로 가짜 굵게를 막음). 한글은 두 화면 모두 우아한 세리프입니다.
@@ -134,7 +134,7 @@ WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립�
 | 인트로 깃털·로고 모델 실패(데스크톱) | 불사조 장면과 끝 장면은 그대로                                                                                                                                                                                                                    |
 | 인트로 모델 받는 중 → 실패           | 로딩 알림(`role="status"`)과 0%, 실패하면 알림이 비고 정지 버튼 없이 적색 CSS 배경과 모든 장의 글                                                                                                                                                 |
 | 인트로 동작 줄이기                   | 캔버스 없이 정지 장면·결말 이미지와 모든 장의 글                                                                                                                                                                                                  |
-| 메인                                 | 서사·세 개의 흐름 구역의 스크롤 연출 글이 나타나고 끝 문구·바닥글 링크, 메뉴 열기·구역 이동, 인트로로 돌아가기                                                                                                                                    |
+| 메인                                 | 서사·세 개의 흐름 구역의 스크롤 연출 글이 나타나고 끝 문구·바닥글 저작권 표시, 메뉴 열기·구역 이동, 인트로로 돌아가기                                                                                                                             |
 | 404 · 오류 화면                      | 404 상태와 안내·링크. 오류 경계는 정적 사이트에서 일부러 일으킬 수 없어 같은 컴포넌트를 함께 배포한 Storybook(`app-errorpage--default`)으로 엶. 루트 오류 화면(`global-error`)은 시스템 글꼴과 인라인 스타일만 써서 바깥 자료가 없음(단위 테스트) |
 | Storybook                            | 함께 배포한 Storybook의 미리보기가 그려짐                                                                                                                                                                                                         |
 
@@ -193,11 +193,11 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 
 ## 디자인 시스템(Storybook) 배포
 
-`pnpm build`는 Storybook을 먼저 `public/storybook`에 빌드한 뒤 사이트를 빌드합니다. 그래서 사이트와 같은 주소의 `/storybook`에 함께 배포되고, 메인 화면 바닥글의 **디자인 시스템(Storybook)** 링크로 들어갑니다.
+`pnpm build`는 Storybook을 먼저 `public/storybook`에 빌드한 뒤 사이트를 빌드합니다. 그래서 사이트와 같은 주소의 `/storybook`에 함께 배포되고, README 머리의 **디자인 시스템(Storybook)** 링크로 들어갑니다(사이트 화면에는 링크를 두지 않음, 1.8.4).
 
 - `/storybook`은 정적 파일 폴더입니다. 정적 내보내기에서는 `redirects`가 동작하지 않으므로 Pages가 `/storybook/`으로 보내 `index.html`을 내줍니다.
 - `pnpm build-storybook`(앱 빌드가 먼저 부르는 스크립트)으로 빌드할 때는 `public`을 복사하지 않습니다. 같은 주소에서 열리므로 파일은 사이트의 것을 씁니다.
-- 개발 서버(`pnpm dev`)에서는 링크가 Storybook 개발 서버(`http://localhost:6006`)로 갑니다.
+- 개발 중에는 `pnpm storybook`(`http://localhost:6006`)으로 엽니다.
 - Paseo처럼 프로젝트 아이콘을 자동으로 찾는 도구는 `src/`를 보지 않고 `public/`을 하위 폴더까지 뒤지므로, 그대로 두면 `public/storybook/favicon.svg`(Storybook 로고)를 고릅니다. 그래서 `public/` 바로 아래에 사이트 아이콘(`src/app/icon.png`)과 같은 `favicon.png`를 둡니다(사이트는 쓰지 않음). 아이콘을 바꾸면 함께 복사하고, `src/app/public-favicon.test.ts`가 두 파일이 같은지 확인합니다.
 
 ## 품질 예산

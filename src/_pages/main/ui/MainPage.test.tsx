@@ -1,5 +1,5 @@
 // 메인 화면의 컴포넌트 테스트. 제목의 순서, 낭독기가 읽는 문장, 본문 바로가기처럼 "사용자와 보조기기가 받는 것"을 확인합니다.
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { SHOW_ARCHIVE } from '@/shared/config';
 import { MainPage } from './MainPage';
@@ -36,7 +36,14 @@ describe('MainPage', () => {
   it('본문 바로가기를 제공한다', () => {
     render(<MainPage />);
     expect(screen.getByRole('link', { name: '본문 바로가기' })).toHaveAttribute('href', '#content');
-    expect(screen.getByRole('link', { name: '디자인 시스템(Storybook)' })).toHaveAttribute('href', '/storybook/index.html');
     expect(document.getElementById('content')).toBeInTheDocument();
+  });
+
+  it('바닥글에는 저작권 표시만 두고 출처·Storybook 링크는 두지 않는다', () => {
+    render(<MainPage />);
+    const footer = screen.getByRole('contentinfo');
+    // 출처는 README 출처 표에만 모으고(1.8.2와 같은 방식), Storybook은 README의 링크로 들어갑니다(#87).
+    expect(footer).toHaveTextContent('© 2026 프로젝트 제로');
+    expect(within(footer).queryAllByRole('link')).toHaveLength(0);
   });
 });
