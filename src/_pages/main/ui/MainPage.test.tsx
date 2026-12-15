@@ -43,7 +43,7 @@ describe('MainPage', () => {
     render(<MainPage />);
     const footer = screen.getByRole('contentinfo');
     // 출처는 README 출처 표에만 모으고(1.8.2와 같은 방식), Storybook은 README의 링크로 들어갑니다(#87).
-    expect(footer).toHaveTextContent('© 2026 프로젝트 제로');
+    expect(footer).toHaveTextContent('© 2026 project zero');
     expect(within(footer).queryAllByRole('link')).toHaveLength(0);
   });
 });

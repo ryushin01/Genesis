@@ -693,7 +693,7 @@ export function MainPage() {
 
       <footer {...stylex.props(styles.footer)}>
         {/* 출처는 README 출처 표에, Storybook은 README의 링크에 모으고 화면에는 저작권 표시만 둡니다(#87). */}
-        <small>© 2026 프로젝트 제로</small>
+        <small>© 2026 project zero</small>
       </footer>
     </>
   );

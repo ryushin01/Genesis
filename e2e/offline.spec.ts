@@ -233,7 +233,7 @@ test.describe('오프라인: 메인', () => {
     await expect(page.getByText('모든 것은 제로에서 시작된다.')).toBeInViewport();
     await expect(page.getByRole('link', { name: '인트로 다시 보기' }).last()).toBeVisible();
     // 바닥글에는 저작권 표시만 둡니다(출처·Storybook 링크는 README로, #87).
-    await expect(page.getByRole('contentinfo')).toHaveText('© 2026 프로젝트 제로');
+    await expect(page.getByRole('contentinfo')).toHaveText('© 2026 project zero');
     await expectFontsLoaded(page);
     await expectNoViolations(page);
   });
