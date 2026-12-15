@@ -55,6 +55,25 @@ test.describe('인트로', () => {
     await expect(page.getByRole('heading', { level: 1, name: /프로젝트 제로/ })).toBeVisible();
   });
 
+  test('결말 장의 메인으로 가는 버튼은 오른쪽 아래 장 바로가기 버튼과 겹치지 않는다', async ({ page }) => {
+    // 겹친 곳을 누르면 위에 고정된 장 바로가기 버튼이 눌리므로(#83에서 출처 문단을 빼자 모바일에서 겹침), 두 상자가 겹치지 않는지 봅니다.
+    // 배치만 보는 검사라 장면 모델은 받지 않습니다(GPU 없는 CI에서 느려지지 않게).
+    await page.route('**/models/**', (route) => route.abort());
+    await page.goto('/');
+    await expect.poll(() => page.locator('[data-motion="on"]').count()).toBe(1);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const enter = page.getByRole('link', { name: '메인으로 들어가기' });
+    const chip = page.getByRole('button', { name: /장 바로가기/ });
+    await expect(enter).toBeInViewport();
+    await expect(chip).toBeVisible();
+    const a = await enter.boundingBox();
+    const b = await chip.boundingBox();
+    if (!a || !b) throw new Error('버튼 위치를 읽지 못했습니다.');
+    // 두 상자가 가로·세로 모두 겹치면 겹친 것입니다.
+    const overlaps = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    expect(overlaps, `메인으로 들어가기 ${JSON.stringify(a)} · 장 바로가기 ${JSON.stringify(b)}`).toBe(false);
+  });
+
   test('키보드로 버튼에 가면 맨 아래 장면으로 이동한다', async ({ page, isMobile }) => {
     // 모바일 프로젝트(Pixel 7)는 터치 기기라 키보드 조작 검사는 데스크톱 프로젝트에서만 합니다.
     test.skip(isMobile, '키보드 검사는 데스크톱에서만 합니다');
