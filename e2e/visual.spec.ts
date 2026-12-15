@@ -90,6 +90,7 @@ test('인트로 동작 줄이기', async ({ page }) => {
 });
 
 test.describe('인트로 장면 상태(데스크톱)', () => {
+  // 로딩·정지 화면 기준 이미지는 데스크톱(e2e/__screenshots__/desktop)에만 두므로 모바일 프로젝트에서는 이 묶음을 건너뜁니다.
   test.skip(({ isMobile }) => isMobile, '데스크톱에서만 봅니다');
 
   test('로딩 화면', async ({ page }) => {
@@ -193,6 +194,7 @@ test('메인 스크롤 연출(애니메이션 그대로)', async ({ page }) => {
 // WebGL 장면을 띄우는 검사는 맨 끝에 둡니다. 소프트웨어 GL로 장면을 그린 뒤 같은 브라우저에서 다음 화면을 찍으면
 // 가끔 화면을 찍지 못해(Page.captureScreenshot 오류) 다시 돌려야 했습니다.
 test.describe('인트로 장면 준비 뒤(데스크톱)', () => {
+  // WebGL 장면을 소프트웨어 GL로 준비하는 데 오래 걸려(최대 200초) 데스크톱 프로젝트에서만 찍고, 기준 이미지도 데스크톱에만 둡니다.
   test.skip(({ isMobile }) => isMobile, '데스크톱에서만 봅니다');
 
   test('장면 준비 뒤 정지 버튼(캔버스 숨김)', async ({ page }) => {
