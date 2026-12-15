@@ -33,6 +33,7 @@ async function analyzeWhenIdle(page: Page) {
 }
 
 test('Storybook의 모든 스토리에 접근성 위반이 없다', async ({ page, request, isMobile }) => {
+  // 스토리 목록과 axe 결과는 기기 에뮬레이션과 상관없어, 모바일 프로젝트에서 같은 검사를 되풀이하지 않습니다.
   test.skip(isMobile, '스토리는 데스크톱에서 한 번만 봅니다');
   const response = await request.get('/storybook/index.json');
   expect(response.status()).toBe(200);

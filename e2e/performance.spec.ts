@@ -25,6 +25,7 @@ const percentile = (values: number[], p: number) => {
 };
 
 test('3D 인트로: Web Vitals가 좋음 기준 안이고, 스크롤하는 동안 그리기가 멈추지 않는다', async ({ page, isMobile }) => {
+  // 소프트웨어 GL로 그리는 E2E 환경의 모바일 에뮬레이션은 실제 휴대폰 성능을 나타내지 못하므로, 측정은 데스크톱 프로젝트에서만 합니다.
   test.skip(isMobile, '장면을 띄우는 검사는 데스크톱에서만 합니다');
   test.setTimeout(180_000);
   // Playwright는 넣는 스크립트를 함수로 감싸므로, IIFE가 만든 webVitals를 전역에 직접 둡니다.

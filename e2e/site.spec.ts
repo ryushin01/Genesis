@@ -56,6 +56,7 @@ test.describe('인트로', () => {
   });
 
   test('키보드로 버튼에 가면 맨 아래 장면으로 이동한다', async ({ page, isMobile }) => {
+    // 모바일 프로젝트(Pixel 7)는 터치 기기라 키보드 조작 검사는 데스크톱 프로젝트에서만 합니다.
     test.skip(isMobile, '키보드 검사는 데스크톱에서만 합니다');
     // 스크롤만 보는 검사라 장면은 띄우지 않습니다. GPU 없는 CI에서는 장면을 만드는 동안 메인 스레드가 몇 초씩 막혀
     // 확인 호출이 늦어지고 시간을 넘기곤 했습니다(스크롤은 초점 직후 바로 맨 아래에 닿음).
@@ -119,6 +120,7 @@ test.describe('인트로', () => {
   });
 
   test('인트로와 메인을 오가도 WebGL 컨텍스트와 그리기 루프가 남지 않는다', async ({ page, isMobile }) => {
+    // 장면을 여러 번 만들고 지우면 소프트웨어 GL에서 오래 걸려, WebGL 정리 확인은 데스크톱 프로젝트에서 한 번만 합니다.
     test.skip(isMobile, '장면을 여러 번 만드는 검사는 데스크톱에서만 합니다');
     test.setTimeout(180_000);
     // 장면을 소프트웨어로 그리는 CI에서도 프레임이 너무 느려지지 않게 화면을 줄입니다.
@@ -256,6 +258,7 @@ test.describe('운영 준비', () => {
   });
 
   test('보안 헤더와 공유 메타데이터를 보낸다', async ({ page, isMobile }) => {
+    // 응답 헤더와 메타데이터는 기기마다 같으므로 데스크톱 프로젝트에서 한 번만 확인합니다.
     test.skip(isMobile, '응답 헤더와 메타데이터는 화면 크기와 상관없습니다');
     const response = await page.goto('/main');
     const headers = response!.headers();
@@ -276,6 +279,7 @@ test.describe('운영 준비', () => {
 
   // #80: "SF 전쟁"에서 "SF"를 뺀 문구가 화면·검색 설명·공유 미리보기 어디에나 같게 보여야 합니다.
   test('인트로와 메인 어디에도 "SF 전쟁"이 없고, 사이트 설명과 전쟁 아크는 "전쟁"으로 보인다', async ({ page, isMobile }) => {
+    // 문구와 메타데이터는 기기마다 같으므로 데스크톱 프로젝트에서 한 번만 확인합니다.
     test.skip(isMobile, '문구와 메타데이터는 화면 크기와 상관없습니다');
     // 기대 문구는 소스의 상수를 가져오지 않고 그대로 적어, 상수가 바뀌면 이 테스트가 잡게 합니다.
     const description = '다양한 신화관이 얽히고 우주적 규모로 확대되어 전쟁까지 이어지는 대서사시, 소설 프로젝트 제로.';
@@ -293,6 +297,7 @@ test.describe('운영 준비', () => {
   });
 
   test('robots.txt와 sitemap.xml을 내준다', async ({ request, isMobile }) => {
+    // 페이지를 띄우지 않는 파일 요청이라 기기와 상관없어 데스크톱 프로젝트에서 한 번만 확인합니다.
     test.skip(isMobile, '파일 응답은 화면 크기와 상관없습니다');
     const robots = await request.get('/robots.txt');
     expect(robots.status()).toBe(200);
@@ -303,6 +308,7 @@ test.describe('운영 준비', () => {
   });
 
   test('함께 배포한 Storybook은 같은 출처 iframe으로 열린다', async ({ page, isMobile }) => {
+    // Storybook이 같은 출처 iframe으로 열리는지는 기기와 상관없어 데스크톱 프로젝트에서 한 번만 확인합니다.
     test.skip(isMobile, 'Storybook은 데스크톱에서만 확인합니다');
     const response = await page.goto('/storybook/index.html');
     expect(response?.headers()['x-frame-options']).toBe('SAMEORIGIN');

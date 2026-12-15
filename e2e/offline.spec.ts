@@ -143,6 +143,7 @@ async function expectCssBackdrop(page: Page) {
 
 test.describe('오프라인: 인트로', () => {
   test('3D 장면을 띄우고 모든 장과 끝 장면을 보여 주며, 정지 버튼으로 멈춘다', async ({ page, isMobile }) => {
+    // E2E는 GPU 없이 소프트웨어 GL로 장면을 그려 오래 걸리므로(작업자 1개), WebGL 장면은 데스크톱 프로젝트에서 한 번만 띄웁니다.
     test.skip(isMobile, 'WebGL 장면은 데스크톱 한 번만 띄웁니다');
     test.setTimeout(180_000);
     // 장면을 그리는 동안 장을 하나씩 넘기므로, 소프트웨어로 그리는 CI에서도 프레임이 너무 느려지지 않게 화면을 줄입니다(site.spec.ts와 같음).
@@ -161,6 +162,7 @@ test.describe('오프라인: 인트로', () => {
   });
 
   test('깃털·로고 모델을 받지 못해도 장면과 끝 장면을 보여 준다', async ({ page, isMobile }) => {
+    // 위와 같은 까닭(소프트웨어 GL이라 느림)으로 모델 실패 경우의 WebGL 장면도 데스크톱 프로젝트에서만 띄웁니다.
     test.skip(isMobile, 'WebGL 장면은 데스크톱에서만 띄웁니다');
     test.setTimeout(180_000);
     await page.route(/\/models\/(feathers|phoenix-logo|phoenix-feather)\.glb$/, (route) => route.abort('internetdisconnected'));
@@ -284,6 +286,7 @@ test.describe('오프라인: 안내 화면', () => {
   });
 
   test('함께 배포한 Storybook이 열린다', async ({ page, isMobile }) => {
+    // Storybook 정적 파일이 열리는지는 기기와 상관없어 데스크톱 프로젝트에서 한 번만 확인합니다.
     test.skip(isMobile, '데스크톱에서 한 번만 봅니다');
     const response = await page.goto('/storybook/index.html');
     expect(response?.status()).toBe(200);
