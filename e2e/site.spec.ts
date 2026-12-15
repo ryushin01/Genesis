@@ -274,6 +274,24 @@ test.describe('운영 준비', () => {
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
   });
 
+  // #80: "SF 전쟁"에서 "SF"를 뺀 문구가 화면·검색 설명·공유 미리보기 어디에나 같게 보여야 합니다.
+  test('인트로와 메인 어디에도 "SF 전쟁"이 없고, 사이트 설명과 전쟁 아크는 "전쟁"으로 보인다', async ({ page, isMobile }) => {
+    test.skip(isMobile, '문구와 메타데이터는 화면 크기와 상관없습니다');
+    // 기대 문구는 소스의 상수를 가져오지 않고 그대로 적어, 상수가 바뀌면 이 테스트가 잡게 합니다.
+    const description = '다양한 신화관이 얽히고 우주적 규모로 확대되어 전쟁까지 이어지는 대서사시, 소설 프로젝트 제로.';
+    // 동작 줄이기에서는 모든 장의 글이 한 번에 보이므로 숨은 문장 없이 확인할 수 있습니다.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const path of ['/', '/main']) {
+      await page.goto(path);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description);
+      // 보이는 글뿐 아니라 메타 태그까지 담긴 HTML 전체에서 찾습니다.
+      expect(await page.content()).not.toContain('SF 전쟁');
+    }
+    // 마지막으로 연 메인에서 전쟁 아크 설명을 확인합니다.
+    await expect(page.getByText('거대한 서사는 전쟁으로 이어집니다.')).toBeVisible();
+  });
+
   test('robots.txt와 sitemap.xml을 내준다', async ({ request, isMobile }) => {
     test.skip(isMobile, '파일 응답은 화면 크기와 상관없습니다');
     const robots = await request.get('/robots.txt');
