@@ -237,7 +237,7 @@ const styles = stylex.create({
     top: viewMotion(0),
   },
   label: monoLabel,
-  // 서사 문장. 한글은 우아한 세리프, 문장 속 영문(SF)은 Forum으로 그려집니다.
+  // 서사 문장. 한글은 우아한 세리프, 문장에 영문이 섞이면 Forum으로 그려집니다.
   statement: {
     maxWidth: '21em',
     fontFamily: fonts.sans,
@@ -515,7 +515,7 @@ const ARCS = [
     numeral: 'III',
     title: '전쟁',
     latin: 'War',
-    note: '거대한 서사는 SF 전쟁으로 이어집니다.',
+    note: '거대한 서사는 전쟁으로 이어집니다.',
     art: (
       <>
         <path {...stroke} pathLength={1} d="M16 32 100 100M184 32 100 100M16 168 100 100M184 168 100 100M100 12v176M12 100h176" />
@@ -526,7 +526,7 @@ const ARCS = [
 ];
 
 /** 서사 문장을 구절과 기호로 나눈 것. 스크롤에 따라 단어가 하나씩 또렷해집니다. */
-const STATEMENT = ['다양한 신화관이 얽히고', '⦾', '우주적 규모로 확대되어', '✕', 'SF 전쟁까지 이어지는 대서사시.'];
+const STATEMENT = ['다양한 신화관이 얽히고', '⦾', '우주적 규모로 확대되어', '✕', '전쟁까지 이어지는 대서사시.'];
 
 // 기호인지 빠르게 확인하려고 Set에 담습니다.
 const GLYPHS = new Set(['⦾', '✕']);

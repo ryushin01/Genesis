@@ -106,10 +106,8 @@ test.describe('인트로', () => {
     await page.goto('/#chapter-war');
     await expect.poll(() => page.locator('[data-motion="on"]').count()).toBe(1);
     // 브라우저 기본 동작(장의 맨 위)에서는 글이 아직 투명합니다. 글이 다 보이는 자리로 옮겨져 있어야 합니다.
-    await expect(page.getByText('SF 전쟁으로 이어진다.')).toBeInViewport();
-    await expect
-      .poll(() => page.getByText('SF 전쟁으로 이어진다.').evaluate((el) => getComputedStyle(el.closest('div')!).opacity))
-      .toBe('1');
+    await expect(page.getByText('전쟁으로 이어진다.')).toBeInViewport();
+    await expect.poll(() => page.getByText('전쟁으로 이어진다.').evaluate((el) => getComputedStyle(el.closest('div')!).opacity)).toBe('1');
     await expect(page.getByRole('button', { name: /장 바로가기/ })).toContainText('war');
 
     // 맨 위로 올리면 표제 장이고, 주소는 #이 없는 원래 주소로 돌아옵니다. 기록은 쌓이지 않습니다.
@@ -204,7 +202,7 @@ test.describe('인트로', () => {
     // 움직이는 장면 대신 정지 장면과 결말(로고) 이미지를 보입니다. 꾸밈이라 화면 낭독기에는 숨깁니다.
     await expect(page.locator('[data-still="flight"][aria-hidden="true"]')).toHaveCount(1);
     await expect(page.locator('[data-still="finale"][aria-hidden="true"]')).toHaveCount(1);
-    await expect(page.getByText('SF 전쟁으로 이어진다.')).toBeVisible();
+    await expect(page.getByText('전쟁으로 이어진다.')).toBeVisible();
     await expectNoOverflow(page);
     await expectNoViolations(page);
   });

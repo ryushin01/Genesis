@@ -1,9 +1,9 @@
 # project zero
 
 [![CI](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Genesis/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.8.0-8B0000)
+![version](https://img.shields.io/badge/version-1.8.1-8B0000)
 
-다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시, 소설 **프로젝트 제로**의 홍보 홈페이지입니다.
+다양한 신화관이 얽히고 우주적 규모로 확대되어 전쟁까지 이어지는 대서사시, 소설 **프로젝트 제로**의 홍보 홈페이지입니다.
 
 **[사이트 바로 보기](https://zero.ryushin0.co.kr/)** · **[디자인 시스템(Storybook)](https://zero.ryushin0.co.kr/storybook/index.html)**
 
@@ -134,7 +134,7 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | JetBrains Mono               | 기록·수치                   | 100~800 가변           |
 | 우아한 세리프 (GenesisSerif) | 한글 제목·본문              | Regular(400)·Bold(700) |
 
-저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 우아한 세리프는 화면에 쓰는 한글만 담은 파일(굵기마다 약 6KB)을 첫 화면 CSS와 함께 받고, 나머지 한글은 글자 묶음별 조각(`public/fonts/genesis-serif`)으로 나눠 페이지를 다 받은 뒤 붙입니다. 예약 글꼴 이름(우아한세리프·GraceSerif)이 있어 줄인 파일의 이름은 GenesisSerif로 바꿨습니다. 화면 글자가 바뀌면 `pnpm fonts`로 다시 만듭니다. 라이선스 원문은 `public/fonts/genesis-serif/LICENSE.txt`에 있습니다. 한글 문장 속 영문(SF)은 그 화면의 영문 글꼴(인트로 Cormorant Unicase 700, 메인 Forum)로 그려집니다. 영문 글꼴 파일과 라이선스(`OFL.txt`)는 `src/_app/styles/fonts`에 있습니다.
+저작자·라이선스·원본은 아래 출처 표에 있습니다. 모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 우아한 세리프는 화면에 쓰는 한글만 담은 파일(굵기마다 약 6KB)을 첫 화면 CSS와 함께 받고, 나머지 한글은 글자 묶음별 조각(`public/fonts/genesis-serif`)으로 나눠 페이지를 다 받은 뒤 붙입니다. 예약 글꼴 이름(우아한세리프·GraceSerif)이 있어 줄인 파일의 이름은 GenesisSerif로 바꿨습니다. 화면 글자가 바뀌면 `pnpm fonts`로 다시 만듭니다. 라이선스 원문은 `public/fonts/genesis-serif/LICENSE.txt`에 있습니다. 한글 문장에 영문이 섞이면 그 화면의 영문 글꼴(인트로 Cormorant Unicase 700, 메인 Forum)로 그려집니다. 영문 글꼴 파일과 라이선스(`OFL.txt`)는 `src/_app/styles/fonts`에 있습니다.
 
 ## 출처
 

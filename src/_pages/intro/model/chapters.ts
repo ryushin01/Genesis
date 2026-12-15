@@ -23,7 +23,7 @@ export const CHAPTERS: readonly Chapter[] = [
   { id: 'many', accent: 'myths', lines: ['신화는 하나가 아니다.'], length: 260 },
   { id: 'entangle', accent: 'entangled', lines: ['서로 다른 신화들이', '하나의 이야기로 얽힌다.'], length: 280 },
   { id: 'cosmos', accent: 'cosmos', lines: ['그 무대는 지구를 벗어나', '우주적 규모로 확대되고,'], length: 300 },
-  { id: 'war', accent: 'war', lines: ['마침내', 'SF 전쟁으로 이어진다.'], length: 340, placement: 'bottom' },
+  { id: 'war', accent: 'war', lines: ['마침내', '전쟁으로 이어진다.'], length: 340, placement: 'bottom' },
 ];
 
 // 첫 화면(표제)과 결말 장의 스크롤 길이(svh). 결말은 폭발 → 깃털 → 로고를 천천히 보여 주려고 가장 깁니다.

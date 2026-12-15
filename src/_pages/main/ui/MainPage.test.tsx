@@ -24,7 +24,7 @@ describe('MainPage', () => {
       .filter((node) => !(node instanceof Element && node.getAttribute('aria-hidden') === 'true'))
       .map((node) => node.textContent)
       .join('');
-    expect(visible.replace(/\s+/g, ' ').trim()).toBe('다양한 신화관이 얽히고 우주적 규모로 확대되어 SF 전쟁까지 이어지는 대서사시.');
+    expect(visible.replace(/\s+/g, ' ').trim()).toBe('다양한 신화관이 얽히고 우주적 규모로 확대되어 전쟁까지 이어지는 대서사시.');
   });
 
   it('기록 보관소는 켰을 때만 보이고, 아직 없는 자료는 준비 중으로 표시한다', () => {
