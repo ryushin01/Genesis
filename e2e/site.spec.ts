@@ -354,6 +354,51 @@ test.describe('메인', () => {
     await expect(page.getByRole('main')).toBeFocused();
     await expect(toTop).toHaveCount(0);
   });
+
+  // #101 QA(카인): 실제 브라우저에서 Space로도 누를 수 있고, 키보드 초점일 때 외곽선이 보입니다(AC2).
+  test('맨 위로 버튼은 Space로도 동작하고 키보드 초점에 외곽선이 보인다', async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const toTop = page.getByRole('button', { name: /맨 위로/ });
+    await expect(toTop).toBeVisible();
+    // 마우스가 아니라 키보드로 초점이 온 것으로 보이게, 메뉴에서 Tab으로 넘어옵니다(메뉴 → 맨 위로 순서).
+    await page.getByRole('button', { name: /menu/i }).focus();
+    await page.keyboard.press('Tab');
+    await expect(toTop).toBeFocused();
+    const outline = await toTop.evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(outline).not.toBe('none');
+    await page.keyboard.press('Space');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('main')).toBeFocused();
+  });
+
+  // #101 QA(카인): 맨 아래에서 버튼이 바닥글 저작권 글자를 가리지 않고, 320px 좁은 화면에서도 메뉴와 겹치지 않습니다(AC4).
+  for (const width of [320, 1440]) {
+    test(`${width}px 너비에서 맨 위로 버튼이 메뉴·바닥글과 겹치지 않는다`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const toTop = page.getByRole('button', { name: /맨 위로/ });
+      await expect(toTop).toBeVisible();
+      const box = await toTop.boundingBox();
+      const others = [page.getByRole('button', { name: /menu/i }), page.getByText('© 2026 project zero')];
+      for (const other of others) {
+        const b = await other.boundingBox();
+        expect(box).not.toBeNull();
+        expect(b).not.toBeNull();
+        if (!box || !b) continue;
+        const overlaps = box.x < b.x + b.width && b.x < box.x + box.width && box.y < b.y + b.height && b.y < box.y + box.height;
+        expect(overlaps).toBe(false);
+      }
+    });
+  }
+
+  // #101 QA(카인): 동작 줄이기를 끈 사용자도 부드러운 스크롤 끝에 맨 위에 도착하고 본문 시작에 초점이 갑니다(AC3).
+  test('동작 줄이기를 꺼도 맨 위로 버튼이 맨 위·본문 시작으로 데려간다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.getByRole('button', { name: /맨 위로/ }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBe(0);
+    await expect(page.getByRole('main')).toBeFocused();
+  });
 });
 
 test.describe('운영 준비', () => {
