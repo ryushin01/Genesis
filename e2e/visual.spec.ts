@@ -123,6 +123,11 @@ test('메인', async ({ page }) => {
   await expect.soft(page).toHaveScreenshot('main-closing.png');
   await page.getByRole('link', { name: '인트로 다시 보기' }).focus();
   await expect.soft(page).toHaveScreenshot('main-closing-focus.png');
+  // 맨 위로 버튼(#101)의 키보드 초점 외곽선. focus()는 :focus-visible을 켜지 않으므로 Tab으로 옮깁니다(바로 앞이 메뉴 버튼).
+  await page.getByRole('button', { name: /menu/i }).focus();
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(300);
+  await expect.soft(page).toHaveScreenshot('main-back-to-top-focus.png');
 });
 
 test('메인 동작 줄이기 전체', async ({ page }) => {
