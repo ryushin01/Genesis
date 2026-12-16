@@ -79,6 +79,24 @@ describe('BackToTop', () => {
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
   });
 
+  it('버튼에 초점이 있는 채로 첫 화면까지 올라가 버튼이 사라지면 초점이 본문 시작으로 간다(#103)', () => {
+    renderWithMain();
+    scrollToY(2000);
+    screen.getByRole('button', { name: /맨 위로/ }).focus();
+    // PageUp·Home 키로 올라간 것처럼 버튼 클릭 없이 스크롤만 바꿉니다.
+    scrollToY(0);
+    expect(screen.queryByRole('button', { name: /맨 위로/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+
+  it('버튼에 초점이 없을 때 올라가 버튼이 사라지면 초점을 옮기지 않는다(#103)', () => {
+    renderWithMain();
+    scrollToY(2000);
+    scrollToY(0);
+    expect(screen.getByRole('main')).not.toHaveFocus();
+    expect(document.body).toHaveFocus();
+  });
+
   it('키보드(Enter·Space)로도 누를 수 있다', async () => {
     const user = userEvent.setup();
     renderWithMain();
