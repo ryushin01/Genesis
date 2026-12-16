@@ -33,6 +33,14 @@ describe('MainPage', () => {
     expect(screen.queryAllByText('기록 준비 중')).toHaveLength(SHOW_ARCHIVE ? 4 : 0);
   });
 
+  it('제목 아래 눈금 줄은 3 − MYTH, 2 − COSMOS, 1 − WAR, 0 순서로 보인다', () => {
+    render(<MainPage />);
+    // 눈금 줄은 꾸밈이라 aria-hidden이므로 역할로 찾지 않고, 보이는 글자를 그대로 맞춥니다(#95). 빼기 기호는 U+2212입니다.
+    const axis = screen.getByRole('heading', { level: 1 }).nextElementSibling;
+    if (!axis || axis.getAttribute('aria-hidden') !== 'true') throw new Error('눈금 줄이 없습니다');
+    expect([...axis.children].map((tick) => tick.textContent)).toEqual(['3 − MYTH', '2 − COSMOS', '1 − WAR', '0']);
+  });
+
   it('본문 바로가기를 제공한다', () => {
     render(<MainPage />);
     expect(screen.getByRole('link', { name: '본문 바로가기' })).toHaveAttribute('href', '#content');
