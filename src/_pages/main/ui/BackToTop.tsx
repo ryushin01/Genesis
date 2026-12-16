@@ -18,8 +18,9 @@ const styles = stylex.create({
   button: {
     position: 'fixed',
     right: space.gutter,
-    // 360px보다 좁으면 가운데 메뉴와 겹칠 수 있어 메뉴 위로 올립니다(12 + 메뉴 48 + 사이 8).
-    bottom: { default: '12px', '@media (max-width: 359px)': '68px' },
+    // 360px보다 좁으면 가운데 메뉴와 겹칠 수 있어 위로 올립니다. 맨 아래에서는 바닥글 저작권 글자가
+    // 화면 아래 85~103px(바닥글 아래 여백 84px + 글자 줄 18px)에 오므로, 메뉴(12~60px)와 그 글자를 모두 넘는 112px에 둡니다(#101 QA).
+    bottom: { default: '12px', '@media (max-width: 359px)': '112px' },
     zIndex: 20,
     display: 'flex',
     alignItems: 'center',
