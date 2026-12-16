@@ -201,7 +201,7 @@ const styles = stylex.create({
     marginTop: '1.1em',
     fontSize: 'clamp(1.4rem, 2.6vw, 2.6rem)',
   },
-  // 제목 아래의 눈금 줄(T − 3 MYTH …).
+  // 제목 아래의 눈금 줄(3 − MYTH …).
   axis: {
     position: 'relative',
     display: 'flex',
@@ -576,10 +576,10 @@ export function MainPage() {
             </span>
           </h1>
           <div {...stylex.props(styles.axis)} aria-hidden="true">
-            <span>T − 3 MYTH</span>
-            <span {...stylex.props(styles.axisMiddle)}>T − 2 COSMOS</span>
-            <span {...stylex.props(styles.axisMiddle)}>T − 1 WAR</span>
-            <span>T = 0</span>
+            <span>3 − MYTH</span>
+            <span {...stylex.props(styles.axisMiddle)}>2 − COSMOS</span>
+            <span {...stylex.props(styles.axisMiddle)}>1 − WAR</span>
+            <span>0</span>
           </div>
         </section>
 
