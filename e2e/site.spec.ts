@@ -325,6 +325,35 @@ test.describe('메인', () => {
     await page.getByRole('link', { name: '인트로 다시 보기' }).click();
     await expect(page).toHaveURL(/\/$/);
   });
+
+  // #101 AC1~AC4: 맨 위에서는 없고, 내려가면 나타나며, 키보드로 눌러 맨 위·본문 시작으로 돌아갑니다(beforeEach가 동작 줄이기를 켬).
+  test('맨 위로 버튼은 내려가야 나타나고, 키보드로 누르면 맨 위로 가서 본문 시작에 초점을 둔다', async ({ page }) => {
+    const toTop = page.getByRole('button', { name: /맨 위로/ });
+    await expect(toTop).toHaveCount(0);
+    // 맨 위에서는 Tab 순서에도 없습니다: 바로가기 → 메뉴 다음은 본문 안의 링크입니다.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: '인트로 다시 보기' })).toBeFocused();
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(toTop).toBeVisible();
+    // 조작 크기 24×24px 이상(디자인은 48px)이고, 가운데 메뉴 버튼과 겹치지 않습니다.
+    const box = (await toTop.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    const menu = (await page.getByRole('button', { name: /menu/i }).boundingBox())!;
+    const overlaps =
+      box.x < menu.x + menu.width && menu.x < box.x + box.width && box.y < menu.y + menu.height && menu.y < box.y + box.height;
+    expect(overlaps).toBe(false);
+    await expectNoViolations(page);
+
+    await toTop.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(toTop).toHaveCount(0);
+  });
 });
 
 test.describe('운영 준비', () => {
