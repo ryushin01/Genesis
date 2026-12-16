@@ -19,6 +19,7 @@
 - CSP는 정적 페이지(`○ Static`)를 지키려고 nonce 없이 씁니다. 다른 출처의 스크립트, 플러그인(`object-src`), `base`·폼 전송 주소, 프레임 끼워 넣기(`frame-ancestors 'none'`)를 막습니다.
 - `'wasm-unsafe-eval'`(meshopt 디코더)과 `blob:`(glTF 텍스처)을 지우면 3D 장면이 뜨지 않습니다.
 - 그 밖에 `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`(카메라·마이크·위치 등 차단)를 붙입니다. `/storybook`만 같은 출처 프레임을 위해 `SAMEORIGIN`입니다.
+- `Strict-Transport-Security: max-age=31536000`(1년)으로 브라우저가 HTTPS로만 접속하게 합니다. `includeSubDomains`(ryushin0.co.kr의 다른 하위 도메인까지 묶임)와 `preload`(되돌리기 어려움)는 대표 결정 없이 넣지 않습니다.
 - E2E가 모든 테스트에서 CSP 위반 콘솔 오류가 없는지 확인합니다. 새 외부 출처를 쓰면 CSP에 더합니다.
 
 ## 수집과 서드파티

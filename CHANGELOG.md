@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.8 - 2026-12-16
+
+운영 응답에 빠져 있던 HSTS(`Strict-Transport-Security: max-age=31536000`)를 더했습니다(팀 점검, #97).
+
+- 보안: `public/_headers`의 `/*`에 HSTS를 더함. `includeSubDomains`·`preload`는 대표 결정 없이 넣지 않고, 기존 헤더 줄은 그대로 둠
+- 테스트: E2E 응답 헤더 검사에 HSTS 값 확인을 더함. 건너뛴 테스트 13건은 모두 `isMobile` 조건부이고 바로 위에 사유 주석이 이미 있어 바꾸지 않음
+- 문서: `SECURITY.md` 응답 헤더 절에 HSTS 설명을 더함
+
 ## 1.8.7 - 2026-12-16
 
 메인 첫 구역 제목 아래 눈금 줄을 `T − 3 MYTH`·`T − 2 COSMOS`·`T − 1 WAR`·`T = 0`에서 `3 − MYTH`·`2 − COSMOS`·`1 − WAR`·`0`으로 바꿨습니다(대표 지정, #95).
