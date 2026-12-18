@@ -106,7 +106,10 @@ test.describe('인트로 장면 상태(데스크톱)', () => {
 test('메인', async ({ page }) => {
   await page.goto('/main');
   await settle(page);
-  await expect.soft(page).toHaveScreenshot('main-hero.png');
+  // 첫 화면에서는 구역 진행 점(#107, mix-blend-mode: difference)이 배경의 가는 원호 선 위에 겹칩니다.
+  // 그 점 가장자리 몇 픽셀의 안티에일리어싱이 CI(x86_64)와 Apple Silicon의 Rosetta 실행에서 달라(모바일 3픽셀),
+  // 이 한 장면에만 10픽셀까지 허용합니다. 레이아웃·글자가 달라지면 이보다 훨씬 많이 바뀌므로 회귀는 그대로 잡힙니다.
+  await expect.soft(page).toHaveScreenshot('main-hero.png', { maxDiffPixels: 10 });
   await scrollTo(page, Math.round(await page.evaluate(() => window.innerHeight * 0.5)));
   await expect.soft(page).toHaveScreenshot('main-hero-exit.png');
   for (const [id, ratio] of [
