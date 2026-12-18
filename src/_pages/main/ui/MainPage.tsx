@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 import { BackToTop } from './BackToTop';
 import { SectionProgress } from './SectionProgress';
+import { ShareLink } from './ShareLink';
 import { SiteMenu } from './SiteMenu';
 import { SHOW_ARCHIVE, SITE_DESCRIPTION } from '@/shared/config';
 import { invertedTheme, paperTheme, VisuallyHidden } from '@/shared/ui';
@@ -446,6 +447,15 @@ const styles = stylex.create({
     outline: { default: null, ':focus-visible': `${space.focusRing} solid ${colors.foreground}` },
     outlineOffset: { default: null, ':focus-visible': '3px' },
   },
+  // 링크·공유 단추 줄. 상태 칸(ShareLink 안)은 flex-basis 100%로 그 아래 줄에 놓입니다.
+  closingActions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
+    columnGap: '28px',
+    rowGap: '12px',
+  },
   // 바닥글.
   footer: {
     position: 'relative',
@@ -693,10 +703,14 @@ export function MainPage() {
             0
           </p>
           <p {...stylex.props(styles.closingLine)}>모든 것은 제로에서 시작된다.</p>
-          {/* 영문 문구라 lang="en"으로 낭독기가 영어로 읽게 합니다(#105). */}
-          <Link href="/" lang="en" {...stylex.props(styles.closingLink)}>
-            Return to Intro
-          </Link>
+          {/* 인트로로 돌아가는 링크와 '링크 공유' 단추를 한 줄에 두고, 좁으면 줄바꿈합니다(#110 디자인 A안). */}
+          <div {...stylex.props(styles.closingActions)}>
+            {/* 영문 문구라 lang="en"으로 낭독기가 영어로 읽게 합니다(#105). */}
+            <Link href="/" lang="en" {...stylex.props(styles.closingLink)}>
+              Return to Intro
+            </Link>
+            <ShareLink />
+          </div>
         </section>
       </main>
 

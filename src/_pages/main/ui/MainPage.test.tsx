@@ -56,6 +56,14 @@ describe('MainPage', () => {
     expect(screen.queryByRole('link', { name: '인트로 다시 보기' })).not.toBeInTheDocument();
   });
 
+  it('맺음 구역에 "링크 공유" 단추와 빈 상태 칸이 있다(#110 AC1)', () => {
+    render(<MainPage />);
+    const closing = document.getElementById('closing');
+    if (!closing) throw new Error('맺음 구역이 없습니다');
+    expect(within(closing).getByRole('button', { name: '링크 공유' })).toHaveAttribute('type', 'button');
+    expect(within(closing).getByRole('status')).toBeEmptyDOMElement();
+  });
+
   it('구역 진행 점은 본문보다 앞에 있고, 점마다 가리키는 구역이 화면에 있다(#107)', () => {
     render(<MainPage />);
     const progress = screen.getByRole('navigation', { name: '구역 진행' });
