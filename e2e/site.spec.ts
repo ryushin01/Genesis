@@ -399,6 +399,21 @@ test.describe('메인', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBe(0);
     await expect(page.getByRole('main')).toBeFocused();
   });
+
+  // #105 QA(카인) AC2: 동작 줄이기를 꺼도 부드러운 스크롤 없이, 누른 바로 그 순간 맨 위에 있어야 합니다.
+  // 같은 evaluate 안에서 누르고 곧바로 scrollY를 읽으므로, smooth였다면 아직 0이 아니어서 실패합니다.
+  test('동작 줄이기를 꺼도 맨 위로 버튼은 기다림 없이 바로 맨 위로 옮긴다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const toTop = page.getByRole('button', { name: /맨 위로/ });
+    await expect(toTop).toBeVisible();
+    const scrollYRightAfterClick = await toTop.evaluate((el) => {
+      if (el instanceof HTMLElement) el.click();
+      return window.scrollY;
+    });
+    expect(scrollYRightAfterClick).toBe(0);
+    await expect(page.getByRole('main')).toBeFocused();
+  });
 });
 
 test.describe('운영 준비', () => {
