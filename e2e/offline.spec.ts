@@ -216,9 +216,12 @@ test.describe('오프라인: 메인', () => {
   test('모든 구역이 내용과 저장소 글꼴로 뜨고 접근성 위반이 없다', async ({ page }) => {
     await page.goto('/main');
     await expect(page.getByRole('heading', { level: 1, name: /프로젝트 제로/ })).toBeVisible();
+    // 구역 진행 점(#107)도 바깥 요청 없이 그려집니다.
+    await expect(page.getByRole('navigation', { name: '구역 진행' }).getByRole('link')).toHaveCount(4);
     // 스크롤 연출(animation-timeline)로 나타나는 글도 구역에 닿으면 다 보여야 합니다.
     const sections: [string, Locator][] = [
-      ['서사', page.getByText('서사', { exact: true })],
+      // 구역 진행 점(#107)의 숨은 이름에도 '서사'가 있어 본문 안에서 찾습니다.
+      ['서사', page.getByRole('main').getByText('서사', { exact: true })],
       ['세 개의 흐름', page.getByRole('heading', { level: 3, name: '전쟁' })],
     ];
     for (const [name, content] of sections) {

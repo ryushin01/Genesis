@@ -106,7 +106,10 @@ test.describe('인트로 장면 상태(데스크톱)', () => {
 test('메인', async ({ page }) => {
   await page.goto('/main');
   await settle(page);
-  await expect.soft(page).toHaveScreenshot('main-hero.png');
+  // 첫 화면에서는 구역 진행 점(#107, mix-blend-mode: difference)이 배경의 가는 원호 선 위에 겹칩니다.
+  // 그 점 가장자리 몇 픽셀의 안티에일리어싱이 CI(x86_64)와 Apple Silicon의 Rosetta 실행에서 달라(모바일 3픽셀),
+  // 이 한 장면에만 10픽셀까지 허용합니다. 레이아웃·글자가 달라지면 이보다 훨씬 많이 바뀌므로 회귀는 그대로 잡힙니다.
+  await expect.soft(page).toHaveScreenshot('main-hero.png', { maxDiffPixels: 10 });
   await scrollTo(page, Math.round(await page.evaluate(() => window.innerHeight * 0.5)));
   await expect.soft(page).toHaveScreenshot('main-hero-exit.png');
   for (const [id, ratio] of [
@@ -128,6 +131,10 @@ test('메인', async ({ page }) => {
   await page.keyboard.press('Tab');
   await page.waitForTimeout(300);
   await expect.soft(page).toHaveScreenshot('main-back-to-top-focus.png');
+  // 구역 진행 점(#107)의 키보드 초점 외곽선. 맨 위로 다음 Tab이 첫 점('처음')입니다.
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(300);
+  await expect.soft(page).toHaveScreenshot('main-progress-focus.png');
 });
 
 test('메인 동작 줄이기 전체', async ({ page }) => {
@@ -152,7 +159,8 @@ test('메인 바로가기·메뉴', async ({ page }) => {
   await page.keyboard.press('Tab');
   await page.waitForTimeout(300);
   await expect.soft(page).toHaveScreenshot('main-menu-link-focus.png');
-  await page.getByRole('link', { name: /구조/ }).hover();
+  // 구역 진행 점(#107)에도 '구조' 링크가 있어 메뉴 대화상자 안에서 찾습니다.
+  await page.getByRole('dialog', { name: '사이트 메뉴' }).getByRole('link', { name: /구조/ }).hover();
   await page.waitForTimeout(300);
   await expect.soft(page).toHaveScreenshot('main-menu-link-hover.png');
 });

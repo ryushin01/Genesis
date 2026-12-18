@@ -56,6 +56,21 @@ describe('MainPage', () => {
     expect(screen.queryByRole('link', { name: '인트로 다시 보기' })).not.toBeInTheDocument();
   });
 
+  it('구역 진행 점은 본문보다 앞에 있고, 점마다 가리키는 구역이 화면에 있다(#107)', () => {
+    render(<MainPage />);
+    const progress = screen.getByRole('navigation', { name: '구역 진행' });
+    // 초점 순서: 바로가기 → 메뉴 → (맨 위로) → 구역 진행 → 본문.
+    expect(progress.compareDocumentPosition(screen.getByRole('main')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const links = within(progress).getAllByRole('link');
+    expect(links).toHaveLength(SHOW_ARCHIVE ? 5 : 4);
+    for (const link of links) {
+      const section = document.getElementById(link.getAttribute('href')?.slice(1) ?? '');
+      // 점으로 옮겨 온 구역이 초점을 받을 수 있어야 다음 Tab이 그 구역부터 이어집니다.
+      expect(section?.tagName).toBe('SECTION');
+      expect(section).toHaveAttribute('tabindex', '-1');
+    }
+  });
+
   it('바닥글에는 저작권 표시만 두고 출처·Storybook 링크는 두지 않는다', () => {
     render(<MainPage />);
     const footer = screen.getByRole('contentinfo');

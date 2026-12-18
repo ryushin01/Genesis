@@ -14,6 +14,7 @@ import Link from 'next/link';
 // Fragment: 화면에 요소를 더하지 않고 여러 자식을 묶습니다. <>…</>와 같지만 key를 줄 수 있습니다.
 import { Fragment } from 'react';
 import { BackToTop } from './BackToTop';
+import { SectionProgress } from './SectionProgress';
 import { SiteMenu } from './SiteMenu';
 import { SHOW_ARCHIVE, SITE_DESCRIPTION } from '@/shared/config';
 import { invertedTheme, paperTheme, VisuallyHidden } from '@/shared/ui';
@@ -139,7 +140,7 @@ const styles = stylex.create({
     overflow: 'clip',
     outline: { default: null, ':focus': 'none' },
   },
-  // 메뉴로 옮겨 온 구역은 초점만 받고 테두리는 그리지 않습니다(다음 Tab이 그 구역부터 이어지게 하려는 초점).
+  // 메뉴·구역 진행 점으로 옮겨 온 구역은 초점만 받고 테두리는 그리지 않습니다(다음 Tab이 그 구역부터 이어지게 하려는 초점).
   sectionFocus: {
     outline: { default: null, ':focus': 'none' },
   },
@@ -553,10 +554,13 @@ export function MainPage() {
       <SiteMenu />
       {/* 맨 위로 버튼(#101). 메뉴와 같이 화면에 고정되는 조작이라 메뉴 바로 뒤 초점 순서에 둡니다. 맨 위에서는 그리지 않습니다. */}
       <BackToTop />
+      {/* 구역 진행 점(#107). 화면 위 가운데에 고정되며, 초점 순서는 메뉴·맨 위로 다음이고 본문보다 앞입니다. */}
+      <SectionProgress />
 
       {/* tabIndex={-1}: Tab 순서에는 넣지 않되 스크립트·링크로는 초점을 받을 수 있게 합니다(바로가기 링크의 도착점). */}
       <main id="content" tabIndex={-1} {...stylex.props(styles.main)}>
-        <section {...stylex.props(styles.hero)}>
+        {/* id="opening"·tabIndex={-1}: 구역 진행의 '처음' 점이 데려와 초점을 두는 곳(#107). */}
+        <section id="opening" tabIndex={-1} {...stylex.props(styles.hero, styles.sectionFocus)}>
           {/* 꾸밈 그림이라 낭독기에 숨깁니다. */}
           <svg {...stylex.props(styles.heroRings)} viewBox="0 0 1000 1000" aria-hidden="true">
             <circle cx="500" cy="500" r="490" />
@@ -683,7 +687,8 @@ export function MainPage() {
         ) : null}
 
         {/* 맺음. 큰 0은 꾸밈이라 숨기고, 문장이 뜻을 전합니다. */}
-        <section {...stylex.props(styles.closing)}>
+        {/* id="closing"·tabIndex={-1}: 구역 진행의 '맺음' 점이 데려와 초점을 두는 곳(#107). */}
+        <section id="closing" tabIndex={-1} {...stylex.props(styles.closing, styles.sectionFocus)}>
           <p {...stylex.props(styles.closingZero)} aria-hidden="true">
             0
           </p>
