@@ -330,10 +330,8 @@ test.describe('메인', () => {
   test('맨 위로 버튼은 내려가야 나타나고, 키보드로 누르면 맨 위로 가서 본문 시작에 초점을 둔다', async ({ page }) => {
     const toTop = page.getByRole('button', { name: /맨 위로/ });
     await expect(toTop).toHaveCount(0);
-    // 맨 위에서는 Tab 순서에도 없습니다: 바로가기 → 메뉴 다음은 본문 안의 링크입니다.
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    // 맨 위에서는 Tab 순서에도 없습니다: 바로가기 → 메뉴 다음은 구역 진행 점 4개(#107), 그다음은 본문 안의 링크입니다.
+    for (let i = 0; i < 7; i += 1) await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Return to Intro' })).toBeFocused();
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -414,6 +412,95 @@ test.describe('메인', () => {
     expect(scrollYRightAfterClick).toBe(0);
     await expect(page.getByRole('main')).toBeFocused();
   });
+});
+
+test.describe('메인 구역 진행 점(#107)', () => {
+  const progress = (page: Page) => page.getByRole('navigation', { name: '구역 진행' });
+  const currentDot = (page: Page) => progress(page).locator('a[aria-current="true"]');
+  /** 구역의 맨 위가 화면 맨 위에 오도록 바로 스크롤합니다. */
+  const scrollToSection = (page: Page, id: string) =>
+    page.evaluate((target) => {
+      const section = document.getElementById(target);
+      if (section) window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+    }, id);
+
+  for (const motion of ['reduce', 'no-preference'] as const) {
+    // AC1·AC3·AC5: 스크롤한 구역의 점 하나만 현재 구역이고, 숨긴 기록 보관소 점은 없습니다.
+    test(`스크롤한 구역의 점 하나만 현재 구역이다(동작 줄이기 ${motion})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: motion });
+      await page.goto('/main');
+      const links = progress(page).getByRole('link');
+      await expect(links).toHaveText(['처음', '서사', '구조', '맺음']);
+      await expect(currentDot(page)).toHaveCount(1);
+      await expect(currentDot(page)).toHaveText('처음');
+      for (const [id, label] of [
+        ['prologue', '서사'],
+        ['structure', '구조'],
+        ['closing', '맺음'],
+        ['opening', '처음'],
+      ] as const) {
+        await scrollToSection(page, id);
+        await expect(currentDot(page)).toHaveText(label);
+        await expect(currentDot(page)).toHaveCount(1);
+      }
+      // 맨 아래(바닥글까지)에서도 맺음이 현재 구역입니다.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(currentDot(page)).toHaveText('맺음');
+    });
+  }
+
+  // AC2·AC3: 키보드로 점에 가서 Enter를 누르면 그 구역이 화면에 오고 초점도 그 구역에 갑니다. 초점 외곽선이 보입니다.
+  test('키보드 Enter로 구역을 옮기고 초점이 그 구역으로 간다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/main');
+    await page.getByRole('button', { name: /menu/i }).focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    const dot = progress(page).getByRole('link', { name: '구조' });
+    await expect(dot).toBeFocused();
+    expect(await dot.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#structure$/);
+    await expect(page.locator('#structure')).toBeFocused();
+    await expect(page.getByRole('heading', { name: '세 개의 흐름' })).toBeInViewport();
+    await expect(currentDot(page)).toHaveText('구조');
+    await expectNoViolations(page);
+  });
+
+  // AC2·AC4: 누르는 영역은 24×24px 이상이고, 메뉴·맨 위로·바닥글과 겹치지 않습니다.
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [1440, 900],
+  ] as const) {
+    test(`${width}px 너비에서 점이 24px 이상이고 메뉴·맨 위로·바닥글과 겹치지 않는다`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width, height });
+      await page.goto('/main');
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(page.getByRole('button', { name: /맨 위로/ })).toBeVisible();
+      const others = [
+        page.getByRole('button', { name: /menu/i }),
+        page.getByRole('button', { name: /맨 위로/ }),
+        page.getByText('© 2026 project zero'),
+      ];
+      for (const dot of await progress(page).getByRole('link').all()) {
+        const box = await dot.boundingBox();
+        expect(box).not.toBeNull();
+        if (!box) continue;
+        expect(box.width).toBeGreaterThanOrEqual(24);
+        expect(box.height).toBeGreaterThanOrEqual(24);
+        for (const other of others) {
+          const b = await other.boundingBox();
+          expect(b).not.toBeNull();
+          if (!b) continue;
+          const overlaps = box.x < b.x + b.width && b.x < box.x + box.width && box.y < b.y + b.height && b.y < box.y + box.height;
+          expect(overlaps).toBe(false);
+        }
+      }
+    });
+  }
 });
 
 test.describe('운영 준비', () => {

@@ -128,6 +128,10 @@ test('메인', async ({ page }) => {
   await page.keyboard.press('Tab');
   await page.waitForTimeout(300);
   await expect.soft(page).toHaveScreenshot('main-back-to-top-focus.png');
+  // 구역 진행 점(#107)의 키보드 초점 외곽선. 맨 위로 다음 Tab이 첫 점('처음')입니다.
+  await page.keyboard.press('Tab');
+  await page.waitForTimeout(300);
+  await expect.soft(page).toHaveScreenshot('main-progress-focus.png');
 });
 
 test('메인 동작 줄이기 전체', async ({ page }) => {
@@ -152,7 +156,8 @@ test('메인 바로가기·메뉴', async ({ page }) => {
   await page.keyboard.press('Tab');
   await page.waitForTimeout(300);
   await expect.soft(page).toHaveScreenshot('main-menu-link-focus.png');
-  await page.getByRole('link', { name: /구조/ }).hover();
+  // 구역 진행 점(#107)에도 '구조' 링크가 있어 메뉴 대화상자 안에서 찾습니다.
+  await page.getByRole('dialog', { name: '사이트 메뉴' }).getByRole('link', { name: /구조/ }).hover();
   await page.waitForTimeout(300);
   await expect.soft(page).toHaveScreenshot('main-menu-link-hover.png');
 });
