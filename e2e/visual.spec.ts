@@ -121,7 +121,7 @@ test('메인', async ({ page }) => {
   }
   await scrollTo(page, 1e6);
   await expect.soft(page).toHaveScreenshot('main-closing.png');
-  await page.getByRole('link', { name: '인트로 다시 보기' }).focus();
+  await page.getByRole('link', { name: 'Return to Intro' }).focus();
   await expect.soft(page).toHaveScreenshot('main-closing-focus.png');
   // 맨 위로 버튼(#101)의 키보드 초점 외곽선. focus()는 :focus-visible을 켜지 않으므로 Tab으로 옮깁니다(바로 앞이 메뉴 버튼).
   await page.getByRole('button', { name: /menu/i }).focus();

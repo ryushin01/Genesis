@@ -47,6 +47,15 @@ describe('MainPage', () => {
     expect(document.getElementById('content')).toBeInTheDocument();
   });
 
+  it('맺음 링크는 영문 "Return to Intro"로 인트로(/)로 돌아간다(#105)', () => {
+    render(<MainPage />);
+    const link = screen.getByRole('link', { name: 'Return to Intro' });
+    expect(link).toHaveAttribute('href', '/');
+    // 영문이라 낭독기가 영어 발음으로 읽도록 lang="en"을 둡니다.
+    expect(link).toHaveAttribute('lang', 'en');
+    expect(screen.queryByRole('link', { name: '인트로 다시 보기' })).not.toBeInTheDocument();
+  });
+
   it('바닥글에는 저작권 표시만 두고 출처·Storybook 링크는 두지 않는다', () => {
     render(<MainPage />);
     const footer = screen.getByRole('contentinfo');

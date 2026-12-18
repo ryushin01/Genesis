@@ -77,9 +77,8 @@ export function BackToTop() {
   const visible = useSyncExternalStore(subscribe, isPastFirstScreen, serverSnapshot);
 
   const goToTop = () => {
-    // 동작 줄이기를 켠 사용자에게는 부드러운 스크롤 없이 바로 옮깁니다.
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+    // 딜레이·지속 시간 없이 바로 맨 위로 옮깁니다(#105). 동작 줄이기 설정과 관계없이 늘 같습니다.
+    window.scrollTo({ top: 0, behavior: 'instant' });
     // 본문 바로가기와 같은 도착점으로 초점을 옮겨 낭독기가 본문 시작부터 읽게 합니다. 스크롤은 위에서 하므로 preventScroll.
     document.getElementById('content')?.focus({ preventScroll: true });
   };

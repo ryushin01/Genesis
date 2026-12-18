@@ -274,7 +274,7 @@ test.describe('인트로', () => {
       const before = await frameRequests();
       await page.waitForTimeout(1_000);
       expect(await frameRequests()).toBe(before);
-      await page.getByRole('link', { name: '인트로 다시 보기' }).click();
+      await page.getByRole('link', { name: 'Return to Intro' }).click();
       await expect(page).toHaveURL(/\/$/);
     }
   });
@@ -322,7 +322,7 @@ test.describe('메인', () => {
   });
 
   test('인트로로 돌아갈 수 있다', async ({ page }) => {
-    await page.getByRole('link', { name: '인트로 다시 보기' }).click();
+    await page.getByRole('link', { name: 'Return to Intro' }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 
@@ -334,7 +334,7 @@ test.describe('메인', () => {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: '인트로 다시 보기' })).toBeFocused();
+    await expect(page.getByRole('link', { name: 'Return to Intro' })).toBeFocused();
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(toTop).toBeVisible();
@@ -397,6 +397,21 @@ test.describe('메인', () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.getByRole('button', { name: /맨 위로/ }).click();
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBe(0);
+    await expect(page.getByRole('main')).toBeFocused();
+  });
+
+  // #105 QA(카인) AC2: 동작 줄이기를 꺼도 부드러운 스크롤 없이, 누른 바로 그 순간 맨 위에 있어야 합니다.
+  // 같은 evaluate 안에서 누르고 곧바로 scrollY를 읽으므로, smooth였다면 아직 0이 아니어서 실패합니다.
+  test('동작 줄이기를 꺼도 맨 위로 버튼은 기다림 없이 바로 맨 위로 옮긴다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const toTop = page.getByRole('button', { name: /맨 위로/ });
+    await expect(toTop).toBeVisible();
+    const scrollYRightAfterClick = await toTop.evaluate((el) => {
+      if (el instanceof HTMLElement) el.click();
+      return window.scrollY;
+    });
+    expect(scrollYRightAfterClick).toBe(0);
     await expect(page.getByRole('main')).toBeFocused();
   });
 });
