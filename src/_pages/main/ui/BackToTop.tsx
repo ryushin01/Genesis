@@ -59,6 +59,19 @@ const isPastFirstScreen = () => window.scrollY >= window.innerHeight;
 // 서버에서 HTML을 만들 때와 하이드레이션 중에는 맨 위로 보고 그리지 않습니다(서버·브라우저 화면이 같아야 함).
 const serverSnapshot = () => false;
 
+/**
+ * 버튼이 화면에서 빠질 때 초점이 body로 떨어지지 않게 합니다(#103).
+ * PageUp·Home 키로 첫 화면까지 올라가면 버튼이 사라지는데, 그때 초점이 버튼에 있었을 때만 본문 시작으로 옮깁니다.
+ * 마우스·터치로 스크롤해 버튼에 초점이 없었다면 초점을 건드리지 않습니다.
+ */
+function keepFocusOnRemove(node: HTMLButtonElement) {
+  // 모듈 수준 함수라 다시 그려도 ref가 바뀌지 않아, 정리 함수는 버튼이 실제로 빠질 때만 불립니다.
+  return () => {
+    // React 19 ref 정리 함수는 DOM에서 떼기 전에 불리므로 아직 이 버튼이 활성 요소입니다.
+    if (document.activeElement === node) document.getElementById('content')?.focus({ preventScroll: true });
+  };
+}
+
 /** '맨 위로' 버튼. 맨 위에서는 아무것도 그리지 않습니다. */
 export function BackToTop() {
   const visible = useSyncExternalStore(subscribe, isPastFirstScreen, serverSnapshot);
@@ -74,7 +87,7 @@ export function BackToTop() {
   if (!visible) return null;
 
   return (
-    <button type="button" {...stylex.props(styles.button)} onClick={goToTop}>
+    <button type="button" ref={keepFocusOnRemove} {...stylex.props(styles.button)} onClick={goToTop}>
       {/* 낭독기 이름은 "맨 위로 Top". 보이는 글자 Top을 이름에 포함합니다(WCAG 2.5.3). 화살표는 꾸밈이라 숨깁니다. */}
       <VisuallyHidden>맨 위로</VisuallyHidden>
       <span aria-hidden="true">↑</span>
