@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.2 - 2026-12-18
+
+운영 응답에 빠져 있던 HSTS(`Strict-Transport-Security: max-age=31536000`)를 더했습니다(팀 점검, #97).
+
+- 보안: `public/_headers`의 `/*`에 HSTS를 더함. `includeSubDomains`·`preload`는 대표 결정 없이 넣지 않고, 기존 헤더 줄은 그대로 둠
+- 테스트: E2E 응답 헤더 검사에 HSTS 값 확인을 더함. 건너뛴 테스트 13건은 모두 `isMobile` 조건부이고 바로 위에 사유 주석이 이미 있어 바꾸지 않음
+- 문서: `SECURITY.md` 응답 헤더 절에 HSTS 설명을 더함
+
 ## 1.9.1 - 2026-12-16
 
 메인의 '맨 위로' 버튼에 초점이 있는 채로 PageUp·Home 키로 첫 화면까지 올라가 버튼이 사라지면 초점이 `body`로 빠지던 문제를 고쳤습니다(#103).

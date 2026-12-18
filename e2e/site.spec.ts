@@ -424,6 +424,8 @@ test.describe('운영 준비', () => {
     expect(headers['x-frame-options']).toBe('DENY');
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    // HSTS는 max-age만 두고 includeSubDomains·preload는 넣지 않습니다(대표 결정 없이 범위를 넓히지 않음).
+    expect(headers['strict-transport-security']).toBe('max-age=31536000');
 
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://zero.ryushin0.co.kr/main');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
