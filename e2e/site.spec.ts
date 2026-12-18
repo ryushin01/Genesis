@@ -274,7 +274,7 @@ test.describe('인트로', () => {
       const before = await frameRequests();
       await page.waitForTimeout(1_000);
       expect(await frameRequests()).toBe(before);
-      await page.getByRole('link', { name: '인트로 다시 보기' }).click();
+      await page.getByRole('link', { name: 'Return to Intro' }).click();
       await expect(page).toHaveURL(/\/$/);
     }
   });
@@ -322,7 +322,7 @@ test.describe('메인', () => {
   });
 
   test('인트로로 돌아갈 수 있다', async ({ page }) => {
-    await page.getByRole('link', { name: '인트로 다시 보기' }).click();
+    await page.getByRole('link', { name: 'Return to Intro' }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 
@@ -334,7 +334,7 @@ test.describe('메인', () => {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: '인트로 다시 보기' })).toBeFocused();
+    await expect(page.getByRole('link', { name: 'Return to Intro' })).toBeFocused();
 
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(toTop).toBeVisible();

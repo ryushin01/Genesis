@@ -97,6 +97,6 @@ sequenceDiagram
     end
     인트로->>장면: 이펙트 정리 → dispose()
     장면->>장면: 자원과 WebGL 컨텍스트를 놓아 줌(forceContextLoss)
-    방문자->>라우터: 메인의 "인트로 다시 보기"
+    방문자->>라우터: 메인의 "Return to Intro"
     라우터-->>방문자: 인트로를 새로 그리고 장면을 다시 만듦(1번 흐름)
 ```

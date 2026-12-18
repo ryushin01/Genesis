@@ -688,8 +688,9 @@ export function MainPage() {
             0
           </p>
           <p {...stylex.props(styles.closingLine)}>모든 것은 제로에서 시작된다.</p>
-          <Link href="/" {...stylex.props(styles.closingLink)}>
-            인트로 다시 보기
+          {/* 영문 문구라 lang="en"으로 낭독기가 영어로 읽게 합니다(#105). */}
+          <Link href="/" lang="en" {...stylex.props(styles.closingLink)}>
+            Return to Intro
           </Link>
         </section>
       </main>

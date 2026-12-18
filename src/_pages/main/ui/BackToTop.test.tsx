@@ -61,16 +61,16 @@ describe('BackToTop', () => {
     expect(screen.queryByRole('button', { name: /맨 위로/ })).not.toBeInTheDocument();
   });
 
-  it('누르면 부드럽게 맨 위로 가고 본문 시작으로 초점을 옮긴다', async () => {
+  it('누르면 부드러운 스크롤 없이 바로 맨 위로 가고 본문 시작으로 초점을 옮긴다(#105)', async () => {
     const user = userEvent.setup();
     renderWithMain();
     scrollToY(2000);
     await user.click(screen.getByRole('button', { name: /맨 위로/ }));
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
     expect(screen.getByRole('main')).toHaveFocus();
   });
 
-  it('동작 줄이기에서는 부드러운 스크롤 없이 바로 이동한다', async () => {
+  it('동작 줄이기에서도 바로 이동한다', async () => {
     mockReducedMotion(true);
     const user = userEvent.setup();
     renderWithMain();

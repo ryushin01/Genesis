@@ -231,7 +231,7 @@ test.describe('오프라인: 메인', () => {
     }
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await expect(page.getByText('모든 것은 제로에서 시작된다.')).toBeInViewport();
-    await expect(page.getByRole('link', { name: '인트로 다시 보기' }).last()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Return to Intro' }).last()).toBeVisible();
     // 바닥글에는 저작권 표시만 둡니다(출처·Storybook 링크는 README로, #87).
     await expect(page.getByRole('contentinfo')).toHaveText('© 2026 project zero');
     await expectFontsLoaded(page);
@@ -257,7 +257,7 @@ test.describe('오프라인: 메인', () => {
   test('메인에서 인트로로 돌아가도 화면이 뜬다', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/main');
-    await page.getByRole('link', { name: '인트로 다시 보기' }).last().click();
+    await page.getByRole('link', { name: 'Return to Intro' }).last().click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'project zero' })).toBeVisible();
   });
