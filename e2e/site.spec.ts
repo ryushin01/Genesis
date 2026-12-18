@@ -503,6 +503,105 @@ test.describe('메인 구역 진행 점(#107)', () => {
   }
 });
 
+// #110: 맺음 구역의 '링크 공유' 단추. 브라우저마다 기기 공유·클립보드 지원이 달라, 페이지가 뜨기 전에 대역을 넣어 갈래마다 확인합니다.
+test.describe('메인 링크 공유(#110)', () => {
+  const SHARE_URL = 'https://zero.ryushin0.co.kr/main';
+
+  /** 기기 공유(share)와 클립보드 쓰기(writeText)의 동작을 정하고, 불린 인자를 window.__shareCalls에 남깁니다. */
+  async function openMain(page: Page, mode: { share: boolean; copy: boolean }) {
+    await page.addInitScript((m) => {
+      const calls: unknown[] = [];
+      Object.assign(window, { __shareCalls: calls });
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: m.share ? (data: unknown) => (calls.push(['share', data]), Promise.resolve()) : undefined,
+      });
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: (text: string) => (calls.push(['copy', text]), m.copy ? Promise.resolve() : Promise.reject(new Error('denied'))),
+        },
+      });
+    }, mode);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/main');
+  }
+
+  const calls = (page: Page) => page.evaluate(() => Reflect.get(window, '__shareCalls'));
+
+  test('키보드로 단추를 눌러 주소를 복사하고 상태 칸으로 알린다(AC1·AC3·AC5)', async ({ page }) => {
+    await openMain(page, { share: false, copy: true });
+    const closing = page.locator('#closing');
+    const button = closing.getByRole('button', { name: '링크 공유' });
+    // 인트로 링크 다음 Tab 순서에 있습니다.
+    await closing.getByRole('link', { name: 'Return to Intro' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    const box = (await button.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+
+    await page.keyboard.press('Enter');
+    await expect(closing.getByRole('status')).toHaveText('링크를 복사했어요');
+    expect(await calls(page)).toEqual([['copy', SHARE_URL]]);
+    // 초점은 단추에 그대로 남습니다.
+    await expect(button).toBeFocused();
+    await expectNoViolations(page);
+  });
+
+  test('기기 공유가 있으면 제목과 대표 주소로 공유 창을 연다(AC2)', async ({ page }) => {
+    await openMain(page, { share: true, copy: true });
+    await page.locator('#closing').getByRole('button', { name: '링크 공유' }).click();
+    await expect.poll(() => calls(page)).toEqual([['share', { title: '프로젝트 제로', url: SHARE_URL }]]);
+    await expect(page.locator('#closing').getByRole('status')).toBeEmpty();
+  });
+
+  test('복사도 실패하면 주소를 선택할 수 있는 칸으로 보여 주고 접근성 위반이 없다(AC4)', async ({ page }) => {
+    await openMain(page, { share: false, copy: false });
+    const closing = page.locator('#closing');
+    await closing.getByRole('button', { name: '링크 공유' }).click();
+    await expect(closing.getByRole('status')).toHaveText('복사하지 못했어요. 아래 주소를 직접 복사해 주세요.');
+    const field = closing.getByRole('textbox', { name: '공유할 주소' });
+    await expect(field).toHaveValue(SHARE_URL);
+    await expect(field).not.toBeEditable();
+    await expectNoOverflow(page);
+    await expectNoViolations(page);
+  });
+
+  test('320px 맨 아래에서 공유 단추·주소 칸이 고정 MENU·TOP 단추와 겹치지 않는다(AC5)', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openMain(page, { share: false, copy: false });
+    const closing = page.locator('#closing');
+    await closing.getByRole('button', { name: '링크 공유' }).click();
+    await expect(closing.getByRole('textbox', { name: '공유할 주소' })).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const fixed = [page.getByRole('button', { name: /menu/i }), page.getByRole('button', { name: /맨 위로/ })];
+    await expect(fixed[1]).toBeVisible();
+    for (const target of [closing.getByRole('button', { name: '링크 공유' }), closing.getByRole('textbox', { name: '공유할 주소' })]) {
+      const a = (await target.boundingBox())!;
+      for (const other of fixed) {
+        const b = (await other.boundingBox())!;
+        const overlaps = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+        expect(overlaps).toBe(false);
+      }
+    }
+  });
+
+  // 좁은 화면에서는 링크와 단추가 줄바꿈되고 서로 겹치지 않습니다(AC5).
+  for (const width of [320, 390, 1440]) {
+    test(`${width}px에서 인트로 링크와 공유 단추가 겹치지 않는다`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openMain(page, { share: false, copy: true });
+      const closing = page.locator('#closing');
+      const a = (await closing.getByRole('link', { name: 'Return to Intro' }).boundingBox())!;
+      const b = (await closing.getByRole('button', { name: '링크 공유' }).boundingBox())!;
+      const overlaps = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      expect(overlaps).toBe(false);
+      await expectNoOverflow(page);
+    });
+  }
+});
+
 test.describe('운영 준비', () => {
   test('없는 주소는 404 상태와 한국어 안내 화면을 보여 주고 접근성 위반이 없다', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
