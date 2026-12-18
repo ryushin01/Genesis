@@ -13,6 +13,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 // Fragment: 화면에 요소를 더하지 않고 여러 자식을 묶습니다. <>…</>와 같지만 key를 줄 수 있습니다.
 import { Fragment } from 'react';
+import { BackToTop } from './BackToTop';
 import { SiteMenu } from './SiteMenu';
 import { SHOW_ARCHIVE, SITE_DESCRIPTION } from '@/shared/config';
 import { invertedTheme, paperTheme, VisuallyHidden } from '@/shared/ui';
@@ -550,6 +551,8 @@ export function MainPage() {
         본문 바로가기
       </a>
       <SiteMenu />
+      {/* 맨 위로 버튼(#101). 메뉴와 같이 화면에 고정되는 조작이라 메뉴 바로 뒤 초점 순서에 둡니다. 맨 위에서는 그리지 않습니다. */}
+      <BackToTop />
 
       {/* tabIndex={-1}: Tab 순서에는 넣지 않되 스크립트·링크로는 초점을 받을 수 있게 합니다(바로가기 링크의 도착점). */}
       <main id="content" tabIndex={-1} {...stylex.props(styles.main)}>

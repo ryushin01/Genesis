@@ -1,11 +1,10 @@
 name: CI
 
+# main 병합 뒤에는 다시 돌리지 않음: 같은 코드를 PR에서 이미 검사했고, 배포는 deploy.yml이 따로 함(2026-12-16 코드 제로 단계 시간 단축 H)
 on:
-  push:
-    branches: [main]
   pull_request:
 
-# 같은 PR(또는 브랜치)에 새로 푸시하면 이전 실행을 취소합니다. main은 커밋마다 끝까지 검사합니다.
+# 같은 PR(또는 브랜치)에 새로 푸시하면 이전 실행을 취소합니다.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
