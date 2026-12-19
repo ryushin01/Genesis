@@ -116,9 +116,9 @@ scripts/            # 레퍼런스 리소스 줄이기(build-reference-assets), 
 | ----------------------------------------------- | ------------------------------------------------------------------ |
 | [개발 가이드](docs/DEVELOPMENT.md)              | 문구 교체, 인트로 장면 조정, 디자인 기준, 보안 헤더·검색·품질 예산 |
 | [3D 모델 교체하기](docs/CUSTOM_MODELS.md)       | glTF를 `public/models/custom/`에 넣어 불사조·깃털·로고 바꾸기      |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md)  | 인트로 장면 준비, 스크롤에 따른 장면 진행과 메인 이동              |
 | [아키텍처](docs/ARCHITECTURE.md)                | 구성, 폴더 구조(FSD), 동작 규칙                                    |
 | [디자인 시스템](docs/DESIGN_SYSTEM.md)          | 색·글꼴·간격 토큰, 테마, 공용 컴포넌트, 움직임·접근성 기준         |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md)  | 인트로 장면 준비, 스크롤에 따른 장면 진행과 메인 이동              |
 | [배포](docs/DEPLOYMENT.md)                      | Cloudflare Pages 배포·환경 변수·되돌리기                           |
 | [운영 매뉴얼](docs/RUNBOOK.md)                  | 장애 시나리오별 조치                                               |
 | [결정 기록](docs/adr/)                          | 주요 기술 선택                                                     |
