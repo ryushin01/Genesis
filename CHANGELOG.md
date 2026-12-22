@@ -4,7 +4,7 @@
 
 Dependabot #117 중 `@playwright/test`만 ryushin01 커밋으로 반영했습니다. 화면은 그대로입니다.
 
-- 의존성: `@playwright/test` ^1.65.2 → ^1.66.1. 시각 회귀 Docker 이미지(`mcr.microsoft.com/playwright:v1.66.1-noble`)의 브라우저가 바뀌어 글자·그라데이션 가장자리가 몇 픽셀씩 달라진 기준 이미지 53장(데스크톱 21·모바일 32)을 `pnpm visual:docker --update-snapshots`로 다시 만듦
+- 의존성: `@playwright/test` ^1.65.2 → ^1.66.1. 시각 회귀 Docker 이미지(`mcr.microsoft.com/playwright:v1.66.1-noble`)의 브라우저가 바뀌어 글자·그라데이션 가장자리가 몇 픽셀씩 달라진 기준 이미지 53장(데스크톱 21·모바일 32)을 `pnpm visual:docker --update-snapshots`로 다시 만듦. 그중 로컬 Docker와 CI 장비에서 3픽셀씩 다르게 그려지는 6장(메인 스크롤 장면)은 CI 실패 결과물의 실제 이미지로 바꿈
 - 다음에 따로(대표 결정 대기): `@sentry/browser` 11.28.0은 여전히 올리지 않음(잠금 11.23.0). Sentry 청크가 33.71 kB로 예산(32 kB)을 1.71 kB 넘음
 
 ## 1.11.1 - 2026-12-22
