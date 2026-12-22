@@ -63,7 +63,15 @@
 | `NoticeLink` · `NoticeButton` | 안내 화면의 링크(`<a>`)와 버튼. 44px 높이, 초점 외곽선                             | 위 스토리에 함께        |
 | `VisuallyHidden`              | 화면에는 보이지 않고 보조기기에만 읽히는 글                                        | `shared/VisuallyHidden` |
 
-화면 단위의 스토리는 `pages/intro/IntroExperience`, `pages/main/MainPage`, `pages/main/SiteMenu`, `pages/not-found/NotFoundPage`, `app/ErrorPage`입니다. 겉모양을 바꿀 수 없게 공용 컴포넌트는 `className`·`style`을 받지 않습니다.
+화면 단위의 스토리는 `pages/intro/IntroExperience`, `pages/main/MainPage`, `pages/main/SiteMenu`, `pages/main/SectionProgress`, `pages/main/ShareLink`, `pages/not-found/NotFoundPage`, `app/ErrorPage`입니다.
+
+메인 화면에만 쓰는 부품(`src/_pages/main/ui`, 클라이언트 컴포넌트)은 아래와 같습니다. 모두 기존 토큰과 흑백 테마 안에서 그립니다.
+
+| 부품              | 하는 일                                                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BackToTop`       | 첫 화면 높이만큼 내려가면 오른쪽 아래에 나타나는 `↑ Top` 버튼. 누르면 맨 위로 가고 초점을 본문 시작(`#content`)으로. 맨 위에서는 그리지 않음(스토리 없음) |
+| `SectionProgress` | 위 가운데 구역 진행 점(`<nav aria-label="구역 진행">`). 점은 `<a href="#구역">`이고 화면을 가장 많이 차지한 구역에 `aria-current="true"`                  |
+| `ShareLink`       | 맺음 구역 '링크 공유'. 기기 공유(Web Share) → 클립보드 복사 → 읽기 전용 주소 칸 순서로 대신하고, 결과는 `role="status"`로 알림                            | 겉모양을 바꿀 수 없게 공용 컴포넌트는 `className`·`style`을 받지 않습니다. |
 
 ## 4. 움직임
 
