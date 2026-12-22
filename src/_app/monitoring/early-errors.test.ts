@@ -92,15 +92,13 @@ it('Sentry를 받기 전에 난 오류도 준비되면 처리되지 않은 오�
   expect(event.exception.values[0]?.mechanism).toEqual({ type: 'onerror', handled: false });
 });
 
-it('콘솔·세션·브레드크럼 연동은 끈다', async () => {
+// 콘솔·세션·브레드크럼 연동을 끄는 것은 sentry.test.ts가 실제 Sentry로 확인합니다.
+it('보내기 전에 감싼 콜백의 인수와 주소의 # 뒤를 지운다', async () => {
   vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', 'https://key@o1.ingest.sentry.io/1');
   const { initMonitoring } = await import('./index');
 
   initMonitoring();
   await vi.waitFor(() => expect(sentry.init).toHaveBeenCalled());
-  const { integrations } = sentry.init.mock.calls.at(-1)![0];
-  const kept = integrations(['Console', 'BrowserSession', 'Breadcrumbs', 'GlobalHandlers'].map((name) => ({ name })));
-  expect(kept.map(({ name }: { name: string }) => name)).toEqual(['GlobalHandlers']);
 
   // 감싼 콜백의 인수는 보내지 않습니다.
   const { beforeSend } = sentry.init.mock.calls.at(-1)![0];
