@@ -6,6 +6,7 @@ Dependabot 갱신(#114, 앞서 닫힌 #74를 대신함)을 ryushin01 커밋으�
 
 - 의존성: `next` ^16.5.0 → ^16.5.3, `eslint-config-next` ^16.5.0 → ^16.5.3, `eslint` ^10.16.0 → ^10.17.0, `eslint-config-prettier` ^10.1.9 → ^10.2.0, `@babel/core` ^8.1.3 → ^8.1.8, `@lhci/cli` ^0.16.1 → ^0.18.0, `@playwright/test` ^1.65.2 → ^1.66.1, `@testing-library/user-event` ^14.6.13 → ^14.6.15, `@types/node` ^26.6.11 → ^26.6.12, `@types/react` ^19.3.3 → ^19.3.4, `jsdom` ^31.0.1 → ^31.3.0, `lint-staged` ^17.6.3 → ^17.7.0, `prettier` ^3.10.2 → ^3.10.3
 - 변경: `@sentry/browser` 11.28.0은 올리지 않음(잠금 11.23.0 그대로). Sentry 청크가 33.71 kB로 예산(32 kB)을 넘음. 예산 숫자는 대표 결정 없이 바꾸지 않음
+- 시각 회귀: Playwright 1.66(Docker 브라우저)에서 한글 글자 위치가 몇 픽셀 달라지고, `animations: 'disabled'`에서도 스크롤 연동 애니메이션이 실제 스크롤 위치대로 그려져 기준 이미지 50장(데스크톱 18·모바일 32)을 다시 찍음. 46장은 로컬 Docker와 PR CI 결과가 픽셀까지 같았고, 진행 점 가장자리가 CPU에 따라 다른 4장(`main-hero` 2장, 데스크톱 `main-prologue-0.2`·`0.5`)은 PR CI `visual` 산출물로 바꿈. 사이트 코드는 바꾸지 않음
 - 크기(gzip): 첫 화면 JS 인트로 149.76 kB·메인 147.58 kB, 장면 185.57 kB, Sentry 30.52 kB, CSS 6.68 kB(모두 예산 안). `pnpm audit` 취약점 0건
 
 ## 1.11.0 - 2026-12-18
