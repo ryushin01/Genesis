@@ -256,7 +256,8 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 | `NEXT_PUBLIC_SENTRY_DSN` | 있으면 처리하지 못한 오류와 나쁜(poor) Web Vitals를 Sentry로 보냅니다. 없으면 Sentry를 번들에 넣지 않고, 개발 모드에서 Web Vitals를 콘솔에만 찍습니다 |
 
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리 문자열, 방문 기록(세션), 이동·클릭 기록(브레드크럼), 콘솔 기록은 모으지 않습니다. Sentry를 받기 전에 난 오류는 모아 두었다가 처리되지 않은 오류로 보냅니다.
-- 쓰는 함수만 `sentry.ts`에서 다시 내보내 약 31 kB(gzip)로 받습니다. 모듈 전체를 불러오면 리플레이·피드백까지 들어가 140 kB가 됩니다.
+- 쓰는 함수만 `sentry.ts`에서 다시 내보내 약 28 kB(gzip)로 받습니다. 모듈 전체를 불러오면 리플레이·피드백까지 들어가 140 kB가 됩니다.
+- `Sentry.init`은 기본 통합 전부를 코드에 끌어오므로 `sentry.ts`의 `init`이 공식 문서의 트리 셰이킹 방법대로 `BrowserClient`를 직접 만들고 쓰는 통합만 넣습니다. 끈 통합(BrowserSession·Breadcrumbs·Console)은 번들에서 빠지고, `sentry.test.ts`가 실제 Sentry로 확인합니다(1.11.3에서 Sentry 11.28 기준 33.71 → 28.05 kB).
 - 브라우저 오류만 모읍니다. 서버가 없는 정적 사이트(Cloudflare Pages)입니다.
 
 ## 의존성 갱신 (Dependabot)

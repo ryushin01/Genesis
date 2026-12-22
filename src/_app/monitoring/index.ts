@@ -18,9 +18,6 @@ const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 /** Sentry를 받기 전에 모아 둘 오류의 최대 개수. 같은 오류가 끝없이 반복돼도 메모리를 계속 쓰지 않게 합니다. */
 const MAX_EARLY_ERRORS = 20;
 
-/** 끄는 Sentry 기능: 방문 기록(세션), 이동·클릭 기록(브레드크럼), 콘솔 기록. Set은 "들어 있는지"를 빠르게 확인하는 자료 구조입니다. */
-const OFF_INTEGRATIONS = new Set(['BrowserSession', 'Breadcrumbs', 'Console']);
-
 // Sentry 모듈을 받는 중인 Promise. 한 번만 받고 여러 곳(reportMetric, reportError)이 함께 기다려 씁니다. 못 받으면 undefined로 끝납니다.
 let sentry: Promise<SentryModule | undefined> | undefined;
 
@@ -68,8 +65,6 @@ export function initMonitoring() {
             urlQueryParams: false,
             stackFrameVariables: false,
           },
-          // 기본 기능 목록에서 끄기로 한 것만 걸러 냅니다. ({ name })은 객체에서 name만 꺼내는 구조 분해입니다.
-          integrations: (defaults) => defaults.filter(({ name }) => !OFF_INTEGRATIONS.has(name)),
           // beforeSend: 보내기 직전에 마지막으로 내용을 다듬는 곳.
           // 감싼 콜백이 던진 오류에는 그 콜백의 인수(입력 이벤트 등)가 extra.arguments로 붙는데, 오류 내용이 아니므로 지웁니다.
           beforeSend(event) {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.3 - 2026-12-23
+
+Sentry 청크를 줄여 예산 안에서 `@sentry/browser` 11.28.0으로 올렸습니다. 화면은 그대로입니다.
+
+- 성능: `sentry.ts`의 `init`이 `Sentry.init` 대신 `BrowserClient`를 직접 만들고 쓰는 통합만 넣음(공식 문서의 트리 셰이킹 방법). 꺼 두던 BrowserSession·Breadcrumbs·Console 통합이 번들에서 빠져 Sentry 청크(gzip)가 33.71 kB(11.28 기준) → 28.05 kB(예산 32 kB). 모으는 내용은 그대로
+- 의존성: `@sentry/browser` ^11.17.0(잠금 11.23.0) → ^11.28.0
+- 의존성: `@types/node` ^26.6.12 → ^24.19.5. 런타임 Node(.nvmrc·CI 24)보다 높은 타입은 없는 API를 허용하므로 맞추고, Dependabot이 `@types/node` 메이저를 제안하지 않게 함
+- 테스트: `sentry.test.ts`가 실제 Sentry로 콘솔·세션·브레드크럼 통합이 꺼지고 GlobalHandlers·LinkedErrors가 켜지는지 확인
+
 ## 1.11.2 - 2026-12-23
 
 Dependabot #117 중 `@playwright/test`만 ryushin01 커밋으로 반영했습니다. 화면은 그대로입니다.
