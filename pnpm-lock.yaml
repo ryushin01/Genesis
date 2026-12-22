@@ -204,8 +204,8 @@ importers:
         specifier: ^8.1.8
         version: 8.1.9
       '@feature-sliced/steiger-plugin':
-        specifier: ^0.8.2
-        version: 0.8.2(typescript@6.0.3)
+        specifier: ^0.9.0
+        version: 0.9.0(typescript@6.0.3)(vitest@5.1.2)
       '@gltf-transform/core':
         specifier: ^4.5.1
         version: 4.5.1
@@ -309,8 +309,8 @@ importers:
         specifier: ^14.3.0
         version: 14.3.0
       steiger:
-        specifier: ^0.10.0
-        version: 0.10.0(typescript@6.0.3)
+        specifier: ^0.11.0
+        version: 0.11.0(typescript@6.0.3)(vitest@5.1.2)
       storybook:
         specifier: ^10.6.8
         version: 10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
@@ -791,8 +791,8 @@ packages:
   '@feature-sliced/filesystem@3.1.1':
     resolution: {integrity: sha512-P3WpHkOqdH4572ZhTfeg/Sbw0qkIuMw0QcLyTUygfwTZg1yd7hIv8QDYbhTddNTiFDgBRJTrYw/s6r2hnlo6Tw==}
 
-  '@feature-sliced/steiger-plugin@0.8.2':
-    resolution: {integrity: sha512-Gmc6b2GhjAT+Y+cQfHaCT+R1PnSuoOFcS6qsYtCnY8WjVH1FyT18FWJnhUjMyw4jN1Oqg0jSj5xeDDLs2InWoA==}
+  '@feature-sliced/steiger-plugin@0.9.0':
+    resolution: {integrity: sha512-C7x96jHaGGsxKckda9l0e44f4U+1YdjhYLJWc/eQtAG3UK5b8rTwKhffCg/0Zl09JsTCk1eDziDolVMb3j673g==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -1782,6 +1782,14 @@ packages:
     engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
     peerDependencies:
       size-limit: 14.3.0
+
+  '@steiger/toolkit@0.2.4':
+    resolution: {integrity: sha512-DQHsu0JaOJ7EEAgf/gM9C0+que9R9S8SNAz9ZRTFpYce1HR639ygQqC/PS04I55qo2r94PXiGIgNS6g87qhJYw==}
+    peerDependencies:
+      vitest: ^1.6.0 || ^2.1.8 || ^3.0.0
+    peerDependenciesMeta:
+      vitest:
+        optional: true
 
   '@storybook/addon-a11y@10.6.10':
     resolution: {integrity: sha512-7K1Mzq7R5eVjfzq2CHR0Qp4u36Z4aHnfTFAmjP8EAnIIMTesqTVXWgioynIpMCxhZGamYBDcrM0UUHK0D1d9tQ==}
@@ -4396,8 +4404,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  steiger@0.10.0:
-    resolution: {integrity: sha512-tZw/nlwLgiOhw1QeTluahgZdNo3r1I9WmYUXVx1BPG1GgoVJh/MBFCzA2oiXPtzi/0GamcYJtlZDAiZ2o9bEnw==}
+  steiger@0.11.0:
+    resolution: {integrity: sha512-G2iKarsCOBMV1TGNP4XZPEIl34/JnLfk1cdcjr65gtcIksyU39TLw6USS92VQ0PsZFmFnod+wehp4+puK9QbyQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -5471,15 +5479,17 @@ snapshots:
     dependencies:
       typescript: 5.9.3
 
-  '@feature-sliced/steiger-plugin@0.8.2(typescript@6.0.3)':
+  '@feature-sliced/steiger-plugin@0.9.0(typescript@6.0.3)(vitest@5.1.2)':
     dependencies:
       '@feature-sliced/filesystem': 3.1.1
+      '@steiger/toolkit': 0.2.4(vitest@5.1.2)
       fastest-levenshtein: 1.0.16
       pluralize: 8.0.0
       tsconfck: 3.1.6(typescript@6.0.3)
       web-tree-sitter: 0.26.13
     transitivePeerDependencies:
       - typescript
+      - vitest
 
   '@formatjs/fast-memoize@3.1.8': {}
 
@@ -6185,6 +6195,10 @@ snapshots:
   '@size-limit/file@14.3.0(size-limit@14.3.0)':
     dependencies:
       size-limit: 14.3.0
+
+  '@steiger/toolkit@0.2.4(vitest@5.1.2)':
+    optionalDependencies:
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(yaml@2.9.1))
 
   '@storybook/addon-a11y@10.6.10(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))':
     dependencies:
@@ -9197,10 +9211,10 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  steiger@0.10.0(typescript@6.0.3):
+  steiger@0.11.0(typescript@6.0.3)(vitest@5.1.2):
     dependencies:
       '@clack/prompts': 0.9.1
-      '@feature-sliced/steiger-plugin': 0.8.2(typescript@6.0.3)
+      '@feature-sliced/steiger-plugin': 0.9.0(typescript@6.0.3)(vitest@5.1.2)
       chokidar: 4.0.3
       cosmiconfig: 10.0.1
       effector: 23.4.4
@@ -9216,6 +9230,7 @@ snapshots:
       zod: 4.6.7
     transitivePeerDependencies:
       - typescript
+      - vitest
 
   stop-iteration-iterator@1.1.0:
     dependencies:
