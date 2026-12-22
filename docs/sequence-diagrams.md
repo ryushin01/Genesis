@@ -1,6 +1,6 @@
 # 시퀀스 다이어그램
 
-project zero 홍보 홈페이지는 서버 데이터 없이 정적으로 동작합니다. 핵심은 스크롤로 움직이는 인트로 장면입니다. (1.5.0 기준)
+project zero 홍보 홈페이지는 서버 데이터 없이 정적으로 동작합니다. 핵심은 스크롤로 움직이는 인트로 장면입니다. (1~3절은 1.5.0, 4절은 1.11.0 기준)
 
 ## 1. 인트로 장면 준비
 
@@ -99,4 +99,41 @@ sequenceDiagram
     장면->>장면: 자원과 WebGL 컨텍스트를 놓아 줌(forceContextLoss)
     방문자->>라우터: 메인의 "Return to Intro"
     라우터-->>방문자: 인트로를 새로 그리고 장면을 다시 만듦(1번 흐름)
+```
+
+## 4. 메인 화면의 진행 점·맨 위로·링크 공유
+
+메인(`/main`)은 서버 컴포넌트이고, 스크롤 위치나 브라우저 기능이 필요한 세 부품만 클라이언트 컴포넌트입니다(`src/_pages/main/ui`의 `SectionProgress`·`BackToTop`·`ShareLink`, 1.9.0~1.11.0).
+
+```mermaid
+sequenceDiagram
+    actor 방문자
+    participant 점 as SectionProgress<br/>(nav "구역 진행")
+    participant 관찰 as IntersectionObserver
+    participant 위로 as BackToTop
+    participant 공유 as ShareLink
+    participant 기기 as 브라우저 기능<br/>(navigator.share · clipboard)
+
+    방문자->>점: 스크롤
+    관찰-->>점: 구역마다 보이는 비율(1% 눈금)
+    점-->>방문자: 가장 많이 보이는 구역 점에 aria-current="true"
+    방문자->>점: 점(<a href="#구역">) 누름
+    점-->>방문자: 그 구역으로 이동, 초점을 구역으로(스크립트가 없어도 링크 이동은 됨)
+
+    방문자->>위로: 첫 화면 높이 이상 스크롤
+    위로-->>방문자: 오른쪽 아래 "↑ Top" 버튼이 생김(맨 위에서는 그리지 않음)
+    방문자->>위로: 버튼 누름
+    위로-->>방문자: scrollTo(0, instant), 초점을 본문 시작(#content)으로
+    Note over 위로: PageUp·Home으로 올라가 버튼이 사라질 때 초점이 버튼에 있었으면 #content로 옮김(1.9.1)
+
+    방문자->>공유: '링크 공유' 누름(처리 중에는 aria-disabled)
+    alt navigator.share 있음
+        공유->>기기: share({ title, url: 대표 주소/main })
+        기기-->>방문자: 기기 공유 창(취소도 실패로 보지 않음)
+    else 공유 기능이 없거나 취소 외 오류
+        공유->>기기: clipboard.writeText(대표 주소/main)
+        공유-->>방문자: role="status" "링크를 복사했어요"
+    else 둘 다 실패
+        공유-->>방문자: role="status" "복사하지 못했어요…" + 읽기 전용 주소 칸
+    end
 ```
