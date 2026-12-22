@@ -765,7 +765,6 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
         {/* 40px 로고 한 장이라 next/image(이미지 최적화 런타임, 번들 예산 초과) 대신 <img>를 씁니다. */}
         {/* srcSet: 1배 화면에는 표시 크기와 같은 40px 그림을, 고해상도 화면에는 원본을 줍니다. 큰 그림을 줄여 그리면 브라우저가 */}
         {/* 그때그때 다른 화질로 그려 화면 캡처(시각 회귀 검사)가 픽셀 단위로 흔들립니다. width·height는 자리를 미리 잡아 화면 밀림을 막습니다. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/logo.webp"
           srcSet="/brand/logo-40.webp 1x, /brand/logo.webp 3x"

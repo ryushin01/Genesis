@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.5 - 2026-12-23
+
+줄 단위 `eslint-disable` 주석을 ESLint 설정의 파일 단위 규칙으로 옮겼습니다(2026-12-23 결정). 화면·동작은 그대로입니다.
+
+- `IntroExperience.tsx`의 `@next/next/no-img-element` 끄기를 `eslint.config.mjs`의 그 파일 한정 규칙으로 옮김(40px 로고 한 장은 `next/image` 대신 `<img>`)
+
 ## 1.11.4 - 2026-12-23
 
 Dependabot #121을 ryushin01 커밋으로 다시 반영했습니다. 화면은 그대로입니다.

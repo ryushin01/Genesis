@@ -23,6 +23,9 @@ const config = [
   },
   // 이 사이트는 일부러 일반 링크(<a href="/main">)를 쓰는 곳이 있습니다(404·오류 화면: 번들 크기, 앱 상태 새로 시작). 그래서 "next/link를 쓰라"는 규칙을 끕니다.
   { rules: { '@next/next/no-html-link-for-pages': 'off' } },
+  // 인트로 머리글의 40px 로고 한 장은 next/image(최적화 런타임, 번들 예산 초과) 대신 <img>를 씁니다.
+  // 이 파일의 이 규칙만 끕니다(주석으로 줄마다 끄지 않도록 옮김, 2026-12-23 결정).
+  { files: ['src/_pages/intro/ui/IntroExperience.tsx'], rules: { '@next/next/no-img-element': 'off' } },
   // eslint-config-next는 jsx-a11y 규칙을 몇 개만 켭니다. 플러그인은 이미 등록되어 있으니 recommended 규칙만 더합니다.
   { files: ['**/*.{jsx,tsx}'], rules: jsxA11y.flatConfigs.recommended.rules },
   // Prettier와 겹치는 서식 규칙을 끕니다(항상 마지막).
