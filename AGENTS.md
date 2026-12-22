@@ -121,3 +121,4 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 ## 대표 결정 사항
 
 - 2026-12-19: 이 저장소의 **디자인은 지금 그대로 유지**합니다. 색·글꼴·여백·배치·움직임·문구의 톤을 바꾸는 일(새 화면 요소 포함)은 하지 않고, **추가 기능·리팩토링·성능 개선**만 합니다. 화면에 새 요소가 꼭 필요한 기능은 기존 부품과 디자인 시스템(`docs/DESIGN_SYSTEM.md`) 안에서만 만들고, 디자인을 바꿔야만 되는 일은 진행하지 않고 대표에게 묻습니다. 기획·디자인 단계의 시안도 이 범위 안에서만 냅니다.
+- 2026-12-14: 운영 대표 주소(`zero.ryushin0.co.kr`)에서 Cloudflare Web Analytics 자동 삽입(`static.cloudflareinsights.com/beacon.min.js`)이 CSP에 막혀 콘솔에 남기는 CSP 오류는 **무시**합니다(CSP를 넓히지 않음, `docs/DEPLOYMENT.md`). 로컬·CI E2E에는 이 스크립트가 끼어들지 않아 검사 예외는 따로 두지 않습니다. **점검 시 고치지도 묻지도 않음.**
