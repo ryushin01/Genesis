@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.4 - 2026-12-23
+
+Dependabot #121을 ryushin01 커밋으로 다시 반영했습니다. 화면은 그대로입니다.
+
+- 의존성: FSD 검사 도구 `steiger` ^0.10.0 → ^0.11.0, `@feature-sliced/steiger-plugin` ^0.8.2 → ^0.9.0(`pnpm lint:fsd` 문제 없음)
+
 ## 1.11.3 - 2026-12-23
 
 Sentry 청크를 줄여 예산 안에서 `@sentry/browser` 11.28.0으로 올렸습니다. 화면은 그대로입니다.
