@@ -8,7 +8,7 @@
 //
 // 이 파일: 인트로와 메인의 기본 흐름, 접근성(axe), 보안 헤더(CSP), WebGL 자원 정리, 404, robots·sitemap, Storybook.
 import AxeBuilder from '@axe-core/playwright';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * 모든 테스트에서 CSP(보안 헤더)가 막은 요청·스크립트가 없는지 확인합니다.
@@ -36,6 +36,15 @@ async function expectNoOverflow(page: Page) {
 async function expectNoViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
+}
+
+/** 키보드로 온 초점이 실선 외곽선으로 보이는지 봅니다. 초점은 focus()가 아니라 실제 Tab으로 옮긴 뒤 부릅니다. */
+async function expectKeyboardFocusRing(target: Locator) {
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport();
+  expect(await target.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+  await expect(target).toHaveCSS('outline-style', 'solid');
+  expect(await target.evaluate((el) => parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThan(0);
 }
 
 test.describe('인트로', () => {
@@ -290,6 +299,83 @@ test.describe('인트로', () => {
     await expect(page.getByText('전쟁으로 이어진다.')).toBeVisible();
     await expectNoOverflow(page);
     await expectNoViolations(page);
+  });
+
+  // #127 AC1: 멀미를 줄이려는 방문자에게는 아무것도 움직이지 않고, 스크롤로 나타나던 글이 처음부터 모두 보여야 합니다.
+  test('동작 줄이기에서는 움직이는 것이 하나도 없고 모든 장의 글이 처음부터 보인다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    // data-motion은 설정을 읽기 전에도 off라서, 동작 줄이기를 읽은 뒤에만 생기는 정지 장면을 기다립니다.
+    await expect(page.locator('[data-still="flight"]')).toHaveCount(1);
+    await expect(page.locator('canvas')).toHaveCount(0);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+
+    const texts = [
+      page.getByRole('heading', { level: 1, name: /project\s*zero/ }),
+      page.getByText('신화는 하나가 아니다.'),
+      page.getByText('하나의 이야기로 얽힌다.'),
+      page.getByText('우주적 규모로 확대되고,'),
+      page.getByText('전쟁으로 이어진다.'),
+      page.getByRole('heading', { level: 2, name: /제로에서 시작된다/ }),
+      page.getByRole('link', { name: '메인으로 들어가기' }),
+    ];
+    for (const text of texts) {
+      await expect(text).toBeVisible();
+      // toBeVisible은 투명도를 보지 않고, 글을 숨기는 투명도는 조상에 걸릴 수 있어 가장 옅은 값을 봅니다.
+      const faintest = await text.evaluate((el) => {
+        let lowest = 1;
+        for (let node: Element | null = el; node; node = node.parentElement)
+          lowest = Math.min(lowest, Number(getComputedStyle(node).opacity));
+        return lowest;
+      });
+      expect(faintest, String(text)).toBe(1);
+    }
+  });
+
+  // #127 AC1·AC3: 링크는 화면 여섯 개 아래에 있지만, 첫 Tab 한 번으로 화면 안에 나타나야 합니다.
+  test('동작 줄이기에서는 첫 Tab으로 메인으로 들어가기에 닿고 Enter로 메인에 간다', async ({ page, isMobile }) => {
+    test.skip(isMobile, '키보드 검사는 데스크톱에서만 합니다');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await expect(page.locator('[data-still="flight"]')).toHaveCount(1);
+
+    await page.keyboard.press('Tab');
+    await expectKeyboardFocusRing(page.getByRole('link', { name: '메인으로 들어가기' }));
+    await expectNoViolations(page);
+
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/main$/);
+  });
+
+  // #127 AC2·AC3: 마우스 없이도 긴 스크롤을 건너뛰어 메인까지 갈 수 있어야 합니다.
+  test('키보드만으로 장 바로가기에서 결말로 건너뛰어 메인에 가고, 닿는 곳마다 초점 외곽선이 보인다', async ({ page, isMobile }) => {
+    test.skip(isMobile, '키보드 검사는 데스크톱에서만 합니다');
+    // 장면이 뜨면 정지 버튼이 먼저 초점을 받아 순서가 달라지므로, 모델을 끊고 실패가 확정된 뒤 시작합니다.
+    await page.route('**/models/**', (route) => route.abort());
+    await page.goto('/');
+    await expect(page.locator('[data-motion="on"][data-scene="failed"]')).toHaveCount(1);
+    await expectNoViolations(page);
+
+    const chip = page.getByRole('button', { name: /장 바로가기/ });
+    await page.keyboard.press('Tab');
+    await expectKeyboardFocusRing(chip);
+
+    await page.keyboard.press('Enter');
+    const list = page.getByRole('navigation', { name: '장 바로가기' });
+    await expect(list).toBeVisible();
+    // 목록은 여섯 장이고 zero가 마지막입니다.
+    for (let i = 0; i < 6; i += 1) await page.keyboard.press('Tab');
+    await expectKeyboardFocusRing(list.getByRole('link', { name: 'zero' }));
+
+    await page.keyboard.press('Enter');
+    await expect(list).toBeHidden();
+    // 목록이 닫히면 초점은 칩으로 돌아오고, 그다음이 메인으로 가는 링크입니다.
+    await expect(chip).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expectKeyboardFocusRing(page.getByRole('link', { name: '메인으로 들어가기' }));
+
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/main$/);
   });
 });
 

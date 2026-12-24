@@ -168,7 +168,7 @@ CI는 GPU 없이 소프트웨어로 그려 한 프레임이 수백 ms이므로 I
 
 ### 접근성 검사 범위
 
-axe는 모든 화면·상태를 봅니다: `site.spec.ts`(동작 줄이기 인트로, 메인, 404), `offline.spec.ts`(3D 장면 끝 장면, 모델 실패 CSS 배경, 동작 줄이기, 메인, 메뉴 열림, 404, 오류 화면), `storybook-a11y.spec.ts`(Storybook의 모든 스토리, `index.json`에서 목록을 읽음). Storybook에는 접근성 애드온(`@storybook/addon-a11y`)을 켜고 `a11y: { test: 'error' }`로 위반을 오류로 다룹니다.
+axe는 모든 화면·상태를 봅니다: `site.spec.ts`(인트로 첫 화면·장 목록 열림, 동작 줄이기 인트로와 그 링크에 초점이 있는 상태, 메인, 404), `offline.spec.ts`(3D 장면 끝 장면, 모델 실패 CSS 배경, 동작 줄이기, 메인, 메뉴 열림, 404, 오류 화면), `storybook-a11y.spec.ts`(Storybook의 모든 스토리, `index.json`에서 목록을 읽음). Storybook에는 접근성 애드온(`@storybook/addon-a11y`)을 켜고 `a11y: { test: 'error' }`로 위반을 오류로 다룹니다.
 
 ## 단위 테스트 커버리지
 
