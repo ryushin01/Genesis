@@ -8,11 +8,17 @@
 | 인트로 첫 화면과 마지막 문구  | `src/_pages/intro/ui/IntroExperience.tsx` |
 | 메인의 흐름, 기록 보관소 항목 | `src/_pages/main/ui/MainPage.tsx`         |
 
-인트로 문구와 메인 소개는 작품 요약에서만 뽑은 초안이고, 기록 보관소(세계관·인물·세력·연대기)는 콘텐츠가 완성될 때까지 숨겨 두었습니다(1.6.1). `src/shared/config`의 `SHOW_ARCHIVE`를 `true`로 바꾸면 구역과 메뉴의 "기록" 항목이 함께 나오고(칸의 내용은 아직 "기록 준비 중"), 그때는 `e2e/visual.spec.ts`의 구역 목록에 `archive`를 되돌리고 기준 이미지를 다시 만들며, `e2e/offline.spec.ts`·`site.spec.ts`의 기록 항목 검사도 되돌립니다(1.6.0 태그 참고). 1.0.0은 이 상태로 공개했고, 작가가 공개할 자료를 정해 주면 그 내용으로 바꿉니다. 작품 내용은 지어내지 않습니다. 기록 보관소를 채우면 `MainPage.test.tsx`의 "기록 준비 중" 테스트도 함께 고치고, 화면 글자가 늘면 `pnpm fonts`로 한글 글꼴 파일을 다시 만듭니다.
+인트로 문구와 메인 소개는 작품 요약에서만 뽑은 초안입니다(1.0.0도 이 상태로 공개). 작품 내용은 지어내지 않고, 작가가 공개할 자료를 정해 주면 위 파일만 바꿉니다. 화면 글자가 늘면 `pnpm fonts`로 한글 글꼴 파일을 다시 만듭니다.
+
+기록 보관소(세계관·인물·세력·연대기)는 콘텐츠가 완성될 때까지 숨겨 두었습니다(1.6.1). 다시 보이게 할 때:
+
+1. `src/shared/config`의 `SHOW_ARCHIVE`를 `true`로 바꿉니다. 구역과 메뉴의 "기록" 항목이 함께 나옵니다(칸의 내용은 아직 "기록 준비 중").
+2. `e2e/visual.spec.ts`의 구역 목록에 `archive`를 되돌리고 기준 이미지를 다시 만들며, `e2e/offline.spec.ts`·`site.spec.ts`의 기록 항목 검사도 되돌립니다(1.6.0 태그 참고).
+3. 기록 보관소를 채우면 `MainPage.test.tsx`의 "기록 준비 중" 테스트도 함께 고칩니다.
 
 ## 인트로 장면
 
-1.4.0부터 불사조 비행 장면은 레퍼런스 [storytelling.noomoagency.com](https://storytelling.noomoagency.com/)의 리소스(사용자 허락)를 받아 씁니다. 비행 궤적·카메라·태양·깃털의 움직임은 레퍼런스의 Blender 타임라인을 그대로 따르고, 불사조는 레퍼런스의 결정 불사조 모델과 날갯짓 클립을 #8B0000 진홍 결정 재질로 그립니다. 글과 이야기는 이 작품의 것을 씁니다.
+1.4.0부터 불사조 비행 장면은 레퍼런스 [storytelling.noomoagency.com](https://storytelling.noomoagency.com/)의 리소스(사용자 허락)를 씁니다. 비행 궤적·카메라·태양·깃털의 움직임은 레퍼런스의 Blender 타임라인을 그대로 따르고, 불사조는 결정 모델과 날갯짓 클립을 #8B0000 진홍 결정 재질로 그립니다. 글과 이야기는 이 작품의 것입니다.
 
 - `config/phoenix.config.ts`: **불사조 모델 설정 한 곳.** 모델 주소·날개 폭·회전·위치 보정·클립 이름·숨길 메시를 적습니다. 다른 모델을 입힐 때는 `PHOENIX_MODELS`에 항목을 더하고 `PHOENIX_MODEL`을 바꿉니다(아래 '불사조 모델 바꾸기'). 비행 타임라인·결정 깃털 주소와 카메라 시야각(25도, 스크롤이 빠르면 최대 +10도)도 여기 있습니다.
 - `model/timeline.ts`: 스크롤 진행도 → 타임라인 시각(초). 장 경계마다 시각을 정해 두고(`CHAPTER_TIMES`: 표제 0 · 신화 1 · 얽힘 3 · 우주 5.2 · 전쟁 7.6 · 결말 10초) 그 사이를 고르게 잇습니다. 결말 장 안에서는 태양에 닿고 터지는 10\~11초를 짧게, 깃털이 내려오는 11\~12.4초를 길게, 로고가 되는 12.4~13초를 끝에 둡니다. 시각에서 불길·폭발·흩어짐·깃털 빛·로고·장면별 색 보정 값을 계산합니다.
@@ -86,10 +92,10 @@
 ## 디자인 기준
 
 - 인트로는 프라이머리 `#8B0000`을 중심으로 한 적색 계열입니다. 메인은 흑백만 씁니다.
-- 3D 모델: 불사조·비행 타임라인·결정 깃털은 레퍼런스 storytelling.noomoagency.com의 리소스(사용자 허락)이고, 작은 깃털·로고는 CC BY 4.0입니다(“Feathers” by victorberdugo1, “Phoenix Logo” by Suraj-456tyu). 작품명·작가·라이선스와 변경 사항은 README의 '출처' 표에만 두고 화면에는 링크를 두지 않습니다(인트로 1.8.2, 메인 1.8.4). 라이선스 원문은 `public/models/*-license.txt`에 둡니다. 표기를 지우지 않습니다.
-- 참고 사이트의 모델, 텍스처, 로고, 사진, 유료 글꼴은 저작물이므로 가져오지 않습니다. 예외는 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스뿐이며, 그 사이트의 문구·브랜드(Noomo 로고 등)·소리는 쓰지 않습니다. 글꼴은 OFL 라이선스의 Forum(메인 영문·숫자), Cormorant Unicase(인트로 영문·숫자), JetBrains Mono, 우아한 세리프(한글)를 씁니다. 모두 저장소 파일이며 외부 글꼴 CDN이나 `next/font/google`은 쓰지 않습니다.
-- 한글은 화면에 쓰는 글자만 담은 우아한 세리프 파일을 첫 화면 CSS와 함께 받고, 나머지 글자는 조각으로 나눠 나중에 붙입니다. 문구를 바꾸면 `pnpm fonts`로 다시 만듭니다(빠진 글자는 단위 테스트가 잡음). 예약 글꼴 이름이 있어 줄인 파일의 이름은 GenesisSerif로 바꾸고, 라이선스 원문(`LICENSE.txt`)을 파일 옆에 둡니다.
-- 영문·숫자는 화면마다 다릅니다: 인트로는 Cormorant Unicase(토큰 `fonts.display`, 400·700), 메인은 Forum(토큰 `fonts.sans`, 굵기 하나라 서사 문장은 `font-synthesis-weight: none`으로 가짜 굵게를 막음). 한글은 두 화면 모두 우아한 세리프입니다.
+- 3D 모델: 불사조·비행 타임라인·결정 깃털은 레퍼런스 리소스(사용자 허락), 작은 깃털·로고는 CC BY 4.0입니다. 작품명·작가·라이선스와 변경 사항은 README의 [출처](../README.md#출처) 표에만 두고 화면에는 링크를 두지 않습니다(인트로 1.8.2, 메인 1.8.4). 라이선스 원문은 `public/models/*-license.txt`에 두고, 표기를 지우지 않습니다.
+- 참고 사이트의 모델, 텍스처, 로고, 사진, 유료 글꼴은 저작물이므로 가져오지 않습니다. 예외는 사용자가 허락한 storytelling.noomoagency.com의 불사조·타임라인·깃털 리소스뿐이며, 그 사이트의 문구·브랜드(Noomo 로고 등)·소리는 쓰지 않습니다.
+- 글꼴은 모두 OFL 라이선스의 저장소 파일이며 외부 글꼴 CDN이나 `next/font/google`은 쓰지 않습니다. 영문·숫자는 인트로 Cormorant Unicase(토큰 `fonts.display`, 400·700), 메인 Forum(토큰 `fonts.sans`, 굵기 하나라 서사 문장은 `font-synthesis-weight: none`으로 가짜 굵게를 막음), 기록·수치 JetBrains Mono이고, 한글은 두 화면 모두 우아한 세리프입니다.
+- 한글 파일을 나눠 받는 방식과 줄인 파일 이름(GenesisSerif)은 README의 [웹 폰트](../README.md#웹-폰트)에 있습니다. 문구를 바꾸면 `pnpm fonts`로 다시 만듭니다(빠진 글자는 단위 테스트가 잡음).
 
 ## 스타일(StyleX)
 
@@ -122,7 +128,13 @@
 
 ## E2E
 
-WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립니다. 프로덕션 서버는 3210 포트에 띄우고, 같은 기기의 다른 앱이 그 포트를 쓰고 있으면 `E2E_PORT=3290 pnpm e2e`처럼 바꿉니다. 데스크톱에서는 인트로와 메인을 두 번 오간 뒤 살아 있는 WebGL 컨텍스트가 0개이고 그리기 루프(rAF)도 멈췄는지 확인합니다. 첫 왕복에서는 매 프레임 메인 스레드를 40ms씩 붙잡아 해상도 자동 조절이 일어난 뒤에 떠납니다(조절하며 루프가 둘로 갈라지면 하나가 남던 문제의 회귀 검사). 이 검사만 화면을 800×500으로 줄여 GPU 없는 CI에서도 15초 안팎에 끝납니다. 이 검사가 부하가 큰 기기에서 가끔 메인으로 넘어가지 못하고 시간을 넘기던 원인은, 링크를 누른 뒤에도 장면이 매 프레임 메인 스레드를 붙잡아 화면 전환(주소 바뀜)이 몇 초씩 밀린 것이었습니다. 1.3.2부터 메인으로 들어가는 링크를 누르면 장면 그리기부터 멈춥니다(`PhoenixScene.stop`, 마지막 그림은 남음).
+WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립니다. 프로덕션 서버는 3210 포트에 띄우고, 같은 기기의 다른 앱이 그 포트를 쓰고 있으면 `E2E_PORT=3290 pnpm e2e`처럼 바꿉니다.
+
+**WebGL 정리 검사(데스크톱):** 인트로와 메인을 두 번 오간 뒤 살아 있는 WebGL 컨텍스트가 0개이고 그리기 루프(rAF)도 멈췄는지 확인합니다.
+
+- 첫 왕복에서는 매 프레임 메인 스레드를 40ms씩 붙잡아 해상도 자동 조절이 일어난 뒤에 떠납니다(조절하며 루프가 둘로 갈라지면 하나가 남던 문제의 회귀 검사).
+- 이 검사만 화면을 800×500으로 줄여 GPU 없는 CI에서도 15초 안팎에 끝납니다.
+- 1.3.2부터 메인으로 들어가는 링크를 누르면 장면 그리기부터 멈춥니다(`PhoenixScene.stop`, 마지막 그림은 남음). 그 전에는 링크를 누른 뒤에도 장면이 매 프레임 메인 스레드를 붙잡아 화면 전환(주소 바뀜)이 몇 초씩 밀렸고, 부하가 큰 기기에서 이 검사가 가끔 시간을 넘겼습니다.
 
 ### 오프라인 검사
 
@@ -148,11 +160,12 @@ WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립�
 
 ### 시각 회귀
 
-`e2e/visual.spec.ts`가 화면을 기준 이미지(`e2e/__screenshots__/desktop/` 41장, `mobile/` 38장)와 픽셀 단위로 비교합니다(`maxDiffPixels: 0`, `threshold: 0`. 예외: 메인 첫 화면 `main-hero.png`만 진행 점과 원호 선이 겹치는 가장자리의 CPU별 안티에일리어싱 차이 때문에 10픽셀까지 허용). 인트로 각 장·끝 장면(장면 없이 CSS 배경)·호버·초점, 로딩 화면, 정지 버튼(장면을 띄운 뒤 캔버스만 숨김), 동작 줄이기, 메인 각 구역·스크롤 연출·바로가기·메뉴, 404, Storybook의 오류·알림·메뉴 스토리입니다. WebGL 캔버스는 GPU·드라이버마다 그림이 달라 비교하지 않습니다.
+`e2e/visual.spec.ts`가 화면을 기준 이미지(`e2e/__screenshots__/desktop/` 40장, `mobile/` 37장)와 픽셀 단위로 비교합니다(`maxDiffPixels: 0`, `threshold: 0`. 예외: 메인 첫 화면 `main-hero.png`만 진행 점과 원호 선이 겹치는 가장자리의 CPU별 안티에일리어싱 차이 때문에 10픽셀까지 허용). 인트로 각 장·끝 장면(장면 없이 CSS 배경)·호버·초점, 로딩 화면, 정지 버튼(장면을 띄운 뒤 캔버스만 숨김), 동작 줄이기, 메인 각 구역·스크롤 연출·바로가기·메뉴, 404, Storybook의 오류·알림·메뉴 스토리입니다. WebGL 캔버스는 GPU·드라이버마다 그림이 달라 비교하지 않습니다.
 
-- 찍는 브라우저는 로컬·CI 모두 Playwright 공식 Docker 이미지(`mcr.microsoft.com/playwright:v<버전>-noble`)입니다. `pnpm visual:docker`가 그 이미지에서 브라우저 서버(run-server)만 띄우고, 테스트와 E2E 서버는 이 기기에서 돌려 그 브라우저에 붙습니다. 같은 Linux라도 CI 러너의 브라우저로 찍으면 그러데이션·글자가 달라(화면의 최대 48%) 이렇게 맞췄습니다. 그러데이션은 CPU 종류마다 래스터 결과도 달라(같은 이미지라도 ARM과 x86의 인트로 화면이 44% 다름) `linux/amd64` 이미지를 씁니다. Apple Silicon에서는 colima를 `colima start --arch x86_64`(또는 `--vz-rosetta`)로 켭니다. 기준 이미지는 CI에서 찍은 것입니다(실패한 실행의 `reports`에 있는 `*-actual.png`).
-- 그래서 Playwright 프로젝트 `visual-desktop`·`visual-mobile`은 그 브라우저에 붙을 때만 켜지고, 그냥 `pnpm e2e`에서는 건너뜁니다. `pnpm check`는 E2E 다음 단계로 `pnpm visual:docker`를 부르므로 Docker(colima 가능)가 켜져 있어야 합니다. Apple Silicon의 colima는 Rosetta를 켜야 합니다(`colima start --vz-rosetta`). qemu 에뮬레이션(`rosetta: false`)에서는 amd64 Chromium이 뜨자마자 죽어 모든 시각 검사가 실패합니다(2026-12-07 확인). 그때는 PR의 CI `visual` 작업으로 확인합니다. 기준을 새로 만들 때는 `pnpm visual:docker --update-snapshots`. 다 쓰면 `colima stop`으로 끕니다(다른 작업의 컨테이너가 없는지 먼저 확인).
-- 화면을 일부러 바꿨으면 기준 이미지를 다시 만들어 같은 PR에 넣습니다. CI에서 실패하면 실행의 `reports` 결과물(7일 보관)에 차이 이미지(`*-diff.png`)와 실제 이미지가 있습니다.
+- 찍는 브라우저는 로컬·CI 모두 Playwright 공식 Docker 이미지(`mcr.microsoft.com/playwright:v<버전>-noble`, `linux/amd64`)입니다. `pnpm visual:docker`가 그 이미지에서 브라우저 서버(run-server)만 띄우고, 테스트와 E2E 서버는 이 기기에서 돌려 그 브라우저에 붙습니다. 같은 Linux라도 CI 러너의 브라우저로 찍으면 그러데이션·글자가 달라지고(화면의 최대 48%), CPU 종류마다 래스터 결과도 달라(같은 이미지라도 ARM과 x86의 인트로 화면이 44% 다름) 이렇게 맞췄습니다. 기준 이미지는 CI에서 찍은 것입니다(실패한 실행의 `reports`에 있는 `*-actual.png`).
+- Playwright 프로젝트 `visual-desktop`·`visual-mobile`은 그 브라우저에 붙을 때만 켜지고, 그냥 `pnpm e2e`에서는 건너뜁니다. `pnpm check`는 E2E 다음 단계로 `pnpm visual:docker`를 부르므로 Docker(colima 가능)가 켜져 있어야 합니다.
+- Apple Silicon의 colima는 `colima start --vz-rosetta`(또는 `--arch x86_64`)로 켭니다. qemu 에뮬레이션(`rosetta: false`)에서는 amd64 Chromium이 뜨자마자 죽어 모든 시각 검사가 실패하므로(2026-12-07 확인, 증상은 [운영 매뉴얼](RUNBOOK.md)) 그때는 PR의 CI `visual` 작업으로 확인합니다. 다 쓰면 `colima stop`으로 끕니다(다른 작업의 컨테이너가 없는지 먼저 확인).
+- 화면을 일부러 바꿨으면 `pnpm visual:docker --update-snapshots`로 기준 이미지를 다시 만들어 같은 PR에 넣습니다. CI에서 실패하면 실행의 `reports` 결과물(7일 보관)에 차이 이미지(`*-diff.png`)와 실제 이미지가 있습니다.
 
 ### 성능(3D 인트로)
 
@@ -189,13 +202,14 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 
 - 캐시: pnpm 저장소(`setup-node`), Playwright 브라우저(`~/.cache/ms-playwright`, Playwright 버전마다. 있으면 시스템 라이브러리만 설치), `.next/cache`(잠금 파일·소스 해시). 토큰이 필요한 원격 캐시는 쓰지 않습니다.
 - 같은 PR에 새로 푸시하면 이전 실행을 취소합니다(`concurrency`). 문서(`*.md`, `docs/`)만 바뀌면 `changes` 작업이 무거운 검사를 건너뛰고 `format` 작업이 서식(`pnpm format:check`)만 본 뒤 `check`가 통과합니다.
+- PR 미리보기 배포는 없습니다. PR에서는 CI 검사만 돌고, `main`에 병합할 때만 운영에 배포합니다([배포](DEPLOYMENT.md)).
 - 실패했을 때만 작업마다 `reports-*` 결과물(Playwright HTML 리포트·차이 이미지·트레이스, 커버리지, Lighthouse)을 올리고 7일 보관합니다.
 
 ## 디자인 시스템(Storybook) 배포
 
 `pnpm build`는 Storybook을 먼저 `public/storybook`에 빌드한 뒤 사이트를 빌드합니다. 그래서 사이트와 같은 주소의 `/storybook`에 함께 배포되고, README 머리의 **디자인 시스템(Storybook)** 링크로 들어갑니다(사이트 화면에는 링크를 두지 않음, 1.8.4).
 
-- `/storybook`은 정적 파일 폴더입니다. 정적 내보내기에서는 `redirects`가 동작하지 않으므로 Pages가 `/storybook/`으로 보내 `index.html`을 내줍니다.
+- `/storybook`은 정적 파일 폴더이고, Pages가 `/storybook/`으로 보내 `index.html`을 내줍니다(정적 내보내기에서는 `redirects`가 동작하지 않음).
 - `pnpm build-storybook`(앱 빌드가 먼저 부르는 스크립트)으로 빌드할 때는 `public`을 복사하지 않습니다. 같은 주소에서 열리므로 파일은 사이트의 것을 씁니다.
 - 개발 중에는 `pnpm storybook`(`http://localhost:6006`)으로 엽니다.
 - Paseo처럼 프로젝트 아이콘을 자동으로 찾는 도구는 `src/`를 보지 않고 `public/`을 하위 폴더까지 뒤지므로, 그대로 두면 `public/storybook/favicon.svg`(Storybook 로고)를 고릅니다. 그래서 `public/` 바로 아래에 사이트 아이콘(`src/app/icon.png`)과 같은 `favicon.png`를 둡니다(사이트는 쓰지 않음). 아이콘을 바꾸면 함께 복사하고, `src/app/public-favicon.test.ts`가 두 파일이 같은지 확인합니다.
@@ -212,10 +226,10 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
   | Sentry                                | 32 kB           | DSN이 있을 때만 첫 화면 뒤에 받는 청크(DSN이 없어도 빌드에는 생김)                               |
   | CSS                                   | 8 kB            | 모든 CSS                                                                                         |
 
-  예전에는 모든 청크를 더해 "전체 JS 400 kB"로 쟀는데, 받지 않는 폴리필(39 kB)과 Sentry(30 kB)까지 들어가 실제 비용과 달랐고 여유도 0.02 kB뿐이었습니다.
+  예전의 "전체 JS 400 kB" 기준은 받지 않는 폴리필(39 kB)과 Sentry(30 kB)까지 더해 실제 비용과 달랐고 여유도 0.02 kB뿐이라 위처럼 나눴습니다.
 
 - **Lighthouse:** `pnpm lhci`가 메인이 데스크톱 기준 성능 90·접근성 100·권장 사항 95·SEO 90점, LCP 2.5초·TBT 200ms·CLS 0.1 이하인지 3번씩 재서 확인합니다. 기준은 `lighthouserc.json`에 있습니다.
-- **README 스크린샷:** 인트로 화면 캡처(`docs/images/intro-*.jpg`)는 프로덕션 서버를 띄운 뒤 `pnpm screenshots [주소]`(기본 `http://localhost:3210`)로 다시 만듭니다. 로고나 인트로 화면을 바꾸면 함께 찍습니다.
+- **README 스크린샷:** 화면 캡처(`docs/images/`의 `intro-*`·`main-*`·`mobile-*`)는 프로덕션 서버를 띄운 뒤(`pnpm build` → `pnpm start -p 3210`) `pnpm screenshots [주소]`(기본 `http://localhost:3210`)로 다시 만듭니다. 공유 그림도 함께 다시 만들며, 캡처만 하려면 `node scripts/screenshots.mjs [주소]`입니다. 로고나 화면을 바꾸면 함께 찍습니다.
 - **접근성 린트:** `eslint-config-next`는 jsx-a11y 규칙을 몇 개만 켭니다. 플러그인은 이미 등록되어 있어 `eslint.config`에서 recommended 규칙만 더해 모두 켭니다.
 
 인트로(`/`)는 three.js WebGL 장면이라 GPU가 없는 CI에서는 소프트웨어로 그려 TBT가 40초까지 나옵니다(GPU가 있는 기기에서는 20ms 안팎). 그래서 인트로는 접근성·권장 사항·SEO·CLS만 검사하고, 성능 점수와 LCP·TBT는 메인(`/main`)에서 검사합니다.
@@ -231,11 +245,9 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 
 ## 보안 헤더
 
-`public/_headers`(Cloudflare Pages, 빌드하면 `out/_headers`)가 모든 응답에 붙입니다. 정적 내보내기에서는 `next.config.ts`의 `headers()`가 동작하지 않습니다. E2E가 모든 테스트에서 CSP 위반 콘솔 오류가 없는지 확인합니다.
+`public/_headers`(Cloudflare Pages, 빌드하면 `out/_headers`)가 모든 응답에 붙입니다. 정적 내보내기에서는 `next.config.ts`의 `headers()`가 동작하지 않습니다. E2E가 모든 테스트에서 CSP 위반 콘솔 오류가 없는지 확인합니다. 헤더 목록은 [보안 정책](../SECURITY.md)에 있고, 여기에는 고칠 때 알아 둘 것만 적습니다.
 
-- CSP는 nonce 없이 씁니다. nonce를 쓰면 요청마다 페이지를 그려야 해서 정적 페이지(`○ Static`)를 잃습니다. 대신 다른 출처의 스크립트, 플러그인(`object-src`), `base`·폼 전송 주소, 프레임 끼워 넣기를 막습니다.
-- `'wasm-unsafe-eval'`: 불사조 모델의 meshopt 압축을 푸는 디코더가 WebAssembly입니다. 지우면 장면이 뜨지 않고 CSS 배경으로 바뀝니다.
-- `blob:`(`img-src`·`connect-src`): glTF 안의 텍스처를 blob 주소로 만들어 읽습니다.
+- CSP는 nonce 없이 씁니다(nonce를 쓰면 요청마다 페이지를 그려야 해서 정적 페이지 `○ Static`을 잃음). `'wasm-unsafe-eval'`(meshopt 디코더가 WebAssembly)을 지우면 장면이 뜨지 않고 CSS 배경으로 바뀌며, `blob:`(`img-src`·`connect-src`)은 glTF 안의 텍스처를 읽는 데 씁니다.
 - Sentry 수집 주소는 `_headers`가 정적이라 `*.ingest.sentry.io`(us·de 포함)를 `connect-src`에 고정으로 둡니다.
 - 개발 서버(`pnpm dev`)에는 `_headers`가 적용되지 않습니다. `upgrade-insecure-requests`는 `pnpm start`(로컬 http)에서 iframe을 https로 바꿔 막으므로 쓰지 않습니다(Pages는 https 전용).
 - `/storybook`은 미리보기를 같은 출처 iframe으로 띄우므로 `frame-ancestors 'self'`·`X-Frame-Options: SAMEORIGIN`, 내장 글꼴 `data:`를 허용합니다.
@@ -265,7 +277,3 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
 `.github/dependabot.yml`이 npm 패키지는 매주 부 버전·패치를 한 PR로 묶어 올리고, GitHub Actions는 매달 올립니다. 주 버전은 따로 PR이 열리므로 변경 내역을 확인하고 CI가 통과할 때만 병합합니다.
 
 개발 도구가 끌어오는 하위 의존성의 취약점은 상위 패키지를 올려도 풀리지 않으면 `pnpm-workspace.yaml`의 `overrides`로 고친 버전을 씁니다(이유를 주석으로 남김). 상위 패키지가 고친 범위를 쓰게 되면 그 줄을 지웁니다. `pnpm audit`으로 확인합니다.
-
-## PR 미리보기 배포
-
-PR 미리보기 배포는 없습니다. `main`에 머지할 때만 Cloudflare Pages 운영으로 배포하고(`deploy.yml`), PR에서는 CI 검사만 돕니다.
