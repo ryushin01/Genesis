@@ -81,7 +81,7 @@ pnpm lhci             # Lighthouse(lighthouserc.json, 메인 성능 90·접근�
 
 ## 7. 배포·릴리스
 
-- Cloudflare Pages 프로젝트 `genesis-ryushin01`(https://genesis-ryushin01.pages.dev/, 사용자 지정 도메인 `zero.ryushin0.co.kr`). `.github/workflows/deploy.yml`이 **`main` 푸시 때만** `pnpm build`(정적 내보내기 `out/`) 후 `wrangler pages deploy`로 올리고 PR 미리보기 배포는 없습니다. 사이트와 Storybook(`/storybook/`)이 함께 배포됩니다. 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`.
+- Cloudflare Pages 프로젝트 `genesis-ryushin01`(https://genesis-ryushin01.pages.dev/, 사용자 지정 도메인 `zero.ryushin0.co.kr`). `.github/workflows/deploy.yml`이 **`main` 푸시 때만** `pnpm build`(정적 내보내기 `out/`) 후 `wrangler pages deploy`로 올린 뒤 운영 주소(`/`·`/main`·`/storybook/`)를 자동 확인하며(손으로 돌려도 `main`에서만), PR 미리보기 배포는 없습니다. 사이트와 Storybook(`/storybook/`)이 함께 배포됩니다. 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`.
 - 사용자가 배포일을 정해 두면 그 전에는 병합하지 않고 PR만 올려 둡니다.
 - 릴리스: 병합 커밋(전체 SHA)에 태그 `vX.Y.Z`, GitHub 릴리스 제목 `vX.Y.Z`, 본문은 CHANGELOG 해당 절.
 - 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`(DONE 확인), 보관함 계획 문서 `~/Documents/Obsidian Vault/Genesis v1.0.0 고도화 계획.md`에 날짜와 진행 기록. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
