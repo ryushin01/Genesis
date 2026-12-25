@@ -14,7 +14,7 @@
 
 ### 배포가 안 됨 / 배포 한도
 
-`gh run list -w deploy.yml`로 실패 원인을 봅니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`가 유효한지, Pages 프로젝트 `genesis-ryushin01`이 있는지 확인합니다. 급하면 `pnpm build` 후 `npx wrangler@4.161.0 pages deploy out --project-name genesis-ryushin01 --branch main`으로 직접 올립니다.
+`gh run list -w deploy.yml`로 실패 원인을 봅니다. 마지막 단계 '운영 주소 확인'에서 실패했다면 올리기는 끝났지만 운영 주소(`/`, `/main`, `/storybook/`)가 200이 아니거나 화면 제목이 다른 것이므로, 주소를 직접 열어 보고 필요하면 [배포 문서의 되돌리기](DEPLOYMENT.md#되돌리기)를 따릅니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`가 유효한지, Pages 프로젝트 `genesis-ryushin01`이 있는지 확인합니다. 급하면 `pnpm build` 후 `npx wrangler@4.161.0 pages deploy out --project-name genesis-ryushin01 --branch main`으로 직접 올립니다.
 
 ### Storybook 주소가 열리지 않음
 

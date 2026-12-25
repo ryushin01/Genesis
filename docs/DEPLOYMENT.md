@@ -23,7 +23,7 @@
 ## 배포 절차
 
 1. PR을 squash 병합하면 `deploy.yml`이 `main`을 운영에 배포합니다.
-2. `gh run list -w deploy.yml`로 병합 커밋의 배포가 성공했는지, 운영 주소와 `/main`, `/storybook/`이 200인지 확인합니다. 배포본은 `E2E_BASE_URL`을 지정해 `pnpm e2e:deployed`로 오프라인 검사를 돌릴 수 있습니다.
+2. `deploy.yml`의 마지막 단계 '운영 주소 확인'이 대표 주소와 Pages 기본 주소의 `/`, `/main`, `/storybook/`이 200이고 화면 제목이 맞는지 봅니다(틀리면 배포 실행이 실패로 남음). `gh run list -w deploy.yml`로 병합 커밋의 배포가 성공했는지 확인합니다. 배포본은 `E2E_BASE_URL`을 지정해 `pnpm e2e:deployed`로 오프라인 검사를 돌릴 수 있습니다.
 3. 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 절)를 만듭니다.
 4. 버전 백업 `bash ~/Documents/Archive/Backup/backup.sh`를 돌려 `DONE`을 확인합니다.
 
