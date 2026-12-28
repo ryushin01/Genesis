@@ -38,7 +38,7 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.187.0",
+    "three": "^0.188.0",
     "web-vitals": "^6.2.3"
   },
   "devDependencies": {
@@ -62,8 +62,8 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "babel-loader": "^10.1.1",
     "draco3dgltf": "^1.5.9",
@@ -81,7 +81,7 @@
     "size-limit": "^14.3.0",
     "steiger": "^0.11.0",
     "storybook": "^10.6.8",
-    "stylelint": "^18.2.0",
+    "stylelint": "^18.3.0",
     "stylelint-config-standard": "^41.1.0",
     "subset-font": "2.10.0",
     "typescript": "^6.0.3",
