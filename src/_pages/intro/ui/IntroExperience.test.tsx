@@ -252,9 +252,9 @@ describe('IntroExperience', () => {
     stubReducedMotion(false);
     const { container } = render(<IntroExperience />);
     const bar = screen.getByRole('progressbar', { name: '불사조를 깨우는 중' });
-    expect(bar).toHaveTextContent(/깨우는 중3$/);
-    await waitFor(() => expect(bar).toHaveTextContent(/깨우는 중2$/), { timeout: 1500 });
-    await waitFor(() => expect(bar).toHaveTextContent(/깨우는 중1$/), { timeout: 1500 });
+    expect(bar).toHaveTextContent(/^3$/);
+    await waitFor(() => expect(bar).toHaveTextContent(/^2$/), { timeout: 1500 });
+    await waitFor(() => expect(bar).toHaveTextContent(/^1$/), { timeout: 1500 });
     expect(container.querySelector('[data-loader="on"]')).not.toBeNull();
     await waitFor(() => expect(container.querySelector('[data-loader="exit"]')).not.toBeNull(), { timeout: 1500 });
     await waitFor(() => expect(container.querySelector('[data-loader]')).toBeNull(), { timeout: 1500 });
