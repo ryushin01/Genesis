@@ -176,6 +176,30 @@ test.describe('오프라인: 인트로', () => {
     await expect.poll(() => shownOpacity(enter), { timeout: 30_000 }).toBeGreaterThan(0.95);
   });
 
+  test('스크립트가 오기 전 첫 화면부터 로딩 화면이 덮고, 동작 줄이기와 스크립트를 끈 브라우저에서는 덮지 않는다', async ({
+    page,
+    browser,
+  }, info) => {
+    // 스크립트를 붙잡아 두면 서버가 보낸 첫 화면 그대로입니다.
+    await page.route('**/*.js', () => {});
+    await page.goto('/', { waitUntil: 'commit' });
+    const loader = page.locator('[data-loader]');
+    await expect(loader).toBeVisible();
+    // 표제 자리의 맨 위에 있는 것이 로딩 화면입니다.
+    const covered = () =>
+      page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('[data-loader]') !== null);
+    expect(await covered()).toBe(true);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(loader).toBeHidden();
+
+    const plain = await browser.newContext({ javaScriptEnabled: false, baseURL: info.project.use.baseURL });
+    const bare = await plain.newPage();
+    await bare.goto('/');
+    await expect(bare.locator('[data-loader]')).toBeHidden();
+    await expect(bare.getByRole('heading', { level: 1 })).toBeVisible();
+    await plain.close();
+  });
+
   test('3D 모델을 받는 동안 로딩을 알리고, 받지 못하면 CSS 배경과 모든 글을 보여 준다', async ({ page }) => {
     // 모델 요청을 붙잡아 두었다가 끊습니다(받는 중 → 실패).
     let release = () => {};

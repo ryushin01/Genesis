@@ -60,17 +60,27 @@ const titleIn = stylex.keyframes({
   to: { filter: 'opacity(1)', letterSpacing: '0.5em' },
 });
 
+const giveUp = stylex.keyframes({ to: { visibility: 'hidden' } });
+
 const styles = stylex.create({
   overlay: {
     position: 'fixed',
     inset: 0,
     zIndex: 4,
-    display: 'flex',
+    // 서버가 보낸 첫 화면부터 덮으므로, 동작 줄이기 사용자에게는 스크립트를 기다리지 않고 CSS로 숨깁니다.
+    display: { default: 'flex', '@media (prefers-reduced-motion: reduce)': 'none' },
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     color: '#f7e9e9',
     fontFamily: fonts.display,
+  },
+  // 스크립트가 끝내 오지 않으면(연결 끊김 등) 12초 뒤 스스로 걷혀 글을 읽을 수 있게 합니다.
+  overlayWaiting: {
+    animationName: giveUp,
+    animationDuration: '1ms',
+    animationDelay: '12s',
+    animationFillMode: 'forwards',
   },
   // 흩어지는 동안에는 뒤의 화면을 바로 누를 수 있게 합니다.
   overlayExit: { pointerEvents: 'none' },
@@ -346,11 +356,15 @@ const styles = stylex.create({
 });
 
 /**
+ * @param waiting 스크립트가 아직 켜지지 않아 서버가 보낸 그대로인지
  * @param percent 장면을 불러온 정도(0~100)
  * @param ready 장면이 그릴 준비를 마쳤는지
  * @param onDone 조각이 다 흩어졌거나 건너뛰기·Escape로 로딩 화면을 치울 때
  */
-export function IntroLoader({ percent, ready, onDone }: { percent: number; ready: boolean; onDone: () => void }) {
+type IntroLoaderProps = { waiting: boolean; percent: number; ready: boolean; onDone: () => void };
+
+export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProps) {
+  const overlayRef = useRef<HTMLDivElement>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const [exiting, setExiting] = useState(false);
   const shownAt = useRef(0);
@@ -361,7 +375,9 @@ export function IntroLoader({ percent, ready, onDone }: { percent: number; ready
   const close = useEffectEvent(onDone);
 
   useEffect(() => {
-    shownAt.current = performance.now();
+    // 등장 연출은 스크립트가 켜지기 전, 처음 그려질 때 이미 시작했습니다. 그만큼 앞당겨 세어 연출이 끝난 뒤 더 기다리지 않게 합니다.
+    const played = overlayRef.current?.getAnimations?.({ subtree: true })[0]?.currentTime;
+    shownAt.current = performance.now() - (typeof played === 'number' ? played : 0);
     let gone = false;
     // 글꼴 API가 없는 환경(시험용 DOM 등)에서는 기다리지 않습니다.
     void Promise.resolve(document.fonts?.ready).then(() => {
@@ -397,11 +413,16 @@ export function IntroLoader({ percent, ready, onDone }: { percent: number; ready
   return (
     // 덮는 동안 본문은 inert라 이 화면이 유일한 내용입니다. 이름 있는 영역(region)으로 두어 낭독기가 찾을 수 있게 합니다.
     <div
-      {...stylex.props(styles.overlay, exiting && styles.overlayExit)}
+      ref={overlayRef}
+      {...stylex.props(styles.overlay, waiting && styles.overlayWaiting, exiting && styles.overlayExit)}
       role="region"
       aria-label={LOADING_LABEL}
       data-loader={exiting ? 'exit' : 'on'}
     >
+      {/* 스크립트를 끈 브라우저에서는 걷을 방법이 없으므로 처음부터 숨깁니다. */}
+      <noscript>
+        <style>{'[data-loader]{display:none!important}'}</style>
+      </noscript>
       <div {...stylex.props(styles.blocks)} aria-hidden="true">
         {BLOCKS.map((index) => (
           <div key={index} {...stylex.props(styles.block, exiting && styles.blockExit(delayOf(index)))} />

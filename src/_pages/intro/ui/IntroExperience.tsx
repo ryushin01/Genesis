@@ -665,7 +665,10 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
   // 상태에서 계산할 수 있는 값은 상태로 따로 두지 않고 렌더링할 때 계산합니다.
   const isLoading = motionOn && load.status === 'loading';
   // 실패하면 흩어지는 연출 없이 바로 CSS 배경과 글을 보여 줍니다.
-  const covering = motionOn && cover && load.status !== 'failed';
+  // 서버와 첫 렌더(reducedMotion이 null)에서도 덮습니다. 스크립트가 켜진 뒤에야 덮으면 첫 장면이 먼저 보였다가 로딩이 뜹니다.
+  const covering = !still && cover && load.status !== 'failed';
+  // 본문은 로딩 화면을 걷을 수 있을 때(스크립트가 켜진 뒤)만 막습니다. 스크립트가 없어도 글은 읽히고 링크는 눌려야 합니다.
+  const blocked = motionOn && covering;
   // 낭독기에는 4분의 1씩 나아갈 때만 알립니다(1%마다 읽으면 소음이 됨).
   const quarter = load.status === 'loading' ? Math.floor(load.percent / 25) * 25 : 0;
 
@@ -726,10 +729,15 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
       {/* 화면 낭독기용 로딩 알림. role="status" 영역은 "처음부터 있던" 요소의 글이 바뀔 때만 읽힙니다. 그래서 영역은 항상 두고 글만 바꿉니다. */}
       <VisuallyHidden role="status">{isLoading ? `${LOADING_LABEL}${quarter ? ` ${quarter}%` : ''}` : ''}</VisuallyHidden>
       {covering ? (
-        <IntroLoader percent={load.status === 'loading' ? load.percent : 100} ready={sceneReady} onDone={() => setCover(false)} />
+        <IntroLoader
+          waiting={!motionOn}
+          percent={load.status === 'loading' ? load.percent : 100}
+          ready={sceneReady}
+          onDone={() => setCover(false)}
+        />
       ) : null}
 
-      <header {...stylex.props(styles.brand)} inert={covering}>
+      <header {...stylex.props(styles.brand)} inert={blocked}>
         {/* 40px 로고 한 장이라 next/image(이미지 최적화 런타임, 번들 예산 초과) 대신 <img>를 씁니다. */}
         {/* srcSet: 1배 화면에는 표시 크기와 같은 40px 그림을, 고해상도 화면에는 원본을 줍니다. 큰 그림을 줄여 그리면 브라우저가 */}
         {/* 그때그때 다른 화질로 그려 화면 캡처(시각 회귀 검사)가 픽셀 단위로 흔들립니다. width·height는 자리를 미리 잡아 화면 밀림을 막습니다. */}
@@ -748,7 +756,7 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
           type="button"
           {...stylex.props(styles.pause, styles.focusRing)}
           onClick={togglePaused}
-          inert={covering}
+          inert={blocked}
           aria-label={paused ? '배경 애니메이션 재생' : '배경 애니메이션 정지'}
         >
           {/* 기호(▶, Ⅱ)는 낭독기가 이상하게 읽을 수 있어 숨기고, 버튼의 이름은 aria-label이 맡습니다. */}
@@ -761,7 +769,7 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
           정지 버튼처럼 이야기보다 앞에 두어 키보드로 먼저 닿게 합니다. */}
       {motionOn ? (
         <>
-          <button type="button" popoverTarget="intro-chapters" inert={covering} {...stylex.props(styles.chip, styles.focusRing)}>
+          <button type="button" popoverTarget="intro-chapters" inert={blocked} {...stylex.props(styles.chip, styles.focusRing)}>
             <span ref={chipRef} lang="en">
               Prologue
             </span>
@@ -771,7 +779,7 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
             ref={chapterListRef}
             id="intro-chapters"
             popover="auto"
-            inert={covering}
+            inert={blocked}
             aria-label="장 바로가기"
             {...stylex.props(styles.chapterList)}
           >
@@ -795,7 +803,7 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
         </>
       ) : null}
 
-      <main {...stylex.props(styles.story)} inert={covering}>
+      <main {...stylex.props(styles.story)} inert={blocked}>
         {/* 표제 장. data-chapter는 위 이펙트가 장을 찾는 표시, data-name은 칩에 보일 이름입니다. */}
         <section id="chapter-prologue" {...chapterProps(HERO_LENGTH)} data-chapter data-name="Prologue">
           <div {...stylex.props(sticky, styles.hero)}>
