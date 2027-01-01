@@ -263,7 +263,8 @@ const styles = stylex.create({
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 'calc(var(--s) * 0.42)',
+    // 숫자 하나만 들어가므로 좌우가 비지 않게 정육각형으로 둡니다(너비 = 높이 × 2/√3, 대표 결정).
+    width: '3.175rem',
     height: '2.75rem',
     color: '#fff',
     fontSize: '1.0925rem',
@@ -431,8 +432,8 @@ export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProp
           aria-valuemax={100}
           aria-valuenow={value}
         >
-          <svg {...stylex.props(styles.badgeFrame)} viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path {...stylex.props(styles.badgePath)} d="M14 1 H186 L199 22 L186 43 H14 L1 22 Z" />
+          <svg {...stylex.props(styles.badgeFrame)} viewBox="0 0 200 173.2" aria-hidden="true" focusable="false">
+            <path {...stylex.props(styles.badgePath)} d="M50 0 H150 L200 86.6 L150 173.2 H50 L0 86.6 Z" />
           </svg>
           <span>{left}</span>
         </div>
