@@ -39,8 +39,8 @@ const budgets = [
   { name: '인트로 장면(three.js, 장면을 띄울 때 받음)', path: scene, gzip: true, limit: '189 kB' },
   // DSN이 없는 빌드에서는 청크가 없을 수도 있습니다.
   ...(sentry.length > 0 ? [{ name: 'Sentry(DSN이 있을 때만 받음)', path: sentry, gzip: true, limit: '32 kB' }] : []),
-  // 1.12.0: 로딩 화면이 COURT ZERO의 붉은 HUD(원 7개·격자·조각)로 바뀌며 8.12 kB. 겹치는 선언을 덜어낸 뒤라 8.2 kB(+2.5%)로 올림(대표 결정: 5% 안에서).
-  { name: 'CSS', path: `${CHUNK_DIR}/**/*.css`, gzip: true, limit: '8.2 kB' },
+  // 1.12.0: 로딩 화면이 COURT ZERO의 붉은 HUD(원 7개·격자·조각)로 바뀌며 8.27 kB(아래 "연출 건너뛰기" 포함). 겹치는 선언을 덜어낸 뒤라 8.4 kB(+5%)로 올림(대표 결정: 5% 안에서).
+  { name: 'CSS', path: `${CHUNK_DIR}/**/*.css`, gzip: true, limit: '8.4 kB' },
 ];
 
 export default budgets;

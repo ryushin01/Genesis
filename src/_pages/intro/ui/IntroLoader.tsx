@@ -4,6 +4,7 @@
  * 모양·선·색·움직임·시차는 01 쇼핑몰의 첫 방문 인트로 "COURT ZERO"를 StyleX로 옮긴 것입니다(대표 결정, 1.12.0).
  * 원본과 다른 점: 흰 원이 그려지는 정도와 숫자는 시간이 아니라 실제로 불러온 정도(글꼴 5% + 장면 95%)를 따르고,
  * START 버튼이 있던 육각 틀에는 로딩 문구와 백분율을 담습니다. 다 불러오면 48개 조각이 흩어지며 뒤의 장면이 드러납니다.
+ * "연출 건너뛰기"(또는 Escape)는 로딩 화면만 걷고, 장면은 준비되는 대로 뒤에 나타납니다.
  */
 'use client';
 
@@ -14,8 +15,9 @@ import { fonts } from '@/shared/ui/tokens.stylex';
 /** 로딩 화면의 이름이자 보이는 문구. 낭독기 알림(IntroExperience)도 같은 문구를 씁니다. */
 export const LOADING_LABEL = '불사조를 깨우는 중';
 
-// 캐시가 있어 바로 끝나도 화면이 깜박이지 않게 두는 최소 시간(ms). 원·제목이 나타날 만큼만 둡니다.
-const MIN_MS = 1200;
+// 바로 불러와도 원본의 등장 연출이 끝나기 전에는 흩어지지 않게 두는 최소 시간(ms).
+// 가장 늦게 끝나는 것이 육각 틀(지연 1.6초 + 0.8초)입니다. 제목 2.0초, 가로선·위아래 선 1.9초.
+const MIN_MS = 2400;
 // 다 불러온 뒤 흰 원이 마저 닫히는 시간(ms). 아래 stroke-dashoffset 전환 길이와 같습니다.
 const SETTLE_MS = 500;
 // 조각이 모두 흩어지는 시간(ms): 가장 늦은 시차 0.705초 + 조각 하나 0.22초.
@@ -279,7 +281,7 @@ const styles = stylex.create({
   },
   dashTop: { top: 'calc(50% - var(--s) * 0.245)' },
   dashBottom: { top: 'calc(50% + var(--s) * 0.245)' },
-  // 모서리가 깎인 육각 틀(원본의 START 자리). 문구·백분율은 바로 읽혀야 해서 원본의 1.6초 지연은 두지 않습니다.
+  // 모서리가 깎인 육각 틀(원본의 START 자리).
   badge: {
     position: 'relative',
     display: 'inline-flex',
@@ -297,6 +299,7 @@ const styles = stylex.create({
     animationName: fadeUp,
     animationDuration: '0.8s',
     animationTimingFunction: 'ease-out',
+    animationDelay: '1.6s',
     animationFillMode: 'both',
   },
   badgeFrame: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' },
@@ -309,12 +312,43 @@ const styles = stylex.create({
     fontFamily: fonts.mono,
     letterSpacing: 0,
   },
+  // 원본의 아래 링크 줄: 무대 너비에 맞춘 왼쪽 자리.
+  links: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: '2rem',
+    display: 'flex',
+    // 낮은 화면(가로로 든 휴대폰)에서는 육각 틀과 겹치므로 왼쪽 끝으로 옮깁니다.
+    paddingLeft: { default: 'max(1.5rem, calc(50vw - var(--s) * 0.5))', '@media (max-height: 500px)': '1.5rem' },
+    animationName: fadeUp,
+    animationDuration: '0.8s',
+    animationTimingFunction: 'ease-out',
+    animationDelay: '1.9s',
+    animationFillMode: 'both',
+  },
+  link: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    minHeight: '2.75rem',
+    padding: '0 0.25rem',
+    borderStyle: 'none',
+    backgroundColor: 'transparent',
+    color: { default: '#fff', ':hover': RED_HOT },
+    fontFamily: 'inherit',
+    fontSize: '0.8rem',
+    fontWeight: 700,
+    letterSpacing: '0.14em',
+    cursor: 'pointer',
+    outline: { default: null, ':focus-visible': '2px solid #fff' },
+    outlineOffset: { default: null, ':focus-visible': '4px' },
+  },
 });
 
 /**
  * @param percent 장면을 불러온 정도(0~100)
  * @param ready 장면이 그릴 준비를 마쳤는지
- * @param onDone 조각이 다 흩어졌거나 Escape를 눌러 로딩 화면을 치울 때
+ * @param onDone 조각이 다 흩어졌거나 건너뛰기·Escape로 로딩 화면을 치울 때
  */
 export function IntroLoader({ percent, ready, onDone }: { percent: number; ready: boolean; onDone: () => void }) {
   const [fontsReady, setFontsReady] = useState(false);
@@ -361,7 +395,13 @@ export function IntroLoader({ percent, ready, onDone }: { percent: number; ready
   }, [done]);
 
   return (
-    <div {...stylex.props(styles.overlay, exiting && styles.overlayExit)} data-loader={exiting ? 'exit' : 'on'}>
+    // 덮는 동안 본문은 inert라 이 화면이 유일한 내용입니다. 이름 있는 영역(region)으로 두어 낭독기가 찾을 수 있게 합니다.
+    <div
+      {...stylex.props(styles.overlay, exiting && styles.overlayExit)}
+      role="region"
+      aria-label={LOADING_LABEL}
+      data-loader={exiting ? 'exit' : 'on'}
+    >
       <div {...stylex.props(styles.blocks)} aria-hidden="true">
         {BLOCKS.map((index) => (
           <div key={index} {...stylex.props(styles.block, exiting && styles.blockExit(delayOf(index)))} />
@@ -418,6 +458,11 @@ export function IntroLoader({ percent, ready, onDone }: { percent: number; ready
           </svg>
           <span>{LOADING_LABEL}</span>
           <span {...stylex.props(styles.value)}>{value}%</span>
+        </div>
+        <div {...stylex.props(styles.links)}>
+          <button type="button" {...stylex.props(styles.link)} onClick={onDone}>
+            연출 건너뛰기
+          </button>
         </div>
       </div>
     </div>

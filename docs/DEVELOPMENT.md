@@ -83,7 +83,7 @@
 - 장 주소(1.8.0): 장마다 주소가 있습니다(`/#chapter-many`·`#chapter-entangle`·`#chapter-cosmos`·`#chapter-war`·`#chapter-zero`, 표제 장은 `#` 없음). 장 주소로 열면 그 장의 글이 다 보이는 자리로 한 번 옮기고(위치 계산은 `model/reveal.ts`의 `chapterScrollTop`을 장 바로가기와 함께 씀), 스크롤하거나 장을 골라 장이 바뀌면 `history.replaceState`로 주소를 지금 장에 맞춥니다(뒤로 가기 기록은 쌓지 않음). 목록의 지금 장은 `aria-current="location"`과 밑줄로 알립니다. 칩 글자·`aria-current`·주소는 스크롤 이펙트가 장이 바뀐 순간에만 DOM에 직접 써서 다시 그리지 않습니다. 장의 `id`(`CHAPTERS`의 `id`)를 바꾸면 공유된 주소가 깨지므로 바꾸지 않습니다.
 - 인트로와 메인 사이의 이동은 루트 레이아웃의 `<ViewTransition>`이 두 화면을 겹쳐 바꿉니다(React 19.3, 설정 없음). 지원하지 않는 브라우저와 동작 줄이기에서는 바로 바뀝니다.
 - 로딩 알림은 처음부터 있는 `role="status"` 영역(`VisuallyHidden`)의 글만 바꿉니다. 25% 단위로만 숫자를 덧붙여 알리고, 정확한 값은 육각 틀의 `progressbar`가 가집니다. 꾸밈(원·격자·조각)은 `aria-hidden`입니다.
-- 로딩 화면(1.12.0, `ui/IntroLoader.tsx`): 01 쇼핑몰의 COURT ZERO 연출을 StyleX로 옮겼습니다. 흰 원의 `stroke-dashoffset`과 백분율은 글꼴(`document.fonts.ready`, 5%)과 `createPhoenixScene`의 `onProgress`(불사조 바이트 0.7, 타임라인 둘 0.1, 부품 0.1, 셰이더 0.1)를 따르며 시간으로 채우지 않습니다. 다 불러오면 최소 1.2초를 채우고 100%를 0.5초 보인 뒤 0.95초 동안 조각이 흩어집니다. 덮는 동안 머리글·정지 버튼·장 칩·본문은 `inert`이고, Escape는 바로 닫습니다. 실패하면 연출 없이 치우고 CSS 배경을 보이며, 동작 줄이기에서는 처음부터 없습니다.
+- 로딩 화면(1.12.0, `ui/IntroLoader.tsx`): 01 쇼핑몰의 COURT ZERO 연출을 StyleX로 옮겼습니다. 흰 원의 `stroke-dashoffset`과 백분율은 글꼴(`document.fonts.ready`, 5%)과 `createPhoenixScene`의 `onProgress`(불사조 바이트 0.7, 타임라인 둘 0.1, 부품 0.1, 셰이더 0.1)를 따르며 시간으로 채우지 않습니다. 다 불러오면 최소 2.4초(원본의 등장 연출이 모두 끝나는 때)를 채우고 100%를 0.5초 보인 뒤 0.95초 동안 조각이 흩어집니다. 덮는 동안 머리글·정지 버튼·장 칩·본문은 `inert`이고, "연출 건너뛰기"(원본 자리, 낮은 화면에서는 왼쪽 끝)와 Escape는 로딩 화면만 바로 걷고 장면은 준비되는 대로 나타납니다. 실패하면 연출 없이 치우고 CSS 배경을 보이며, 동작 줄이기에서는 처음부터 없습니다.
 - 결말 문구와 버튼은 깃털이 내려앉아 로고가 될 때(결말 장의 78~95%) 나타납니다(`model/reveal.ts`).
 - 문구의 투명도와 `will-change`는 `.sticky` 안쪽 요소에만 둡니다.
 - 프레임이 계속 34fps 아래로 떨어지면 렌더링 해상도를 단계적으로 낮춥니다. 캔버스는 `100lvh`로 고정해 모바일 주소창이 움직여도 그리기 버퍼를 다시 만들지 않습니다.
@@ -226,7 +226,7 @@ CI(`.github/workflows/ci.yml`)도 이 묶음을 부릅니다. `build` 작업이 
   | 첫 화면 JS: 인트로 `/` · 메인 `/main` | 155 kB · 150 kB | 빌드한 HTML(`out/*.html`)이 처음에 받는 스크립트. 모던 브라우저가 받지 않는 noModule 폴리필은 뺌 |
   | 인트로 장면(three.js)                 | 189 kB          | 동작 줄이기를 끄고 인트로에 들어왔을 때 늦게 받는 장면 청크                                      |
   | Sentry                                | 32 kB           | DSN이 있을 때만 첫 화면 뒤에 받는 청크(DSN이 없어도 빌드에는 생김)                               |
-  | CSS                                   | 8.2 kB          | 모든 CSS                                                                                         |
+  | CSS                                   | 8.4 kB          | 모든 CSS                                                                                         |
 
   예전의 "전체 JS 400 kB" 기준은 받지 않는 폴리필(39 kB)과 Sentry(30 kB)까지 더해 실제 비용과 달랐고 여유도 0.02 kB뿐이라 위처럼 나눴습니다.
 
