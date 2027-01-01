@@ -162,7 +162,7 @@ WebGL 장면을 GPU 없이 그리므로 Playwright는 작업자 1개로 돌립�
 
 ### 시각 회귀
 
-`e2e/visual.spec.ts`가 화면을 기준 이미지(`e2e/__screenshots__/desktop/` 40장, `mobile/` 37장)와 픽셀 단위로 비교합니다(`maxDiffPixels: 0`, `threshold: 0`. 예외: 메인 첫 화면 `main-hero.png`만 진행 점과 원호 선이 겹치는 가장자리의 CPU별 안티에일리어싱 차이 때문에 10픽셀까지 허용). 인트로 각 장·끝 장면(장면 없이 CSS 배경)·호버·초점, 로딩 화면, 정지 버튼(장면을 띄운 뒤 캔버스만 숨김), 동작 줄이기, 메인 각 구역·스크롤 연출·바로가기·메뉴, 404, Storybook의 오류·알림·메뉴 스토리입니다. WebGL 캔버스는 GPU·드라이버마다 그림이 달라 비교하지 않습니다.
+`e2e/visual.spec.ts`가 화면을 기준 이미지(`e2e/__screenshots__/desktop/` 40장, `mobile/` 37장)와 픽셀 단위로 비교합니다(`maxDiffPixels: 0`, `threshold: 0`. 예외: 메인 첫 화면 `main-hero.png`만 진행 점과 원호 선이 겹치는 가장자리의 CPU별 안티에일리어싱 차이 때문에 10픽셀까지 허용. 로딩 화면 `intro-loader.png`도 눕힌 바닥 격자의 선 끝이 러너마다 달라 10픽셀까지 허용). 인트로 각 장·끝 장면(장면 없이 CSS 배경)·호버·초점, 로딩 화면, 정지 버튼(장면을 띄운 뒤 캔버스만 숨김), 동작 줄이기, 메인 각 구역·스크롤 연출·바로가기·메뉴, 404, Storybook의 오류·알림·메뉴 스토리입니다. WebGL 캔버스는 GPU·드라이버마다 그림이 달라 비교하지 않습니다.
 
 - 찍는 브라우저는 로컬·CI 모두 Playwright 공식 Docker 이미지(`mcr.microsoft.com/playwright:v<버전>-noble`, `linux/amd64`)입니다. `pnpm visual:docker`가 그 이미지에서 브라우저 서버(run-server)만 띄우고, 테스트와 E2E 서버는 이 기기에서 돌려 그 브라우저에 붙습니다. 같은 Linux라도 CI 러너의 브라우저로 찍으면 그러데이션·글자가 달라지고(화면의 최대 48%), CPU 종류마다 래스터 결과도 달라(같은 이미지라도 ARM과 x86의 인트로 화면이 44% 다름) 이렇게 맞췄습니다. 기준 이미지는 CI에서 찍은 것입니다(실패한 실행의 `reports`에 있는 `*-actual.png`).
 - Playwright 프로젝트 `visual-desktop`·`visual-mobile`은 그 브라우저에 붙을 때만 켜지고, 그냥 `pnpm e2e`에서는 건너뜁니다. `pnpm check`는 E2E 다음 단계로 `pnpm visual:docker`를 부르므로 Docker(colima 가능)가 켜져 있어야 합니다.

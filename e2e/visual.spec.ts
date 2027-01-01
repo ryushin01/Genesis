@@ -99,7 +99,8 @@ test.describe('인트로 장면 상태(데스크톱)', () => {
     await page.goto('/');
     await page.waitForFunction(() => document.fonts.status === 'loaded');
     await page.waitForTimeout(800);
-    await expect.soft(page).toHaveScreenshot('intro-loader.png');
+    // 원근(perspective)으로 눕힌 바닥 격자의 선 끝 몇 픽셀은 CI 러너의 CPU에 따라 달라(실행 둘 사이 3픽셀) 10픽셀까지 허용합니다.
+    await expect.soft(page).toHaveScreenshot('intro-loader.png', { maxDiffPixels: 10 });
   });
 });
 
