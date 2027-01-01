@@ -155,6 +155,7 @@ test.describe('오프라인: 인트로', () => {
     await expect(pause).toBeVisible({ timeout: 60_000 });
     await expect(page.locator('canvas')).toHaveCount(1);
     await expect(page.getByRole('status')).toHaveText('');
+    await expect(page.locator('[data-loader]')).toHaveCount(0);
     await pause.click();
     await expect(page.getByRole('button', { name: '배경 애니메이션 재생' })).toBeVisible();
     await expectEveryChapter(page, { timeout: 30_000 });
@@ -187,11 +188,14 @@ test.describe('오프라인: 인트로', () => {
     });
     await page.goto('/');
     await expect(page.getByRole('status')).toHaveText('불사조를 깨우는 중');
-    await expect(page.getByText('0%')).toBeVisible();
+    // 글꼴(전체의 5%)만 준비됐고 모델은 아직 받지 못한 상태입니다. 뒤의 본문은 inert입니다.
+    await expect(page.getByRole('progressbar', { name: '불사조를 깨우는 중' })).toHaveAttribute('aria-valuenow', '5');
+    await expect(page.locator('main')).toHaveAttribute('inert', '');
 
     release();
     await expect(page.getByRole('status')).toHaveText('');
     await expect(page.getByText('불사조를 깨우는 중')).toBeHidden();
+    await expect(page.locator('main')).not.toHaveAttribute('inert');
     // 장면이 없으므로 정지 버튼도 없습니다.
     await expect(page.getByRole('button', { name: /배경 애니메이션/ })).toHaveCount(0);
     await expectCssBackdrop(page);

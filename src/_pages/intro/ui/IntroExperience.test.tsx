@@ -232,4 +232,42 @@ describe('IntroExperience', () => {
     fireEvent.click(enter);
     expect(stop).toHaveBeenCalledTimes(1);
   });
+
+  it('로딩 중에는 뒤의 본문이 inert이고 진행률을 알리며, 다 불러오면 흩어진 뒤 치워진다', async () => {
+    stubReducedMotion(false);
+    const { container } = render(<IntroExperience />);
+    const bar = screen.getByRole('progressbar', { name: '불사조를 깨우는 중' });
+    expect(bar).toHaveAttribute('aria-valuenow');
+    const main = screen.getByRole('main');
+    expect(main).toHaveAttribute('inert');
+    // 장면이 준비돼도 조각이 다 흩어질 때까지는 덮고 있습니다.
+    await waitFor(() => expect(container.querySelector('[data-loader="exit"]')).not.toBeNull(), { timeout: 3000 });
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull(), { timeout: 3000 });
+    expect(main).not.toHaveAttribute('inert');
+  });
+
+  it('로딩 화면은 캐시로 바로 끝나도 잠깐은 보인다', async () => {
+    stubReducedMotion(false);
+    const { container } = render(<IntroExperience />);
+    await screen.findByRole('button', { name: '배경 애니메이션 정지' });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(container.querySelector('[data-loader="on"]')).not.toBeNull();
+  });
+
+  it('Escape를 누르면 로딩 화면을 바로 치우고 글을 읽을 수 있다', async () => {
+    stubReducedMotion(false);
+    const user = userEvent.setup();
+    render(<IntroExperience />);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getByRole('main')).not.toHaveAttribute('inert');
+  });
+
+  it('동작 줄이기에서는 로딩 화면이 없고 본문이 inert가 아니다', () => {
+    stubReducedMotion(true);
+    render(<IntroExperience />);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getByRole('main')).not.toHaveAttribute('inert');
+  });
 });

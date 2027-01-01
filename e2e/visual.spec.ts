@@ -214,6 +214,7 @@ test.describe('인트로 장면 준비 뒤(데스크톱)', () => {
     test.setTimeout(240_000);
     await page.goto('/');
     await page.locator('[data-scene="ready"]').waitFor({ timeout: 200_000 });
+    await page.locator('[data-loader]').waitFor({ state: 'detached' });
     await page.addStyleTag({ content: 'canvas{visibility:hidden!important}' });
     await page.waitForFunction(() => document.fonts.status === 'loaded');
     await page.waitForTimeout(800);
