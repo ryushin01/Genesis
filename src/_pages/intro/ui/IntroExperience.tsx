@@ -21,7 +21,7 @@ import { type MouseEvent, useEffect, useEffectEvent, useRef, useState } from 're
 import { useReducedMotion } from '@/shared/lib';
 import { introTheme, VisuallyHidden } from '@/shared/ui';
 import { colors, fonts, fontSizes, space } from '@/shared/ui/tokens.stylex';
-// import type: 타입만 가져옵니다. 장면 코드(three.js, 약 187 kB)가 첫 화면 번들에 딸려 오지 않습니다.
+// import type: 타입만 가져옵니다. 장면 코드(three.js, 약 188 kB)가 첫 화면 번들에 딸려 오지 않습니다.
 import type { PhoenixScene } from '../lib/createPhoenixScene';
 import { CHAPTERS, FINALE_LENGTH, HERO_LENGTH } from '../model/chapters';
 import type { CustomModelUrls } from '../model/customModels';
