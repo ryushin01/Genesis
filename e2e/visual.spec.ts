@@ -98,6 +98,8 @@ test.describe('인트로 장면 상태(데스크톱)', () => {
     await page.route('**/models/**', () => new Promise(() => {}));
     await page.goto('/');
     await page.waitForFunction(() => document.fonts.status === 'loaded');
+    // 3초 카운트다운이 마지막 숫자에서 멈춘 뒤에 찍어야 찍는 때마다 숫자가 달라지지 않습니다.
+    await expect(page.getByRole('progressbar')).toContainText('1');
     await page.waitForTimeout(800);
     // 원근(perspective)으로 눕힌 바닥 격자의 선 끝 몇 픽셀은 CI 러너의 CPU에 따라 달라(실행 둘 사이 3픽셀) 10픽셀까지 허용합니다.
     await expect.soft(page).toHaveScreenshot('intro-loader.png', { maxDiffPixels: 10 });
