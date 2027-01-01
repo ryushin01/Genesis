@@ -154,7 +154,8 @@ test.describe('인트로', () => {
     // 확인 호출이 늦어지고 시간을 넘기곤 했습니다(스크롤은 초점 직후 바로 맨 아래에 닿음).
     await page.route('**/models/**', (route) => route.abort());
     await page.goto('/');
-    await expect.poll(() => page.locator('[data-motion="on"]').count()).toBe(1);
+    // 로딩 화면이 덮는 동안 본문은 inert라 초점이 가지 않으므로, 실패가 확정돼 로딩 화면이 치워진 뒤에 봅니다.
+    await expect(page.locator('[data-motion="on"][data-scene="failed"]')).toHaveCount(1);
     await page.getByRole('link', { name: '메인으로 들어가기' }).focus();
     await expect
       .poll(() => page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2))
@@ -276,6 +277,8 @@ test.describe('인트로', () => {
           });
         }
       }
+      // 로딩 화면의 조각이 다 흩어져야 링크가 눌립니다(그전에는 본문이 inert). 해상도를 재기 전에 기다리면 이미 낮아진 뒤라 여기서 기다립니다.
+      await expect(page.locator('[data-loader]')).toHaveCount(0);
       await page.getByRole('link', { name: '메인으로 들어가기' }).click();
       await expect(page).toHaveURL(/\/main$/);
       await expect.poll(liveContexts).toBe(0);

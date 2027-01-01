@@ -67,7 +67,7 @@ export interface PhoenixScene {
 }
 
 export interface PhoenixSceneOptions {
-  /** 불사조 모델을 받은 비율(0~1)을 알려 줄 함수. 로딩 화면의 백분율에 씁니다. */
+  /** 장면을 불러온 정도(0~1: 모델 받기 0.8, 부품 만들기·셰이더 준비 0.2)를 알려 줄 함수. 로딩 화면의 원과 백분율에 씁니다. */
   onProgress?: (ratio: number) => void;
   /** 이 신호가 울리면(화면을 떠나면) 받던 모델과 만들던 장면을 멈춥니다. */
   signal?: AbortSignal;
@@ -138,10 +138,23 @@ export async function createPhoenixScene(
 
   // 첫 화면에 필요한 세 파일(불사조, 가로·세로 타임라인)을 동시에 받습니다. Promise.all은 모두 끝나면 결과를 배열로 줍니다.
   // 하나씩 await하면 앞의 것이 끝나야 다음을 시작해(워터폴) 느립니다. 깃털과 로고는 장면을 띄운 뒤에 받습니다.
+  // 불사조(가장 큼)는 받은 바이트로 0.7까지, 타임라인 둘은 하나를 받을 때마다 0.05를 더합니다.
+  let bytes = 0;
+  let flightsLoaded = 0;
+  const report = () => onProgress?.(bytes * 0.7 + flightsLoaded * 0.05);
+  const loadFlight = async (url: string) => {
+    const result = await load(url);
+    flightsLoaded += 1;
+    report();
+    return result;
+  };
   const loaded = await Promise.all([
-    loadSlot(customModels.phoenix, MODEL_URLS.phoenix, onProgress),
-    load(MODEL_URLS.flight),
-    load(MODEL_URLS.flightMobile),
+    loadSlot(customModels.phoenix, MODEL_URLS.phoenix, (ratio) => {
+      bytes = ratio;
+      report();
+    }),
+    loadFlight(MODEL_URLS.flight),
+    loadFlight(MODEL_URLS.flightMobile),
   ]);
   const [gltf, flightGltf, flightMobileGltf] = loaded;
   // 받는 사이에 화면을 떠났으면 받은 것을 놓아 주고 AbortError로 끝냅니다.
@@ -149,8 +162,8 @@ export async function createPhoenixScene(
     loaded.forEach((item) => disposeObject(item.scene));
     throw new DOMException('장면을 만들기 전에 화면을 떠났습니다.', 'AbortError');
   }
-  // ?.(): 함수가 있으면 부릅니다. 다 받았다고 알립니다(100%).
-  onProgress?.(1);
+  // ?.(): 함수가 있으면 부릅니다. 모델을 다 받았다고 알립니다.
+  onProgress?.(0.8);
 
   // disposer: 만든 자원을 적어 두었다가 한 번에 놓아 주는 도우미(scene/disposer.ts).
   const disposer = createDisposer();
@@ -623,6 +636,7 @@ export async function createPhoenixScene(
     bird.update(0);
     await yieldToMain();
     leaveIfAborted();
+    onProgress?.(0.9);
     // 셰이더를 미리 준비해 둡니다(compileAsync: 준비가 끝날 때까지 메인 스레드를 막지 않고 기다림).
     // 미리 하지 않으면 유성우처럼 나중에 보이는 것이 처음 나타나는 순간에 준비하느라 화면이 멈칫합니다.
     await Promise.all([
@@ -631,6 +645,7 @@ export async function createPhoenixScene(
       renderer.compileAsync(sky.scene, sky.camera),
     ]);
     leaveIfAborted();
+    onProgress?.(1);
     // 이제 그려도 됩니다.
     ready = true;
     wake();

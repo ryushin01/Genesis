@@ -24,6 +24,15 @@ async function fontsReady(p) {
   }
 }
 
+// 로딩 화면: 타임라인 하나를 붙잡아 두고, 원과 글자가 다 나타난 뒤에 찍습니다.
+const held = /phoenix-flight-mobile\.glb$/;
+await page.route(held, () => {});
+await page.goto(base, { waitUntil: 'domcontentloaded' });
+await fontsReady(page);
+await page.waitForTimeout(3000);
+await shot(page, 'intro-loader');
+await page.unrouteAll({ behavior: 'ignoreErrors' });
+
 await page.goto(base);
 await fontsReady(page);
 // 불사조 장면이 준비될 때까지 기다린다. 불러오지 못했으면 기존 캡처를 덮어쓰지 않고 멈춘다.

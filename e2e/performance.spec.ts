@@ -51,6 +51,8 @@ test('3D 인트로: Web Vitals가 좋음 기준 안이고, 스크롤하는 동�
   const pause = page.getByRole('button', { name: '배경 애니메이션 정지' });
   // CI에는 GPU가 없어 장면이 느리게 뜹니다.
   await expect(pause).toBeVisible({ timeout: 60_000 });
+  // 프레임·INP는 로딩 화면이 다 치워진 장면에서 잽니다.
+  await expect(page.locator('[data-loader]')).toHaveCount(0);
 
   // 인트로 끝까지 4초 동안 고르게 스크롤하며 프레임 간격을 모읍니다.
   await page.evaluate(
