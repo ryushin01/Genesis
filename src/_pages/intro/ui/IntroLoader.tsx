@@ -2,8 +2,8 @@
  * 불사조 장면을 받는 동안 화면을 덮는 로딩 화면.
  *
  * 모양·선·색·움직임·시차는 01 쇼핑몰의 첫 방문 인트로 "COURT ZERO"를 StyleX로 옮긴 것입니다(대표 결정, 1.12.0).
- * 원본과 다른 점: 흰 원이 그려지는 정도와 숫자는 시간이 아니라 실제로 불러온 정도(글꼴 5% + 장면 95%)를 따르고,
- * START 버튼이 있던 육각 틀에는 로딩 문구와 백분율을 담습니다. 다 불러오면 48개 조각이 흩어지며 뒤의 장면이 드러납니다.
+ * 원본과 다른 점: 흰 원이 그려지는 정도는 시간이 아니라 실제로 불러온 정도(글꼴 5% + 장면 95%)를 따르고,
+ * START 버튼이 있던 육각 틀에는 로딩 문구와 3초 카운트다운을 담습니다. 다 세고 다 불러오면 서서히 사라지며 뒤의 장면으로 이어집니다.
  * "연출 건너뛰기"(또는 Escape)는 로딩 화면만 걷고, 장면은 준비되는 대로 뒤에 나타납니다.
  */
 'use client';
@@ -15,34 +15,19 @@ import { fonts } from '@/shared/ui/tokens.stylex';
 /** 로딩 화면의 이름이자 보이는 문구. 낭독기 알림(IntroExperience)도 같은 문구를 씁니다. */
 export const LOADING_LABEL = '불사조를 깨우는 중';
 
-// 바로 불러와도 원본의 등장 연출이 끝나기 전에는 흩어지지 않게 두는 최소 시간(ms).
-// 가장 늦게 끝나는 것이 육각 틀(지연 1.6초 + 0.8초)입니다. 제목 2.0초, 가로선·위아래 선 1.9초.
-const MIN_MS = 2400;
+// 카운트다운(초). 모두 센 뒤에 넘어가고, 그때까지 다 불러오지 못했으면 1에서 기다립니다.
+const COUNT = 3;
 // 다 불러온 뒤 흰 원이 마저 닫히는 시간(ms). 아래 stroke-dashoffset 전환 길이와 같습니다.
 const SETTLE_MS = 500;
-// 조각이 모두 흩어지는 시간(ms): 가장 늦은 시차 0.705초 + 조각 하나 0.22초.
-const EXIT_MS = 950;
+// 로딩 화면이 서서히 사라지며 뒤의 장면이 드러나는 시간(ms). 아래 overlayExit의 전환 길이와 같습니다.
+const EXIT_MS = 900;
 // 전체 진행률에서 글꼴이 차지하는 몫(%). 나머지는 모델 받기와 장면 준비입니다.
 const FONT_SHARE = 5;
-
-// 화면을 덮는 8×6 조각의 번호.
-const BLOCKS = Array.from({ length: 48 }, (_, index) => index);
-
-/** 조각마다 흩어지기 시작하는 시차. 29와 48은 서로소라 겹치지 않고 고르게 섞입니다. */
-function delayOf(index: number) {
-  return `${(((index * 29) % 48) * 0.015).toFixed(3)}s`;
-}
 
 const RED = '#e3141c';
 const RED_HOT = '#ff2d2d';
 const INK = '#12030a';
 
-const blockOut = stylex.keyframes({
-  '0%': { opacity: 1 },
-  '30%': { opacity: 0 },
-  '55%': { opacity: 1 },
-  '100%': { opacity: 0 },
-});
 const fadeIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
 const fadeTo45 = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 0.45 } });
 const fadeUp = stylex.keyframes({
@@ -72,6 +57,7 @@ const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    backgroundColor: INK,
     color: '#f7e9e9',
     fontFamily: fonts.display,
   },
@@ -82,24 +68,8 @@ const styles = stylex.create({
     animationDelay: '12s',
     animationFillMode: 'forwards',
   },
-  // 흩어지는 동안에는 뒤의 화면을 바로 누를 수 있게 합니다.
-  overlayExit: { pointerEvents: 'none' },
-  blocks: {
-    position: 'absolute',
-    inset: 0,
-    display: 'grid',
-    gridTemplateColumns: 'repeat(8, 1fr)',
-    gridTemplateRows: 'repeat(6, 1fr)',
-    zIndex: 0,
-  },
-  block: { backgroundColor: INK },
-  blockExit: (delay: string) => ({
-    animationName: blockOut,
-    animationDuration: '0.22s',
-    animationTimingFunction: 'ease-in-out',
-    animationFillMode: 'forwards',
-    animationDelay: delay,
-  }),
+  // 통째로 옅어지며 뒤의 장면으로 이어집니다. 그동안 뒤의 화면을 바로 누를 수 있게 합니다.
+  overlayExit: { opacity: 0, pointerEvents: 'none', transition: 'opacity 0.9s ease-in-out' },
   // 어두운 붉은 벽과 세로줄.
   scene: {
     position: 'absolute',
@@ -111,10 +81,7 @@ const styles = stylex.create({
     animationDuration: '0.7s',
     animationTimingFunction: 'ease-out',
     animationFillMode: 'both',
-    transition: 'opacity 0.4s ease',
   },
-  // 끝날 때는 나타나기 애니메이션을 떼어야 전환(transition)으로 투명해집니다.
-  sceneExit: { opacity: 0, animationName: 'none' },
   // 원근감 있는 마룻바닥 격자.
   floor: {
     position: 'absolute',
@@ -139,9 +106,7 @@ const styles = stylex.create({
     width: '100%',
     height: '100%',
     gap: 'calc(var(--s) * 0.06)',
-    transition: 'filter 0.4s ease',
   },
-  stageExit: { filter: 'opacity(0)' },
   logo: {
     position: 'absolute',
     top: '1.5rem',
@@ -307,18 +272,20 @@ const styles = stylex.create({
     letterSpacing: '0.16em',
     whiteSpace: 'nowrap',
     animationName: fadeUp,
-    animationDuration: '0.8s',
+    // 카운트다운의 3이 처음부터 보이도록 원본(1.6초 뒤)과 달리 바로 나타납니다.
+    animationDuration: '0.5s',
     animationTimingFunction: 'ease-out',
-    animationDelay: '1.6s',
+    animationDelay: '0s',
     animationFillMode: 'both',
   },
   badgeFrame: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' },
   badgePath: { fill: 'none', stroke: RED, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' },
-  // 숫자 폭이 바뀌어도 문구가 흔들리지 않게 자리를 고정합니다.
+  // 카운트다운 숫자. 폭이 바뀌어도 문구가 흔들리지 않게 자리를 고정합니다.
   value: {
     display: 'inline-block',
-    minWidth: '4ch',
-    textAlign: 'right',
+    minWidth: '1ch',
+    fontSize: '1.15em',
+    fontWeight: 700,
     fontFamily: fonts.mono,
     letterSpacing: 0,
   },
@@ -359,7 +326,7 @@ const styles = stylex.create({
  * @param waiting 스크립트가 아직 켜지지 않아 서버가 보낸 그대로인지
  * @param percent 장면을 불러온 정도(0~100)
  * @param ready 장면이 그릴 준비를 마쳤는지
- * @param onDone 조각이 다 흩어졌거나 건너뛰기·Escape로 로딩 화면을 치울 때
+ * @param onDone 로딩 화면이 다 사라졌거나 건너뛰기·Escape로 로딩 화면을 치울 때
  */
 type IntroLoaderProps = { waiting: boolean; percent: number; ready: boolean; onDone: () => void };
 
@@ -367,6 +334,7 @@ export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProp
   const overlayRef = useRef<HTMLDivElement>(null);
   const [fontsReady, setFontsReady] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [left, setLeft] = useState(COUNT);
   const shownAt = useRef(0);
   const done = ready && fontsReady;
   // 99에서 멈춰 두고 100은 정말 다 끝났을 때만 씁니다.
@@ -378,6 +346,10 @@ export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProp
     // 등장 연출은 스크립트가 켜지기 전, 처음 그려질 때 이미 시작했습니다. 그만큼 앞당겨 세어 연출이 끝난 뒤 더 기다리지 않게 합니다.
     const played = overlayRef.current?.getAnimations?.({ subtree: true })[0]?.currentTime;
     shownAt.current = performance.now() - (typeof played === 'number' ? played : 0);
+    // 3 → 2 → 1. 이미 지난 시간만큼 앞당깁니다.
+    const counting = Array.from({ length: COUNT - 1 }, (_, index) =>
+      setTimeout(() => setLeft(COUNT - 1 - index), (index + 1) * 1000 - (performance.now() - shownAt.current)),
+    );
     let gone = false;
     // 글꼴 API가 없는 환경(시험용 DOM 등)에서는 기다리지 않습니다.
     void Promise.resolve(document.fonts?.ready).then(() => {
@@ -393,11 +365,12 @@ export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProp
     );
     return () => {
       gone = true;
+      for (const timer of counting) clearTimeout(timer);
       listening.abort();
     };
   }, []);
 
-  // 다 불러오면: 최소 시간을 채우고 원이 닫힌 것을 보여 준 뒤 흩어지고, 끝나면 치웁니다.
+  // 다 불러오면: 카운트다운이 끝나고 원이 닫힌 것을 보여 준 뒤 서서히 사라지고, 끝나면 치웁니다.
   useEffect(() => {
     if (!done) return;
     let timer = setTimeout(
@@ -405,7 +378,7 @@ export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProp
         setExiting(true);
         timer = setTimeout(close, EXIT_MS);
       },
-      Math.max(SETTLE_MS, MIN_MS - (performance.now() - shownAt.current)),
+      Math.max(SETTLE_MS, COUNT * 1000 - (performance.now() - shownAt.current)),
     );
     return () => clearTimeout(timer);
   }, [done]);
@@ -423,15 +396,10 @@ export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProp
       <noscript>
         <style>{'[data-loader]{display:none!important}'}</style>
       </noscript>
-      <div {...stylex.props(styles.blocks)} aria-hidden="true">
-        {BLOCKS.map((index) => (
-          <div key={index} {...stylex.props(styles.block, exiting && styles.blockExit(delayOf(index)))} />
-        ))}
-      </div>
-      <div {...stylex.props(styles.scene, exiting && styles.sceneExit)} aria-hidden="true">
+      <div {...stylex.props(styles.scene)} aria-hidden="true">
         <div {...stylex.props(styles.floor)} />
       </div>
-      <div {...stylex.props(styles.stage, exiting && styles.stageExit)}>
+      <div {...stylex.props(styles.stage)}>
         <img
           src="/brand/logo.webp"
           srcSet="/brand/logo-40.webp 1x, /brand/logo.webp 3x"
@@ -478,7 +446,7 @@ export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProp
             <path {...stylex.props(styles.badgePath)} d="M14 1 H186 L199 22 L186 43 H14 L1 22 Z" />
           </svg>
           <span>{LOADING_LABEL}</span>
-          <span {...stylex.props(styles.value)}>{value}%</span>
+          <span {...stylex.props(styles.value)}>{left}</span>
         </div>
         <div {...stylex.props(styles.links)}>
           <button type="button" {...stylex.props(styles.link)} onClick={onDone}>

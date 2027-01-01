@@ -36,7 +36,7 @@ sequenceDiagram
             장면->>장면: 부품 만들기 → 셰이더 준비(compileAsync), 단계 사이에 브라우저에 틈 주기
             장면-->>인트로: PhoenixScene (setProgress, setPointer, setPaused, stop, dispose)
             인트로->>장면: adoptScene(useEffectEvent): 그 순간의 정지 상태와 스크롤 위치를 넘김
-            인트로-->>방문자: 상태 { status: 'ready' } → 정지 버튼 표시, 로딩 화면의 48조각이 흩어지며 장면이 드러남
+            인트로-->>방문자: 상태 { status: 'ready' } → 정지 버튼 표시, 카운트다운이 끝나면 로딩 화면이 서서히 사라지며 장면으로 이어짐
             장면->>모델: feathers.glb, phoenix-logo.glb, phoenix-feather.glb (뒤에서)
             모델-->>장면: 셰이더를 준비한 뒤 끝 장면의 깃털·로고·결정 깃털 추가
         end

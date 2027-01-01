@@ -277,7 +277,7 @@ test.describe('인트로', () => {
           });
         }
       }
-      // 로딩 화면의 조각이 다 흩어져야 링크가 눌립니다(그전에는 본문이 inert). 해상도를 재기 전에 기다리면 이미 낮아진 뒤라 여기서 기다립니다.
+      // 로딩 화면이 다 사라져야 링크가 눌립니다(그전에는 본문이 inert). 해상도를 재기 전에 기다리면 이미 낮아진 뒤라 여기서 기다립니다.
       await expect(page.locator('[data-loader]')).toHaveCount(0);
       await page.getByRole('link', { name: '메인으로 들어가기' }).click();
       await expect(page).toHaveURL(/\/main$/);

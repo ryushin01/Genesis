@@ -234,27 +234,31 @@ describe('IntroExperience', () => {
     expect(stop).toHaveBeenCalledTimes(1);
   });
 
-  it('로딩 중에는 뒤의 본문이 inert이고 진행률을 알리며, 다 불러오면 흩어진 뒤 치워진다', async () => {
+  it('로딩 중에는 뒤의 본문이 inert이고 진행률을 알리며, 다 불러오면 서서히 사라진 뒤 치워진다', async () => {
     stubReducedMotion(false);
     const { container } = render(<IntroExperience />);
     const bar = screen.getByRole('progressbar', { name: '불사조를 깨우는 중' });
     expect(bar).toHaveAttribute('aria-valuenow');
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('inert');
-    // 장면이 준비돼도 조각이 다 흩어질 때까지는 덮고 있습니다.
+    // 장면이 준비돼도 로딩 화면이 다 사라질 때까지는 덮고 있습니다.
     await waitFor(() => expect(container.querySelector('[data-loader="exit"]')).not.toBeNull(), { timeout: 4000 });
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull(), { timeout: 3000 });
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull(), { timeout: 5000 });
     expect(main).not.toHaveAttribute('inert');
   }, 10_000);
 
-  it('로딩 화면은 캐시로 바로 끝나도 등장 연출이 끝나기 전에는 흩어지지 않는다', async () => {
+  it('3부터 1까지 센 뒤에야 넘어가고, 바로 다 불러와도 그 전에는 넘어가지 않는다', async () => {
     stubReducedMotion(false);
     const { container } = render(<IntroExperience />);
-    await screen.findByRole('button', { name: '배경 애니메이션 정지' });
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const bar = screen.getByRole('progressbar', { name: '불사조를 깨우는 중' });
+    expect(bar).toHaveTextContent(/깨우는 중3$/);
+    await waitFor(() => expect(bar).toHaveTextContent(/깨우는 중2$/), { timeout: 1500 });
+    await waitFor(() => expect(bar).toHaveTextContent(/깨우는 중1$/), { timeout: 1500 });
     expect(container.querySelector('[data-loader="on"]')).not.toBeNull();
-  });
+    await waitFor(() => expect(container.querySelector('[data-loader="exit"]')).not.toBeNull(), { timeout: 1500 });
+    await waitFor(() => expect(container.querySelector('[data-loader]')).toBeNull(), { timeout: 1500 });
+  }, 10_000);
 
   it('연출 건너뛰기를 누르면 장면이 준비되기 전에도 로딩 화면만 걷고, 장면은 준비되는 대로 나타난다', async () => {
     stubReducedMotion(false);
