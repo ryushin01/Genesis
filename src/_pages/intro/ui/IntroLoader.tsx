@@ -30,6 +30,16 @@ const INK = '#12030a';
 
 const fadeIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
 const fadeTo45 = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 0.45 } });
+// 0.5초마다 60도씩, 3초에 한 바퀴(대표 결정). 구간마다 천천히 떼고 천천히 멈춰 한 칸씩 도는 것이 보입니다.
+const hexTurn = stylex.keyframes({
+  '0%': { transform: 'rotate(0deg)' },
+  '16.6667%': { transform: 'rotate(60deg)' },
+  '33.3333%': { transform: 'rotate(120deg)' },
+  '50%': { transform: 'rotate(180deg)' },
+  '66.6667%': { transform: 'rotate(240deg)' },
+  '83.3333%': { transform: 'rotate(300deg)' },
+  '100%': { transform: 'rotate(360deg)' },
+});
 const fadeUp = stylex.keyframes({
   from: { filter: 'opacity(0)', transform: 'translateY(12px)' },
   to: { filter: 'opacity(1)', transform: 'translateY(0)' },
@@ -277,7 +287,18 @@ const styles = stylex.create({
     animationDelay: '0s',
     animationFillMode: 'both',
   },
-  badgeFrame: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' },
+  // 숫자는 그대로 두고 틀만 돕니다. 다 불러오지 못해 1에서 기다리는 동안에도 이어서 돕니다.
+  badgeFrame: {
+    position: 'absolute',
+    inset: 0,
+    width: '100%',
+    height: '100%',
+    overflow: 'visible',
+    animationName: hexTurn,
+    animationDuration: '3s',
+    animationTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)',
+    animationIterationCount: 'infinite',
+  },
   badgePath: { fill: 'none', stroke: RED, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' },
   // 원본의 아래 링크 줄: 무대 너비에 맞춘 왼쪽 자리.
   links: {
