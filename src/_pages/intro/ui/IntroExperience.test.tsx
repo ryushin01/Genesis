@@ -4,6 +4,7 @@
 // 동작 줄이기 설정은 window.matchMedia를 가짜로 바꿔 흉내 냅니다(vi.stubGlobal).
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IntroExperience } from './IntroExperience';
 
@@ -274,6 +275,13 @@ describe('IntroExperience', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.getByRole('main')).not.toHaveAttribute('inert');
+  });
+
+  it('서버가 보내는 첫 화면부터 로딩 화면이 덮고, 스크립트가 없어도 본문은 막지 않는다', () => {
+    const page = document.createElement('div');
+    page.innerHTML = renderToString(<IntroExperience />);
+    expect(page.querySelector('[role="progressbar"]')).toHaveAccessibleName('불사조를 깨우는 중');
+    expect(page.querySelector('main')).not.toHaveAttribute('inert');
   });
 
   it('동작 줄이기에서는 로딩 화면이 없고 본문이 inert가 아니다', () => {
