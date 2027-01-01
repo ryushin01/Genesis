@@ -505,7 +505,7 @@ export function IntroExperience({ customModels = NO_CUSTOM_MODELS }: { customMod
   const [load, setLoad] = useState(LOADING);
   const [paused, setPaused] = useState(false);
   const sceneReady = load.status === 'ready';
-  // 로딩 화면이 아직 덮고 있는지. 장면이 준비된 뒤에도 조각이 다 흩어질 때까지는 참입니다.
+  // 로딩 화면이 아직 덮고 있는지. 장면이 준비된 뒤에도 로딩 화면이 다 사라질 때까지는 참입니다.
   const [cover, setCover] = useState(true);
 
   // 이펙트 ①: 스크롤에 맞춰 장의 투명도·진행 막대·장 이름을 고칩니다.
