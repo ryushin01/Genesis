@@ -3,7 +3,7 @@
  *
  * 모양·선·색·움직임·시차는 01 쇼핑몰의 첫 방문 인트로 "COURT ZERO"를 StyleX로 옮긴 것입니다(대표 결정, 1.12.0).
  * 원본과 다른 점: 흰 원이 그려지는 정도는 시간이 아니라 실제로 불러온 정도(글꼴 5% + 장면 95%)를 따르고,
- * START 버튼이 있던 육각 틀에는 로딩 문구와 3초 카운트다운을 담습니다. 다 세고 다 불러오면 서서히 사라지며 뒤의 장면으로 이어집니다.
+ * START 버튼이 있던 육각 틀에는 3초 카운트다운 숫자를 담습니다. 다 세고 다 불러오면 서서히 사라지며 뒤의 장면으로 이어집니다.
  * "연출 건너뛰기"(또는 Escape)는 로딩 화면만 걷고, 장면은 준비되는 대로 뒤에 나타납니다.
  */
 'use client';
@@ -30,6 +30,16 @@ const INK = '#12030a';
 
 const fadeIn = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
 const fadeTo45 = stylex.keyframes({ from: { opacity: 0 }, to: { opacity: 0.45 } });
+// 0.5초마다 60도씩, 3초에 한 바퀴(대표 결정). 구간마다 천천히 떼고 천천히 멈춰 한 칸씩 도는 것이 보입니다.
+const hexTurn = stylex.keyframes({
+  '0%': { transform: 'rotate(0deg)' },
+  '16.6667%': { transform: 'rotate(60deg)' },
+  '33.3333%': { transform: 'rotate(120deg)' },
+  '50%': { transform: 'rotate(180deg)' },
+  '66.6667%': { transform: 'rotate(240deg)' },
+  '83.3333%': { transform: 'rotate(300deg)' },
+  '100%': { transform: 'rotate(360deg)' },
+});
 const fadeUp = stylex.keyframes({
   from: { filter: 'opacity(0)', transform: 'translateY(12px)' },
   to: { filter: 'opacity(1)', transform: 'translateY(0)' },
@@ -257,20 +267,19 @@ const styles = stylex.create({
   dashTop: { top: 'calc(50% - var(--s) * 0.245)' },
   dashBottom: { top: 'calc(50% + var(--s) * 0.245)' },
   // 모서리가 깎인 육각 틀(원본의 START 자리).
+  // 안에는 카운트다운 숫자만 둡니다(대표 결정: 문구는 없앰).
   badge: {
     position: 'relative',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '0.6em',
-    minWidth: 'calc(var(--s) * 0.42)',
+    // 숫자 하나만 들어가므로 좌우가 비지 않게 정육각형으로 둡니다(너비 = 높이 × 2/√3, 대표 결정).
+    width: '3.175rem',
     height: '2.75rem',
-    padding: '0 2rem',
     color: '#fff',
-    // 원본은 굵게·자간 0.22em. 한글 세리프는 굵은 파일이 없어 가짜 굵게가 뭉개지므로 보통 굵기로 둡니다.
-    fontSize: '0.95rem',
-    letterSpacing: '0.16em',
-    whiteSpace: 'nowrap',
+    fontSize: '1.0925rem',
+    fontWeight: 700,
+    fontFamily: fonts.mono,
     animationName: fadeUp,
     // 카운트다운의 3이 처음부터 보이도록 원본(1.6초 뒤)과 달리 바로 나타납니다.
     animationDuration: '0.5s',
@@ -278,17 +287,19 @@ const styles = stylex.create({
     animationDelay: '0s',
     animationFillMode: 'both',
   },
-  badgeFrame: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' },
-  badgePath: { fill: 'none', stroke: RED, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' },
-  // 카운트다운 숫자. 폭이 바뀌어도 문구가 흔들리지 않게 자리를 고정합니다.
-  value: {
-    display: 'inline-block',
-    minWidth: '1ch',
-    fontSize: '1.15em',
-    fontWeight: 700,
-    fontFamily: fonts.mono,
-    letterSpacing: 0,
+  // 숫자는 그대로 두고 틀만 돕니다. 다 불러오지 못해 1에서 기다리는 동안에도 이어서 돕니다.
+  badgeFrame: {
+    position: 'absolute',
+    inset: 0,
+    width: '100%',
+    height: '100%',
+    overflow: 'visible',
+    animationName: hexTurn,
+    animationDuration: '3s',
+    animationTimingFunction: 'cubic-bezier(0.65, 0, 0.35, 1)',
+    animationIterationCount: 'infinite',
   },
+  badgePath: { fill: 'none', stroke: RED, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' },
   // 원본의 아래 링크 줄: 무대 너비에 맞춘 왼쪽 자리.
   links: {
     position: 'absolute',
@@ -442,11 +453,10 @@ export function IntroLoader({ waiting, percent, ready, onDone }: IntroLoaderProp
           aria-valuemax={100}
           aria-valuenow={value}
         >
-          <svg {...stylex.props(styles.badgeFrame)} viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path {...stylex.props(styles.badgePath)} d="M14 1 H186 L199 22 L186 43 H14 L1 22 Z" />
+          <svg {...stylex.props(styles.badgeFrame)} viewBox="0 0 200 173.2" aria-hidden="true" focusable="false">
+            <path {...stylex.props(styles.badgePath)} d="M50 0 H150 L200 86.6 L150 173.2 H50 L0 86.6 Z" />
           </svg>
-          <span>{LOADING_LABEL}</span>
-          <span {...stylex.props(styles.value)}>{left}</span>
+          <span>{left}</span>
         </div>
         <div {...stylex.props(styles.links)}>
           <button type="button" {...stylex.props(styles.link)} onClick={onDone}>
